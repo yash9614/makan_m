@@ -649,7 +649,137 @@ Mock interviews: Intervue.io (live interviewer)
 म्हणजे real practice fragmented असते — coding एका ठिकाणी, model building दुसऱ्या, explanations स्वतः किंवा mock मध्ये. Altrivia सारखे all-in-one timed browser case फार rare आहे.
 
 
+An export contains repeated order lines and legitimate orders with several lines. How would you identify duplicates without losing valid data?Identify duplicates at the correct grain without losing valid multi-line orders.Correct grain
+A legitimate multi-line order has the same order_id but different line_id values.
+These are not duplicates — keep every line.
+A true duplicate/snapshot has the same composite key (order_id, line_id) appearing more than once.
+How to identify and handle them
+Define the key
 
+Composite key = order_id + line_id.
+Detect true duplicates
+
+Group by (order_id, line_id) and count rows.
+
+Any group with count > 1 is a repeated snapshot of the same line.
+Keep the latest version only (do not sum or keep all)
+Sort by updated_at DESC, then source_row_id DESC.
+Take the first row in each group.
+This is deterministic and prevents double-counting revenue.
+
+Preserve valid multi-line orders
+
+After the above step you still have one row per unique (order_id, line_id).
+
+An order that originally had 3 different line_id values will still have 3 rows.
+Power Query / SQL sketchPowerquery// Power Query
+Table.Group(
+    Source,
+    {"order_id", "line_id"},
+    {
+        {"Latest", each Table.FirstN(
+            Table.Sort(_, 
+                {{"updated_at", Order.Descending}, 
+                 {"source_row_id", Order.Descending}}
+            ), 1
+        ), type table}
+    }
+)
+// then expand the nested tableSQL-- SQL
+SELECT *
+FROM (
+    SELECT *,
+           ROW_NUMBER() OVER (
+               PARTITION BY order_id, line_id
+               ORDER BY updated_at DESC, source_row_id DESC
+           ) AS rn
+    FROM order_lines
+) ranked
+WHERE rn = 1;Result
+Repeated snapshots collapse to one latest row → no double-counting.
+Legitimate multi-line orders stay intact → no loss of valid data.
+Revenue and order counts remain correct at the true line grain.
+How would you test that a Python data cleaning job is correct and safe to run twice?Testing a Python data cleaning job for correctness and idempotency (safe to run twice)1. Correctness testsGolden-file / expected-output tests
+Create a small fixture CSV with known edge cases:
+Multi-line order (same order_id, different line_id)
+Duplicate snapshot (same order_id + line_id, different updated_at)
+Returned / cancelled lines
+Invalid quantity / price (“two”, blank, negative)
+Tie on updated_at (use source_row_id as tie-break)
+
+Run the cleaner and assert:
+Exact row count after dedup
+Exact total net revenue
+Specific line kept is the latest snapshot
+Invalid rows appear only in the exceptions list
+Multi-line order still has both lines
+
+Property-based / invariant checks
+After cleaning:
+No two rows share the same (order_id, line_id)
+Every remaining completed line has positive numeric quantity and price
+Net revenue matches the formula on every valid line
+Sum of regional revenue equals grand total
+
+Reconciliation against independent calculation
+Compute the same totals with a simple pandas script (or SQL) using the same rules and assert equality.
+2. Idempotency / safe to run twiceA cleaning job is safe to re-run if feeding its own output back in produces identical results.Test patternPythondef test_idempotent():
+    cleaner1 = OrderCleaner("input.csv")
+    result1 = cleaner1.get_valid_completed()          # or write to parquet/csv
+
+    # Second run on the already-cleaned output
+    cleaner2 = OrderCleaner.from_cleaned(result1)     # or re-read the output file
+    result2 = cleaner2.get_valid_completed()
+
+    assert result1 == result2                         # exact match
+    assert cleaner1.total_net_revenue() == cleaner2.total_net_revenue()
+    assert len(cleaner1.exceptions) == len(cleaner2.exceptions)What this catches
+Accidental double-counting of snapshots
+Non-deterministic selection (Sort + Remove Duplicates without explicit max)
+Side effects that change data on a second pass
+Floating-point drift if you re-calculate instead of storing the already-validated value
+3. Practical checklist before production
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CheckHowDeterministic snapshot selectionExplicit sort by (updated_at, source_row_id) DESC + take firstNo data loss of valid multi-line ordersAssert order with 2 lines still has 2 rowsInvalids never enter revenueAssert exceptions are excluded from totalIdempotentOutput of run 1 == output of run 2Same totals in Python / SQL / Power BICross-tool reconciliation on the same clean grainUnit tests cover the four classic casesMulti-line, snapshot, return, empty/invalid4. Extra safety for the order-line case
+Store the selected source_row_id and updated_at on the clean row so you can audit which version was kept.
+Keep an exceptions table (or flag) so rejected lines remain visible.
+Ingest the same valid batch twice and assert identical selected keys and revenue (exactly as the model answer recommended).
+Bottom line
+
+Correctness = fixture tests + reconciliation.
+
+Safe to run twice = idempotency test that re-running on the cleaned output changes nothing.
 
 
 Grok finished responding
