@@ -4,23 +4,25 @@ A practice tracker for **pandas** problem-solving, built from StrataScratch and 
 
 **How to use:** open a question from its link and solve it with pandas (on StrataScratch, switch the editor to Python; on LeetCode, pick the Pandas language). When it's solved, tick its box by changing `- [ ]` to `- [x]`. Each line shows the source and question ID, the linked title, the difficulty, the logic pattern, and the key pandas functions. Work through **Part 1 (Easy–Medium)** pattern by pattern, then move on to **Part 2 (Hard)**. Questions marked *(also in SQL tracker)* already appear in [question_tracker.md](question_tracker.md); solving them again in pandas practises a different skill.
 
+Lines ending in *(from practice board)* come from the daily Kanban practice board: either newly added, or already in this file and tagged. Only Easy and simple Medium questions from the board were added.
+
 ## Progress summary
 
 | Part | Questions | StrataScratch | LeetCode | Easy | Medium | Hard | Also in SQL tracker | Done |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Part 1: Easy–Medium | 33 | 22 | 11 | 11 | 22 | 0 | 4 | 0 / 33 |
+| Part 1: Easy–Medium | 42 | 27 | 15 | 15 | 27 | 0 | 11 | 0 / 42 |
 | Part 2: Hard | 16 | 14 | 2 | 0 | 0 | 16 | 5 | 0 / 16 |
-| **Total** | **49** | **36** | **13** | **11** | **22** | **16** | **9** | **0 / 49** |
+| **Total** | **58** | **41** | **17** | **15** | **27** | **16** | **16** | **0 / 58** |
 
 Difficulty labels are the ones shown on each question's StrataScratch or LeetCode page (checked 24 Dec 2026).
 
 ## Part 1: Easy–Medium
 
-33 questions (11 Easy, 22 Medium), grouped by pattern.
+42 questions (15 Easy, 27 Medium), grouped by pattern.
 
 ### Group comparisons with groupby + transform (4)
 
-- [ ] **StrataScratch 9917** · [Average Salaries](https://platform.stratascratch.com/coding/9917-average-salaries) · Easy · Group-relative comparison · `groupby().transform('mean')`, compare each row with its group · (also in SQL tracker)
+- [ ] **StrataScratch 9917** · [Average Salaries](https://platform.stratascratch.com/coding/9917-average-salaries) · Easy · Group-relative comparison · `groupby().transform('mean')`, compare each row with its group · (also in SQL tracker) · (from practice board)
 - [ ] **StrataScratch 10315** · [Cities With The Most Expensive Homes](https://platform.stratascratch.com/coding/10315-cities-with-the-most-expensive-homes) · Medium · Group vs overall average · `groupby().mean()` per city, compare with the overall mean
 - [ ] **StrataScratch 2005** · [Share of Active Users](https://platform.stratascratch.com/coding/2005-share-of-active-users) · Medium · Conditional share · combine boolean masks, then take their `.mean()`
 - [ ] **StrataScratch 9781** · [Processed Ticket Rate By Type](https://platform.stratascratch.com/coding/9781-find-the-rate-of-processed-tickets-for-each-type) · Medium · Conditional rate per group · `groupby('type')` with a processed flag, divide counts
@@ -31,11 +33,14 @@ Difficulty labels are the ones shown on each question's StrataScratch or LeetCod
 - [ ] **LeetCode #1890** · [The Latest Login in 2020](https://leetcode.com/problems/the-latest-login-in-2020/) · Easy · Latest event per key within a period · filter with `.dt.year`, then `groupby().max()`
 - [ ] **StrataScratch 2003** · [Recent Refinance Submissions](https://platform.stratascratch.com/coding/2003-recent-refinance-submissions) · Medium · Latest record per key, then aggregate · `groupby()['date'].transform('max')` or `sort_values` + `drop_duplicates`
 
-### Merges: anti-joins, self-merges and concat (5)
+### Merges: anti-joins, self-merges and concat (8)
 
-- [ ] **LeetCode #183** · [Customers Who Never Order](https://leetcode.com/problems/customers-who-never-order/) · Easy · Anti-join · `merge(..., how='left', indicator=True)`, keep `left_only`
+- [ ] **LeetCode #183** · [Customers Who Never Order](https://leetcode.com/problems/customers-who-never-order/) · Easy · Anti-join · `merge(..., how='left', indicator=True)`, keep `left_only` · (from practice board)
+- [ ] **LeetCode #175** · [Combine Two Tables](https://leetcode.com/problems/combine-two-tables/) · Easy · Left merge, keep unmatched rows · `merge(..., how='left')` · (from practice board)
 - [ ] **LeetCode #607** · [Sales Person](https://leetcode.com/problems/sales-person/) · Easy · Anti-join through a chain of tables · merge the lookup tables, then exclude matching ids with `isin`
-- [ ] **LeetCode #181** · [Employees Earning More Than Their Managers](https://leetcode.com/problems/employees-earning-more-than-their-managers/) · Easy · Self-merge (employee to manager) · `merge(df, df, left_on='managerId', right_on='id')`
+- [ ] **LeetCode #181** · [Employees Earning More Than Their Managers](https://leetcode.com/problems/employees-earning-more-than-their-managers/) · Easy · Self-merge (employee to manager) · `merge(df, df, left_on='managerId', right_on='id')` · (from practice board)
+- [ ] **StrataScratch 9891** · [Customer Details](https://platform.stratascratch.com/coding/9891-customer-details) · Easy · Left merge of customers to orders · `merge(..., how='left')`, select columns · (also in SQL tracker) · (from practice board)
+- [ ] **StrataScratch 9894** · [Employee and Manager Salaries](https://platform.stratascratch.com/coding/9894-employee-and-manager-salaries) · Medium · Self-merge (employee to manager) · `merge(df, df, ...)`, compare salaries · (also in SQL tracker) · (from practice board)
 - [ ] **StrataScratch 10085** · [Meta/Facebook Matching Users Pairs](https://platform.stratascratch.com/coding/10085-facebook-matching-users-pairs) · Medium · Self-merge for pairs · self `merge` on shared attributes, keep `id_x < id_y`
 - [ ] **StrataScratch 9813** · [Make the friends network symmetric](https://platform.stratascratch.com/coding/9813-make-the-friends-network-symmetric) · Medium · Stack a table with its reverse · `concat` the frame with its swapped columns, `drop_duplicates`
 
@@ -45,14 +50,15 @@ Difficulty labels are the ones shown on each question's StrataScratch or LeetCod
 - [ ] **StrataScratch 9881** · [Titanic Survivors and Non-Survivors](https://platform.stratascratch.com/coding/9881-make-a-report-showing-the-number-of-survivors-and-non-survivors-by-passenger-class) · Medium · Cross-tab of counts · `crosstab` or `pivot_table(aggfunc='size')`
 - [ ] **StrataScratch 10130** · [Find the number of inspections for each risk category by inspection type](https://platform.stratascratch.com/coding/10130-find-the-number-of-inspections-for-each-risk-category-by-inspection-type) · Medium · Highest category per key, then cross-tab · rank risk categories, keep the highest per inspection, then `pivot_table`
 
-### Time series: bucketing, period change, sessions (6)
+### Time series: bucketing, period change, sessions (7)
 
 - [ ] **StrataScratch 2024** · [Unique Users Per Client Per Month](https://platform.stratascratch.com/coding/2024-unique-users-per-client-per-month) · Easy · Monthly buckets, distinct counts · `.dt.month`, `groupby().nunique()`
 - [ ] **StrataScratch 2052** · [User Growth Rate](https://platform.stratascratch.com/coding/2052-user-growth-rate) · Easy · Period-over-period growth by group · count active users per account and month, compare the two months
 - [ ] **LeetCode #3220** · [Odd and Even Transactions](https://leetcode.com/problems/odd-and-even-transactions/) · Medium · Daily buckets, conditional sums · `pivot_table` by date and odd/even flag, `fillna(0)`
 - [ ] **StrataScratch 2020** · [Call Declines](https://platform.stratascratch.com/coding/2020-call-declines) · Medium · Month-over-month change by group · monthly counts per company, `diff` or self-merge on month
-- [ ] **StrataScratch 10352** · [Users By Average Session Time](https://platform.stratascratch.com/coding/10352-users-by-avg-session-time) · Medium · Pair events, then average durations · split load/exit events, align per user and day, subtract timestamps
+- [ ] **StrataScratch 10352** · [Users By Average Session Time](https://platform.stratascratch.com/coding/10352-users-by-avg-session-time) · Medium · Pair events, then average durations · split load/exit events, align per user and day, subtract timestamps · (from practice board)
 - [ ] **LeetCode #3586** · [Find COVID Recovery Patients](https://leetcode.com/problems/find-covid-recovery-patients/) · Medium · Event order over time · compare each patient's first positive test with later negative tests
+- [ ] **LeetCode #1204** · [Last Person to Fit in the Bus](https://leetcode.com/problems/last-person-to-fit-in-the-bus/) · Medium · Running total · `sort_values`, `cumsum()`, filter by the limit, take the last row · (also in SQL tracker) · (from practice board)
 
 ### Strings, regex and explode (3)
 
@@ -60,19 +66,24 @@ Difficulty labels are the ones shown on each question's StrataScratch or LeetCod
 - [ ] **StrataScratch 10049** · [Reviews of Categories](https://platform.stratascratch.com/coding/10049-reviews-of-categories) · Medium · Split a multi-value field, then aggregate · `.str.split(';')`, `explode()`, `groupby().sum()`
 - [ ] **LeetCode #3475** · [DNA Pattern Recognition](https://leetcode.com/problems/dna-pattern-recognition/) · Medium · Regex flags · `.str.contains()` with `^` and `$` anchors
 
-### Ranking, top-N per group and shares (6)
+### Ranking, top-N per group and shares (10)
 
+- [ ] **StrataScratch 10353** · [Workers With The Highest Salaries](https://platform.stratascratch.com/coding/10353-workers-with-the-highest-salaries) · Easy · Overall maximum, then merge · `.max()` on salary, filter, `merge` to get department · (also in SQL tracker) · (from practice board)
+- [ ] **StrataScratch 10354** · [Most Profitable Companies](https://platform.stratascratch.com/coding/10354-most-profitable-companies) · Medium · Top 3 with ties · `rank(method='dense', ascending=False)`, keep rank <= 3, sort · (also in SQL tracker) · (from practice board)
 - [ ] **StrataScratch 10159** · [Ranking Most Active Guests](https://platform.stratascratch.com/coding/10159-ranking-most-active-guests) · Medium · Ranking with ties · aggregate per guest, then `rank()`
 - [ ] **StrataScratch 10351** · [Activity Rank](https://platform.stratascratch.com/coding/10351-activity-rank) · Medium · Ranking after aggregation · `groupby().sum()`, then `rank(ascending=False)`
 - [ ] **StrataScratch 2019** · [Top 2 Users With Most Calls](https://platform.stratascratch.com/coding/2019-top-2-users-with-most-calls) · Medium · Top-N per group · `groupby().rank(...)`, keep rank <= N
+- [ ] **StrataScratch 9897** · [Highest Salary In Department](https://platform.stratascratch.com/coding/9897-highest-salary-in-department) · Medium · Top per group · `groupby('department')['salary'].transform('max')`, keep matching rows · (also in SQL tracker) · (from practice board)
+- [ ] **LeetCode #570** · [Managers with at Least 5 Direct Reports](https://leetcode.com/problems/managers-with-at-least-5-direct-reports/) · Medium · Count per group, then merge back · `groupby('managerId').size()`, filter `>= 5`, `merge` for names · (from practice board)
 - [ ] **StrataScratch 10555** · [Top 2 Highest-Selling Items](https://platform.stratascratch.com/coding/10555-top-2-highest-selling-items) · Medium · Top-N per group on an aggregate · `groupby` totals, rank within category, tie-break by name
 - [ ] **StrataScratch 2001** · [Share of Loan Balance](https://platform.stratascratch.com/coding/2001-share-of-loan-balance) · Medium · Percent of group total · `groupby().transform('sum')`, divide
 - [ ] **LeetCode #3421** · [Find Students Who Improved](https://leetcode.com/problems/find-students-who-improved/) · Medium · First vs latest value per group · `sort_values` by date, `groupby().agg(['first','last'])` · (also in SQL tracker)
 
-### Missing data and conditional logic (3)
+### Missing data and conditional logic (4)
 
 - [ ] **StrataScratch 2169** · [Contact Information Completeness](https://platform.stratascratch.com/coding/2169-contact-information-completeness) · Easy · Missing-value rate · `isna().mean()`
 - [ ] **LeetCode #1965** · [Employees With Missing Information](https://leetcode.com/problems/employees-with-missing-information/) · Easy · Missing info across tables · `merge(how='outer')`, then `isna().any(axis=1)`
+- [ ] **LeetCode #577** · [Employee Bonus](https://leetcode.com/problems/employee-bonus/) · Easy · Left merge, NULL handling · `merge(..., how='left')`, filter with `.isna()` or a comparison · (also in SQL tracker) · (from practice board)
 - [ ] **LeetCode #1907** · [Count Salary Categories](https://leetcode.com/problems/count-salary-categories/) · Medium · Bucketing that keeps empty buckets · `pd.cut` or masks, then reindex to all categories · (also in SQL tracker)
 
 ## Part 2: Hard
