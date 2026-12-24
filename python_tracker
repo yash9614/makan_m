@@ -6,25 +6,27 @@ A beginner tracker for **Python fundamentals**, built from Striver's takeUforwar
 
 Lines ending in *(from practice board)* come from the daily Kanban practice board. Problems marked **Board** are exercises from that board with no platform page, so they have no link; each line gives the task and a sample. Only simple problems from the board were added.
 
+Lines ending in *(from iNeuron thread)* come from the iNeuron assignments thread. **iNeuron PB-A#-Q#** is a question from the iNeuron *Python Programming Basic Assignment* notebooks (A# = assignment number, Q# = question number), linked to its notebook on GitHub. **Drill** marks hands-on exercises written in that thread that have no platform page, so they have no link; each line gives the task and a sample where the thread gave one. Lines that were already in this tracker and match a problem from the thread are tagged instead of repeated. Only simple questions were added.
+
 ## Progress summary
 
-| Stage | Problems | Striver | HackerRank | LeetCode | NeetCode | StrataScratch | Board | Done |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1. Input, output and data types | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 / 8 |
-| 2. Conditionals and loops | 3 | 0 | 2 | 1 | 0 | 0 | 0 | 0 / 3 |
-| 3. Pattern printing (Striver) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 / 12 |
-| 4. Basic maths | 15 | 10 | 0 | 4 | 0 | 0 | 1 | 0 / 15 |
-| 5. Strings | 9 | 0 | 7 | 2 | 0 | 0 | 0 | 0 / 9 |
-| 6. Lists, tuples, dictionaries and sets | 15 | 0 | 12 | 0 | 0 | 1 | 2 | 0 / 15 |
-| 7. Functions and recursion basics | 6 | 4 | 1 | 1 | 0 | 0 | 0 | 0 / 6 |
-| 8. Basic hashing and frequency counting | 9 | 3 | 2 | 1 | 0 | 0 | 3 | 0 / 9 |
-| 9. Basic arrays and lists | 14 | 8 | 0 | 2 | 0 | 0 | 4 | 0 / 14 |
-| 10. Easy, simple DSA (arrays and strings) | 13 | 0 | 0 | 2 | 11 | 0 | 0 | 0 / 13 |
-| **Total** | **104** | **37** | **32** | **13** | **11** | **1** | **10** | **0 / 104** |
+| Stage | Problems | Striver | HackerRank | LeetCode | NeetCode | StrataScratch | Board | iNeuron | Drill | Done |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1. Input, output and data types | 12 | 0 | 8 | 0 | 0 | 0 | 0 | 4 | 0 | 0 / 12 |
+| 2. Conditionals and loops | 6 | 0 | 2 | 1 | 0 | 0 | 0 | 3 | 0 | 0 / 6 |
+| 3. Pattern printing (Striver) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 12 |
+| 4. Basic maths | 18 | 10 | 0 | 4 | 0 | 0 | 1 | 3 | 0 | 0 / 18 |
+| 5. Strings | 15 | 0 | 7 | 2 | 0 | 0 | 0 | 6 | 0 | 0 / 15 |
+| 6. Lists, tuples, dictionaries and sets | 21 | 0 | 12 | 0 | 0 | 1 | 2 | 4 | 2 | 0 / 21 |
+| 7. Functions and recursion basics | 7 | 4 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 / 7 |
+| 8. Basic hashing and frequency counting | 15 | 3 | 2 | 1 | 0 | 0 | 3 | 3 | 3 | 0 / 15 |
+| 9. Basic arrays and lists | 23 | 8 | 0 | 2 | 0 | 0 | 4 | 5 | 4 | 0 / 23 |
+| 10. Easy, simple DSA (arrays and strings) | 13 | 0 | 0 | 2 | 11 | 0 | 0 | 0 | 0 | 0 / 13 |
+| **Total** | **142** | **37** | **32** | **13** | **11** | **1** | **10** | **28** | **10** | **0 / 142** |
 
 Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerRank, LeetCode, NeetCode and StrataScratch, and Basic or Core as marked on the takeUforward A2Z sheet. Board exercises have no platform label, so they are marked Easy because they are simple.
 
-## Stage 1: Input, output and data types (8)
+## Stage 1: Input, output and data types (12)
 
 **What to learn in this stage:** Learn `print()`, `input()`, type conversion (`int()`, `float()`), variables, arithmetic, floor division and modulo, powers, and f-strings.
 
@@ -36,14 +38,21 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Mod Divmod](https://www.hackerrank.com/challenges/python-mod-divmod/problem) · Easy · Division and modulo · `divmod()`, `%`, tuple unpacking
 - [ ] **HackerRank** · [Power - Mod Power](https://www.hackerrank.com/challenges/python-power-mod-power/problem) · Easy · Powers · `pow(a, b)` and `pow(a, b, m)`
 - [ ] **HackerRank** · [Integers Come In All Sizes](https://www.hackerrank.com/challenges/python-integers-come-in-all-sizes/problem) · Easy · Data types · arbitrary-precision `int`, `**`
+- [ ] **iNeuron PB-A1-Q1** · [Write a Python program to print 'Hello Python'?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/01.Programming%20Assignment_01.ipynb) · Basic · Output · `print()` · (from iNeuron thread)
+- [ ] **iNeuron PB-A1-Q3** · [Write a Python program to find the area of a triangle?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/01.Programming%20Assignment_01.ipynb) · Basic · Arithmetic · input, `float()`, formula `0.5 * base * height` · (from iNeuron thread)
+- [ ] **iNeuron PB-A1-Q4** · [Write a Python program to swap two variables?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/01.Programming%20Assignment_01.ipynb) · Basic · Variables · tuple assignment `a, b = b, a`, or a temp variable · (from iNeuron thread)
+- [ ] **iNeuron PB-A2-Q2** · [Write a Python program to convert Celsius to Farenheit?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/02.Programming%20Assignment_02.ipynb) · Basic · Arithmetic · formula, `float()` input, rounding · (from iNeuron thread)
 
-## Stage 2: Conditionals and loops (3)
+## Stage 2: Conditionals and loops (6)
 
 **What to learn in this stage:** Practise `if`/`elif`/`else`, comparison and boolean operators, `for` and `while` loops, and `range()`.
 
 - [ ] **HackerRank** · [Python If-Else](https://www.hackerrank.com/challenges/py-if-else/problem) · Easy · Conditionals · `if`/`elif`/`else`, `%`, chained comparisons
 - [ ] **HackerRank** · [Loops](https://www.hackerrank.com/challenges/python-loops/problem) · Easy · Loops · `for` loop over `range()`, squares
-- [ ] **LeetCode 412** · [Fizz Buzz](https://leetcode.com/problems/fizz-buzz/) · Easy · Loops with conditions · loop, `%`, `str()` conversion, building a list
+- [ ] **LeetCode 412** · [Fizz Buzz](https://leetcode.com/problems/fizz-buzz/) · Easy · Loops with conditions · loop, `%`, `str()` conversion, building a list · (from iNeuron thread)
+- [ ] **iNeuron PB-A3-Q1** · [Write a Python program to check if a Number is Positive, Negative or Zero?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/03.Programming%20Assignment_03.ipynb) · Basic · Conditionals · `if`/`elif`/`else`, comparisons · (from iNeuron thread)
+- [ ] **iNeuron PB-A3-Q3** · [Write a Python program to check Leap Year?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/03.Programming%20Assignment_03.ipynb) · Basic · Conditionals · `%`, `and`/`or`, nested conditions · (from iNeuron thread)
+- [ ] **iNeuron PB-A4-Q2** · [Write a Python Program to display the multiplication table?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/04.Programming%20Assignment_04.ipynb) · Basic · Loops · `for` loop, f-strings · (from iNeuron thread)
 
 ## Stage 3: Pattern printing (Striver) (12)
 
@@ -62,7 +71,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Pattern 11](https://takeuforward.org/practice/dsa/pattern-11) · Basic · Pattern printing: triangle of alternating 0s and 1s · nested loops, toggling a value
 - [ ] **Striver** · [Pattern 12](https://takeuforward.org/practice/dsa/pattern-12) · Basic · Pattern printing: number crown (numbers, spaces, reversed numbers) · nested loops, spaces in the middle
 
-## Stage 4: Basic maths (15)
+## Stage 4: Basic maths (18)
 
 **What to learn in this stage:** Practise extracting digits with `% 10` and `// 10`, building numbers, loops over divisors, and simple checks such as palindrome, Armstrong and prime.
 
@@ -71,18 +80,21 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Return the Largest Digit in a Number](https://takeuforward.org/practice/dsa/return-the-largest-digit-in-a-number) · Basic · Digits · digit extraction, `max()`
 - [ ] **LeetCode 1281** · [Subtract the Product and Sum of Digits of an Integer](https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/) · Easy · Digits · digit extraction, running product and sum
 - [ ] **Striver** · [Reverse a number](https://takeuforward.org/practice/dsa/reverse-a-number) · Core · Reverse number · building a number with `* 10` and `% 10`
-- [ ] **LeetCode 9** · [Palindrome Number](https://leetcode.com/problems/palindrome-number/) · Easy · Palindrome number · reversing digits or comparing `str(n)` with its reverse · (from practice board)
-- [ ] **Striver** · [Check if the Number is Armstrong](https://takeuforward.org/practice/dsa/check-if-the-number-if-armstrong) · Basic · Armstrong number · digit extraction, powers, `len(str(n))` · (from practice board)
+- [ ] **LeetCode 9** · [Palindrome Number](https://leetcode.com/problems/palindrome-number/) · Easy · Palindrome number · reversing digits or comparing `str(n)` with its reverse · (from practice board) · (from iNeuron thread)
+- [ ] **Striver** · [Check if the Number is Armstrong](https://takeuforward.org/practice/dsa/check-if-the-number-if-armstrong) · Basic · Armstrong number · digit extraction, powers, `len(str(n))` · (from practice board) · (from iNeuron thread)
 - [ ] **LeetCode 507** · [Perfect Number](https://leetcode.com/problems/perfect-number/) · Easy · Divisors · loop over divisors, summing
-- [ ] **Striver** · [Factorial of a given number](https://takeuforward.org/practice/dsa/factorial-of-a-given-number-i) · Basic · Factorial · loop or `math.factorial()`
-- [ ] **Striver** · [Check for Prime Number](https://takeuforward.org/practice/dsa/check-for-prime-number) · Core · Prime numbers · loop up to the square root, `%`
+- [ ] **Striver** · [Factorial of a given number](https://takeuforward.org/practice/dsa/factorial-of-a-given-number-i) · Basic · Factorial · loop or `math.factorial()` · (from iNeuron thread)
+- [ ] **Striver** · [Check for Prime Number](https://takeuforward.org/practice/dsa/check-for-prime-number) · Core · Prime numbers · loop up to the square root, `%` · (from iNeuron thread)
 - [ ] **Striver** · [Count of Prime Numbers till N](https://takeuforward.org/practice/dsa/count-of-prime-numbers-till-n) · Basic · Prime numbers · helper function, nested loops or sieve
 - [ ] **Striver** · [GCD of Two Numbers](https://takeuforward.org/practice/dsa/gcd-of-two-numbers) · Core · GCD · Euclidean algorithm, or `math.gcd()`
 - [ ] **Striver** · [Divisors of a Number](https://takeuforward.org/practice/dsa/divisors-of-a-number) · Core · Divisors · loop, `%`, `sorted()`
-- [ ] **Board** · Prime Numbers (1-100): print all prime numbers from 1 to 100 · Easy · Prime numbers · loop over the range, helper check with `%`, nested loop · (from practice board)
-- [ ] **LeetCode 202** · [Happy Number](https://leetcode.com/problems/happy-number/) · Easy · Digits · digit extraction, sum of squares, `set()` to detect a repeated value · (from practice board)
+- [ ] **Board** · Prime Numbers (1-100): print all prime numbers from 1 to 100 · Easy · Prime numbers · loop over the range, helper check with `%`, nested loop · (from practice board) · (from iNeuron thread)
+- [ ] **LeetCode 202** · [Happy Number](https://leetcode.com/problems/happy-number/) · Easy · Digits · digit extraction, sum of squares, `set()` to detect a repeated value · (from practice board) · (from iNeuron thread)
+- [ ] **iNeuron PB-A5-Q1** · [Write a Python Program to find LCM?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/05.Programming%20Assignment_05.ipynb) · Basic · LCM · loop or LCM from GCD, `math.lcm()` · (from iNeuron thread)
+- [ ] **iNeuron PB-A5-Q3** · [Write a Python Program to Convert Decimal to Binary, Octal and Hexadecimal?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/05.Programming%20Assignment_05.ipynb) · Basic · Number bases · `bin()`, `oct()`, `hex()`, or repeated division · (from iNeuron thread)
+- [ ] **iNeuron PB-A23-Q3** · [Create a function that squares every digit of a number. (`square_digits(9119)` → `811181`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/23.Programming%20Assignment_23.ipynb) · Basic · Digits · digit extraction or `str(n)`, building a number from digits · (from iNeuron thread)
 
-## Stage 5: Strings (9)
+## Stage 5: Strings (15)
 
 **What to learn in this stage:** Practise indexing, slicing, immutability, and string methods such as `split()`, `join()`, `swapcase()`, `capitalize()`, `isalpha()` and `find()`.
 
@@ -95,8 +107,14 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Find a string](https://www.hackerrank.com/challenges/find-a-string/problem) · Easy · Substrings · slicing, loop over positions, counting overlaps
 - [ ] **LeetCode 1108** · [Defanging an IP Address](https://leetcode.com/problems/defanging-an-ip-address/) · Easy · String methods · `replace()`
 - [ ] **LeetCode 58** · [Length of Last Word](https://leetcode.com/problems/length-of-last-word/) · Easy · String methods · `split()`, `strip()`, `len()`
+- [ ] **iNeuron PB-A8-Q5** · [Write a Python Program to remove Punctuations From a String?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/08.Programming%20Assignment_08.ipynb) · Basic · String methods · loop over characters, `string.punctuation`, `str.join()` · (from iNeuron thread)
+- [ ] **iNeuron PB-A13-Q5** · [Write a program that accepts a sentence and calculate the number of letters and digits. (`hello world! 123` → `LETTERS 10`, `DIGITS 3`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/13.Programming%20Assignment_13.ipynb) · Basic · Character checks · `isalpha()`, `isdigit()`, counters · (from iNeuron thread)
+- [ ] **iNeuron PB-A15-Q4** · [Assuming that we have some email addresses in the "username@companyname.com" format, please write program to print the user name of a given email address. (`john@google.com` → `john`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/15.Programming%20Assignment_15.ipynb) · Basic · String methods · `split('@')`, slicing, `index()` · (from iNeuron thread)
+- [ ] **iNeuron PB-A16-Q1** · [Write a function that stutters a word as if someone is struggling to read it. (`stutter("incredible")` → `"in... in... incredible?"`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/16.Programming%20Assignment_16.ipynb) · Basic · String slicing · slicing `word[:2]`, f-strings · (from iNeuron thread)
+- [ ] **iNeuron PB-A19-Q1** · [Create a function that takes a string and returns a string in which each character is repeated once. (`double_char("String")` → `"SSttrriinngg"`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/19.Programming%20Assignment_19.ipynb) · Basic · String building · loop, `*` repetition, `join()` · (from iNeuron thread)
+- [ ] **iNeuron PB-A17-Q5** · [Create a function that computes the hamming distance between two strings. (`hamming_distance("strong", "strung")` → `1`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/17.Programming%20Assignment_17.ipynb) · Basic · Comparing strings · `zip()`, counting positions that differ · (from iNeuron thread)
 
-## Stage 6: Lists, tuples, dictionaries and sets (15)
+## Stage 6: Lists, tuples, dictionaries and sets (21)
 
 **What to learn in this stage:** Practise creating and changing lists, list comprehensions, nested lists, tuples and `hash()`, dictionaries for lookups and averages, and set operations.
 
@@ -113,21 +131,28 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Symmetric Difference](https://www.hackerrank.com/challenges/symmetric-difference/problem) · Easy · Sets · `symmetric_difference()`, sorting output
 - [ ] **HackerRank** · [Check Subset](https://www.hackerrank.com/challenges/py-check-subset/problem) · Easy · Sets · `issubset()`, `<=`
 - [ ] **Board** · Compress runs: `["a","a","a","b","b","c","a"]` → `[("a",3),("b",2),("c",1),("a",1)]` · Easy · Lists · one pass, count the current run, append a tuple when the value changes, keep the last run · (from practice board)
-- [ ] **Board** · Intersection, order of first list: `a=[3,1,2,1,4]`, `b=[1,4,3]` → `[3,1,4]` · Easy · Lists and sets · `set(b)`, walk `a`, skip values already added · (from practice board)
+- [ ] **Board** · Intersection, order of first list: `a=[3,1,2,1,4]`, `b=[1,4,3]` → `[3,1,4]` · Easy · Lists and sets · `set(b)`, walk `a`, skip values already added · (from practice board) · (from iNeuron thread)
 - [ ] **StrataScratch 10380** · [Discovering Max Value in Dictionary](https://platform.stratascratch.com/algorithms/10380-discovering-max-value-in-dictionary) · Easy · Dictionaries · `max()` on `.values()`, find its key, `index()` · (from practice board)
+- [ ] **iNeuron PB-A13-Q2** · [Write a program which takes 2 digits, X, Y as input and generates a 2-dimensional array where the element in the i-th row and j-th column is i*j. (`3,5` → `[[0, 0, 0, 0, 0], [0, 1, 2, 3, 4], [0, 2, 4, 6, 8]]`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/13.Programming%20Assignment_13.ipynb) · Basic · Nested lists · nested loops or nested list comprehensions · (from iNeuron thread)
+- [ ] **iNeuron PB-A18-Q1** · [Create a function that takes a list of non-negative integers and strings and return a new list without the strings. (`filter_list([1, 2, "a", "b"])` → `[1, 2]`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/18.Programming%20Assignment_18.ipynb) · Basic · Lists · list comprehension with `isinstance(x, int)` · (from iNeuron thread)
+- [ ] **iNeuron PB-A25-Q2** · [Write a function that converts a dictionary into a list of keys-values tuples, in alphabetical order of keys. (`{"D": 1, "B": 2, "C": 3}` → `[("B", 2), ("C", 3), ("D", 1)]`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/25.Programming%20Assignment_25.ipynb) · Basic · Dictionaries and tuples · `.items()`, `sorted()`, tuples · (from iNeuron thread)
+- [ ] **iNeuron PB-A12-Q3** · [Write a Python program to Merging two Dictionaries?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/12.Programming%20Assignment_12.ipynb) · Basic · Dictionaries · `update()`, `{**d1, **d2}`, or `|` · (from iNeuron thread)
+- [ ] **Drill** · List slicing and reversing: from a list of daily temperatures, get the first 7 days, the last 7 days, every 3rd day, the reversed list and a shallow copy, using only slicing · Easy · Lists · slicing `[:7]`, `[-7:]`, `[::3]`, `[::-1]`, `[:]` · (from iNeuron thread)
+- [ ] **Drill** · Tuple unpacking: for records like `("Amit", "Engineering", 75000)`, print "Amit works in Engineering and earns 75000", and build separate lists of names and salaries · Easy · Tuples · unpacking in a `for` loop, f-strings, `zip(*records)` · (from iNeuron thread)
 
-## Stage 7: Functions and recursion basics (6)
+## Stage 7: Functions and recursion basics (7)
 
 **What to learn in this stage:** Write your own functions with parameters and return values, then practise recursion: a base case plus a call on a smaller input.
 
 - [ ] **HackerRank** · [Map and Lambda Function](https://www.hackerrank.com/challenges/map-and-lambda-expression/problem) · Easy · Functions · functions, `lambda`, `map()`, `list()`
 - [ ] **Striver** · [Sum of First N Numbers](https://takeuforward.org/practice/dsa/sum-of-first-n-numbers) · Basic · Recursion · base case, recursive call
-- [ ] **Striver** · [Factorial of a Given Number](https://takeuforward.org/practice/dsa/factorial-of-a-given-number-ii) · Basic · Recursion · recursive factorial
-- [ ] **LeetCode 509** · [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) · Easy · Recursion · recursive Fibonacci, or a simple loop
+- [ ] **Striver** · [Factorial of a Given Number](https://takeuforward.org/practice/dsa/factorial-of-a-given-number-ii) · Basic · Recursion · recursive factorial · (from iNeuron thread)
+- [ ] **LeetCode 509** · [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) · Easy · Recursion · recursive Fibonacci, or a simple loop · (from iNeuron thread)
 - [ ] **Striver** · [Sum of Digits in a Given Number](https://takeuforward.org/practice/dsa/sum-of-digits-in-a-given-number) · Basic · Recursion (digital root) · repeating digit sums until one digit remains
 - [ ] **Striver** · [Reverse an array 2](https://takeuforward.org/practice/dsa/reverse-an-array-ii) · Core · Recursion on arrays · recursion with two indices, or slicing `[::-1]`
+- [ ] **Drill** · Flatten a nested list with recursion: `[[1,2],[3,[4,5]]]` → `[1,2,3,4,5]` · Easy · Recursion on nested lists · recursion, `isinstance(x, list)`, extending a result list · (from iNeuron thread)
 
-## Stage 8: Basic hashing and frequency counting (9)
+## Stage 8: Basic hashing and frequency counting (15)
 
 **What to learn in this stage:** Use dictionaries, `collections.Counter` and `collections.defaultdict` to count occurrences and look values up quickly.
 
@@ -139,9 +164,15 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Board** · First repeating value: `[1,3,2,3,1]` → `3` · Easy · Sets · `set()` of seen values, return on the first value already seen · (from practice board)
 - [ ] **Board** · Top city by revenue: list of order dicts (`Pune` 120, `Mumbai` 80, `Pune` 200, `Mumbai` 300) → `"Mumbai"` (380 > 370) · Easy · Dictionaries · dict of sums per city, `max(..., key=...)` · (from practice board)
 - [ ] **Board** · Tool log summary: for each tool in a list of event dicts, report calls, fails, and average ms of successful calls only · Easy · Dictionaries · dict of dicts, conditional sums, average · (from practice board)
-- [ ] **LeetCode 1207** · [Unique Number of Occurrences](https://leetcode.com/problems/unique-number-of-occurrences/) · Easy · Frequency counting · `Counter`, compare `len(counts)` with `len(set(counts))` · (from practice board)
+- [ ] **LeetCode 1207** · [Unique Number of Occurrences](https://leetcode.com/problems/unique-number-of-occurrences/) · Easy · Frequency counting · `Counter`, compare `len(counts)` with `len(set(counts))` · (from practice board) · (from iNeuron thread)
+- [ ] **iNeuron PB-A14-Q2** · [Write a program to compute the frequency of the words from the input. The output should output after sorting the key alphanumerically.](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/14.Programming%20Assignment_14.ipynb) · Basic · Word frequency · `split()`, dict counts or `Counter`, `sorted()` on keys · (from iNeuron thread)
+- [ ] **iNeuron PB-A10-Q11** · [Write a Python Program to count occurences of an element in a list?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/10.Programming%20Assignment_10.ipynb) · Basic · Counting · loop with a counter, or `list.count()` · (from iNeuron thread)
+- [ ] **iNeuron PB-A11-Q6** · [Write a Python to find all duplicate characters in string?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/11.Programming%20Assignment_11.ipynb) · Basic · Character frequency · dict or `Counter`, keep characters with count > 1 · (from iNeuron thread)
+- [ ] **Drill** · Word frequency counter from a sentence: split the sentence and count each word with a dict (no `Counter` first), then redo it with `Counter` · Easy · Word frequency · `split()`, `lower()`, dict `.get()`, `Counter` · (from iNeuron thread)
+- [ ] **Drill** · Merge two dictionaries, summing values for shared keys · Easy · Dictionaries · loop over keys, `.get(key, 0)` · (from iNeuron thread)
+- [ ] **Drill** · Invert a dictionary (swap keys and values), handling duplicate values yourself · Easy · Dictionaries · swapping keys and values, grouping keys that share a value into a list · (from iNeuron thread)
 
-## Stage 9: Basic arrays and lists (14)
+## Stage 9: Basic arrays and lists (23)
 
 **What to learn in this stage:** Practise looping over lists, keeping running totals, maximums and counters, and simple in-place changes.
 
@@ -149,9 +180,9 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Count of odd numbers in Array](https://takeuforward.org/practice/dsa/count-of-odd-numbers-in-array) · Basic · Arrays · loop with a counter, `%`
 - [ ] **Striver** · [Check if the Array is Sorted I](https://takeuforward.org/practice/dsa/check-if-the-array-is-sorted-i) · Basic · Arrays · comparing neighbours
 - [ ] **Striver** · [Reverse an array](https://takeuforward.org/practice/dsa/reverse-an-array) · Basic · Arrays · in-place swap, or slicing
-- [ ] **Striver** · [Largest Element](https://takeuforward.org/practice/dsa/largest-element) · Basic · Arrays · running maximum, `max()` · (from practice board)
-- [ ] **Striver** · [Second Largest Element](https://takeuforward.org/practice/dsa/second-largest-element) · Basic · Arrays · tracking largest and second largest
-- [ ] **Board** · Second unique largest: `[10,5,10,8,8]` → `8`, `[7,7,7]` → `None` · Easy · Lists · `set()` for distinct values, `sorted()`, handle fewer than two values · (from practice board)
+- [ ] **Striver** · [Largest Element](https://takeuforward.org/practice/dsa/largest-element) · Basic · Arrays · running maximum, `max()` · (from practice board) · (from iNeuron thread)
+- [ ] **Striver** · [Second Largest Element](https://takeuforward.org/practice/dsa/second-largest-element) · Basic · Arrays · tracking largest and second largest · (from iNeuron thread)
+- [ ] **Board** · Second unique largest: `[10,5,10,8,8]` → `8`, `[7,7,7]` → `None` · Easy · Lists · `set()` for distinct values, `sorted()`, handle fewer than two values · (from practice board) · (from iNeuron thread)
 - [ ] **Striver** · [Linear Search](https://takeuforward.org/practice/dsa/linear-search) · Basic · Arrays · loop with index, early return
 - [ ] **Striver** · [Left Rotate Array by One](https://takeuforward.org/practice/dsa/left-rotate-array-by-one) · Basic · Arrays · shifting elements, slicing
 - [ ] **Board** · Rotate left by k: `[1,2,3,4,5]`, `k=2` → `[3,4,5,1,2]` (`k` can be greater than `n`) · Easy · Lists · `k %= n`, slicing `nums[k:] + nums[:k]` · (from practice board)
@@ -159,21 +190,30 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Board** · Running product: `[2,3,4]` → `[2,6,24]` · Easy · Lists · running product starting from 1, append each step · (from practice board)
 - [ ] **Board** · Move evens left, odds right (keep order inside each group): `[3,2,4,1,5,6]` → `[2,4,6,3,1,5]` · Easy · Lists · two lists with `% 2`, then join them · (from practice board)
 - [ ] **LeetCode 1672** · [Richest Customer Wealth](https://leetcode.com/problems/richest-customer-wealth/) · Easy · 2D lists · `sum()` on each row, `max()`
+- [ ] **iNeuron PB-A20-Q2** · [Given a list of numbers, create a function which returns the list but with each element's index in the list added to itself. (`add_indexes([1, 2, 3, 4, 5])` → `[1, 3, 5, 7, 9]`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/20.Programming%20Assignment_20.ipynb) · Basic · Lists · `enumerate()`, list comprehension · (from iNeuron thread)
+- [ ] **iNeuron PB-A21-Q2** · [Create the function that takes a list of dictionaries and returns the sum of people's budgets.](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/21.Programming%20Assignment_21.ipynb) · Basic · Lists of dicts · loop or `sum()` with a generator, dict key access · (from iNeuron thread)
+- [ ] **iNeuron PB-A7-Q5** · [Write a Python Program to check if given array is Monotonic?](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/07.Programming%20Assignment_07.ipynb) · Basic · Lists · comparing neighbours, checking non-decreasing and non-increasing · (from iNeuron thread)
+- [ ] **iNeuron PB-A18-Q5** · [Write a function that moves all elements of one type to the end of the list. (`move_to_end([1, 3, 2, 4, 4, 1], 1)` → `[3, 2, 4, 4, 1, 1]`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/18.Programming%20Assignment_18.ipynb) · Basic · Lists · two lists (others, matching), then join them · (from iNeuron thread)
+- [ ] **iNeuron PB-A23-Q4** · [Create a function that sorts a list and removes all duplicate items from it. (`setify([1, 3, 3, 5, 5])` → `[1, 3, 5]`)](https://github.com/amanovishnu/ineuron-full-stack-data-science-assignments/blob/main/Python/Python%20Programming%20Basic%20Assignment/23.Programming%20Assignment_23.ipynb) · Basic · Lists and sets · `set()`, `sorted()` · (from iNeuron thread)
+- [ ] **Drill** · Interleave two lists of equal length: `a = [1, 3, 5]`, `b = [2, 4, 6]` → `[1, 2, 3, 4, 5, 6]` · Easy · Lists · `zip()`, loop, extending · (from iNeuron thread)
+- [ ] **Drill** · Flatten a nested list one level deep: `[1, [2, 3], 4, [5, 6, 7], 8]` → `[1, 2, 3, 4, 5, 6, 7, 8]` · Easy · Nested lists · loop, `isinstance(x, list)`, `extend()` · (from iNeuron thread)
+- [ ] **Drill** · Remove duplicates from a list while preserving order (do it manually first, then compare with a set-based version): `[1, 2, 2, 3, 4, 3, 5]` → `[1, 2, 3, 4, 5]` · Easy · Lists and sets · loop with a `seen` set, appending only new values · (from iNeuron thread)
+- [ ] **Drill** · Matrix diagonal sum: for a square matrix, return the sum of both main diagonals without counting the centre twice. `[[1, 2, 3], [4, 5, 6], [7, 8, 9]]` → `25` · Easy · Nested lists · indexing `m[i][i]` and `m[i][n-1-i]`, centre check · (from iNeuron thread)
 
 ## Stage 10: Easy, simple DSA (arrays and strings) (13)
 
 **What to learn in this stage:** Simple LeetCode and NeetCode Easy problems. Each one needs only a loop, a set or dictionary, or a built-in, with no non-obvious algorithm.
 
-- [ ] **NeetCode 217** · [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) ([NeetCode](https://neetcode.io/problems/duplicate-integer/question)) · Easy · Arrays, sets · `set()`, comparing lengths
-- [ ] **NeetCode 242** · [Valid Anagram](https://leetcode.com/problems/valid-anagram/) ([NeetCode](https://neetcode.io/problems/is-anagram/question)) · Easy · Strings, hashing · `Counter` or `sorted()` on both strings
-- [ ] **NeetCode 1** · [Two Sum](https://leetcode.com/problems/two-sum/) ([NeetCode](https://neetcode.io/problems/two-integer-sum/question)) · Easy · Arrays, hashing · dict of seen values to indices · (from practice board)
-- [ ] **NeetCode 121** · [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) ([NeetCode](https://neetcode.io/problems/buy-and-sell-crypto/question)) · Easy · Arrays · one pass keeping the minimum price so far · (from practice board)
-- [ ] **NeetCode 125** · [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) ([NeetCode](https://neetcode.io/problems/is-palindrome/question)) · Easy · Strings · `isalnum()`, `lower()`, comparing with the reverse
-- [ ] **NeetCode 344** · [Reverse String](https://leetcode.com/problems/reverse-string/) ([NeetCode](https://neetcode.io/problems/reverse-string/question)) · Easy · Strings, lists · in-place swaps, or `list.reverse()`
-- [ ] **NeetCode 283** · [Move Zeroes](https://leetcode.com/problems/move-zeroes/) ([NeetCode](https://neetcode.io/problems/move-zeroes/question)) · Easy · Arrays · building the non-zero part, then filling zeroes
-- [ ] **NeetCode 26** · [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) ([NeetCode](https://neetcode.io/problems/remove-duplicates-from-sorted-array/question)) · Easy · Arrays · write index, comparing neighbours
+- [ ] **NeetCode 217** · [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) ([NeetCode](https://neetcode.io/problems/duplicate-integer/question)) · Easy · Arrays, sets · `set()`, comparing lengths · (from iNeuron thread)
+- [ ] **NeetCode 242** · [Valid Anagram](https://leetcode.com/problems/valid-anagram/) ([NeetCode](https://neetcode.io/problems/is-anagram/question)) · Easy · Strings, hashing · `Counter` or `sorted()` on both strings · (from iNeuron thread)
+- [ ] **NeetCode 1** · [Two Sum](https://leetcode.com/problems/two-sum/) ([NeetCode](https://neetcode.io/problems/two-integer-sum/question)) · Easy · Arrays, hashing · dict of seen values to indices · (from practice board) · (from iNeuron thread)
+- [ ] **NeetCode 121** · [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) ([NeetCode](https://neetcode.io/problems/buy-and-sell-crypto/question)) · Easy · Arrays · one pass keeping the minimum price so far · (from practice board) · (from iNeuron thread)
+- [ ] **NeetCode 125** · [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) ([NeetCode](https://neetcode.io/problems/is-palindrome/question)) · Easy · Strings · `isalnum()`, `lower()`, comparing with the reverse · (from iNeuron thread)
+- [ ] **NeetCode 344** · [Reverse String](https://leetcode.com/problems/reverse-string/) ([NeetCode](https://neetcode.io/problems/reverse-string/question)) · Easy · Strings, lists · in-place swaps, or `list.reverse()` · (from iNeuron thread)
+- [ ] **NeetCode 283** · [Move Zeroes](https://leetcode.com/problems/move-zeroes/) ([NeetCode](https://neetcode.io/problems/move-zeroes/question)) · Easy · Arrays · building the non-zero part, then filling zeroes · (from iNeuron thread)
+- [ ] **NeetCode 26** · [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) ([NeetCode](https://neetcode.io/problems/remove-duplicates-from-sorted-array/question)) · Easy · Arrays · write index, comparing neighbours · (from iNeuron thread)
 - [ ] **NeetCode 268** · [Missing Number](https://leetcode.com/problems/missing-number/) ([NeetCode](https://neetcode.io/problems/missing-number/question)) · Easy · Arrays, maths · expected sum `n*(n+1)//2` minus actual sum, or a set
-- [ ] **NeetCode 136** · [Single Number](https://leetcode.com/problems/single-number/) ([NeetCode](https://neetcode.io/problems/single-number/question)) · Easy · Arrays, hashing · `Counter`, or XOR
-- [ ] **NeetCode 66** · [Plus One](https://leetcode.com/problems/plus-one/) ([NeetCode](https://neetcode.io/problems/plus-one/question)) · Easy · Arrays, digits · carry from the end, or convert to an integer and back
+- [ ] **NeetCode 136** · [Single Number](https://leetcode.com/problems/single-number/) ([NeetCode](https://neetcode.io/problems/single-number/question)) · Easy · Arrays, hashing · `Counter`, or XOR · (from iNeuron thread)
+- [ ] **NeetCode 66** · [Plus One](https://leetcode.com/problems/plus-one/) ([NeetCode](https://neetcode.io/problems/plus-one/question)) · Easy · Arrays, digits · carry from the end, or convert to an integer and back · (from iNeuron thread)
 - [ ] **LeetCode 485** · [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/) · Easy · Arrays · running count and maximum · (from practice board)
 - [ ] **LeetCode 724** · [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/) · Easy · Arrays · `sum()`, running left sum, compare with the right sum · (from practice board)
