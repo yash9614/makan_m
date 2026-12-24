@@ -4,15 +4,18 @@ This file combines the two StrataScratch SQL practice trackers, **Employee & Dep
 
 **How to use:** open a question from its link, solve it on StrataScratch or LeetCode, then tick its box by changing `- [ ]` to `- [x]`. Each line shows the question ID, the linked title, the difficulty, the skill it practises, and the company that asked it (where the tracker recorded one). Questions are grouped by difficulty. The "Added practice questions" subsections hold extra questions that weren't on the original trackers. LeetCode problems marked **(Premium)** need a LeetCode Premium subscription.
 
+Lines ending in *(from practice board)* are questions from the daily Kanban practice board: either newly added, or already in this file and tagged. Section 4 holds the board's StrataScratch questions that don't fit the two table groups above. Only Easy and simple Medium questions from the board were added.
+
 ## Progress summary
 
 | Section | From original tracker | Added | Total | Easy | Medium | Hard | Unconfirmed | Done |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | StrataScratch: Employee & Department | 36 | 8 | 44 | 8 | 13 | 18 | 5 | 0 / 44 |
 | StrataScratch: Customer, Orders & Product | 31 | 8 | 39 | 7 | 18 | 14 | 0 | 0 / 39 |
-| **StrataScratch subtotal** | 67 | 16 | 83 | 15 | 31 | 32 | 5 | 0 / 83 |
+| **StrataScratch subtotal** | 67 | 18 | 85 | 16 | 32 | 32 | 5 | 0 / 85 |
+| StrataScratch: Other questions from the practice board | — | 2 | 2 | 1 | 1 | 0 | 0 | 0 / 2 |
 | LeetCode | — | — | 35 | 8 | 21 | 6 | 0 | 0 / 35 |
-| **Grand total** | 67 | 16 | 118 | 23 | 52 | 38 | 5 | 0 / 118 |
+| **Grand total** | 67 | 18 | 120 | 24 | 53 | 38 | 5 | 0 / 120 |
 
 Difficulty labels are the ones from the original trackers. The five Employee & Department questions marked *Unconfirmed* were left unlabelled there because StrataScratch's label couldn't be verified at the time. Difficulties for the added questions are the labels shown on their StrataScratch pages (checked 24 Dec 2026).
 
@@ -26,7 +29,7 @@ Original tracker: 36 questions · Easy 5 · Medium 10 · Hard 16 · Unconfirmed 
 
 #### Easy (5)
 
-- [ ] **9917** · [Average Salaries](https://platform.stratascratch.com/coding/9917-average-salaries) · Easy · Group average vs each row
+- [ ] **9917** · [Average Salaries](https://platform.stratascratch.com/coding/9917-average-salaries) · Easy · Group average vs each row · (from practice board)
 - [ ] **10308** · [Salaries Differences](https://platform.stratascratch.com/coding/10308-salaries-differences) · Easy · Join, conditional max
 - [ ] **10299** · [Finding Updated Records](https://platform.stratascratch.com/coding/10299-finding-updated-records) · Easy · Latest record per id
 - [ ] **9972** · [Base Pay for Police Captains](https://platform.stratascratch.com/coding/9972-find-the-base-pay-for-police-captains) · Easy · LIKE filtering
@@ -35,12 +38,12 @@ Original tracker: 36 questions · Easy 5 · Medium 10 · Hard 16 · Unconfirmed 
 #### Medium (10)
 
 - [ ] **9892** · [Second Highest Salary](https://platform.stratascratch.com/coding/9892-second-highest-salary) · Medium · Ranking
-- [ ] **9897** · [Highest Salary In Department](https://platform.stratascratch.com/coding/9897-highest-salary-in-department) · Medium · Top per group
-- [ ] **9894** · [Employee and Manager Salaries](https://platform.stratascratch.com/coding/9894-employee-and-manager-salaries) · Medium · Self-join
+- [ ] **9897** · [Highest Salary In Department](https://platform.stratascratch.com/coding/9897-highest-salary-in-department) · Medium · Top per group · (from practice board)
+- [ ] **9894** · [Employee and Manager Salaries](https://platform.stratascratch.com/coding/9894-employee-and-manager-salaries) · Medium · Self-join · (from practice board)
 - [ ] **9901** · [Super Managers](https://platform.stratascratch.com/coding/9901-super-managers) · Medium · Self-join, HAVING
 - [ ] **9905** · [Highest Target Under Manager](https://platform.stratascratch.com/coding/9905-highest-target-under-manager) · Medium · Ranking with filter
 - [ ] **9921** · [Department Salaries](https://platform.stratascratch.com/coding/9921-department-salaries) · Medium · Aggregation
-- [ ] **10353** · [Workers With The Highest Salaries](https://platform.stratascratch.com/coding/10353-workers-with-the-highest-salaries) · Medium · Join, max with ties
+- [ ] **10353** · [Workers With The Highest Salaries](https://platform.stratascratch.com/coding/10353-workers-with-the-highest-salaries) · Medium · Join, max with ties · (from practice board)
 - [ ] **10077** · [Income By Title and Gender](https://platform.stratascratch.com/coding/10077-income-by-title-and-gender) · Medium · Join, pre-aggregate bonus
 - [ ] **2060** · [Manager of the Largest Department](https://platform.stratascratch.com/coding/2060-manager-of-the-largest-department) · Medium · Count, top group
 - [ ] **2110** · [Salary Less Than Twice The Average](https://platform.stratascratch.com/coding/2110-salary-less-than-twice-the-average) · Medium · Subquery comparison
@@ -120,9 +123,9 @@ Work through these 10 first. They cover the core interview patterns: joins, reve
 
 #### Easy (5)
 
-- [ ] **9891** · [Customer Details](https://platform.stratascratch.com/coding/9891-customer-details) · Easy · LEFT JOIN customers to orders · Amazon
+- [ ] **9891** · [Customer Details](https://platform.stratascratch.com/coding/9891-customer-details) · Easy · LEFT JOIN customers to orders · Amazon · (from practice board)
 - [ ] **9913** · [Order Details](https://platform.stratascratch.com/coding/9913-order-details) · Easy · JOIN, filter by name · Amazon
-- [ ] **10183** · [Total Cost Of Orders](https://platform.stratascratch.com/coding/10183-total-cost-of-orders) · Easy · JOIN, SUM per customer
+- [ ] **10183** · [Total Cost Of Orders](https://platform.stratascratch.com/coding/10183-total-cost-of-orders) · Easy · JOIN, SUM per customer · (from practice board)
 - [ ] **2056** · [Number of Shipments Per Month](https://platform.stratascratch.com/coding/2056-number-of-shipments-per-month) · Easy · Monthly counts, composite key · Amazon
 - [ ] **10363** · [Weekly Orders Report](https://platform.stratascratch.com/coding/10363-weekly-orders-report) · Easy · Weekly order aggregation
 
@@ -189,10 +192,10 @@ LeetCode: 35 problems · Easy 8 · Medium 21 · Hard 6 · Premium 5 · Done 0 of
 
 ### Easy (8)
 
-- [ ] **#175** · [Combine Two Tables](https://leetcode.com/problems/combine-two-tables/) · Easy · LEFT JOIN, keep unmatched rows
+- [ ] **#175** · [Combine Two Tables](https://leetcode.com/problems/combine-two-tables/) · Easy · LEFT JOIN, keep unmatched rows · (from practice board)
 - [ ] **#182** · [Duplicate Emails](https://leetcode.com/problems/duplicate-emails/) · Easy · GROUP BY with HAVING
 - [ ] **#197** · [Rising Temperature](https://leetcode.com/problems/rising-temperature/) · Easy · Self-join on consecutive dates
-- [ ] **#577** · [Employee Bonus](https://leetcode.com/problems/employee-bonus/) · Easy · LEFT JOIN, NULL handling
+- [ ] **#577** · [Employee Bonus](https://leetcode.com/problems/employee-bonus/) · Easy · LEFT JOIN, NULL handling · (from practice board)
 - [ ] **#1251** · [Average Selling Price](https://leetcode.com/problems/average-selling-price/) · Easy · Join on date ranges, weighted average
 - [ ] **#1179** · [Reformat Department Table](https://leetcode.com/problems/reformat-department-table/) · Easy · Pivot rows into columns
 - [ ] **#1581** · [Customer Who Visited but Did Not Make Any Transactions](https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/) · Easy · Anti-join, count per user
@@ -202,7 +205,7 @@ LeetCode: 35 problems · Easy 8 · Medium 21 · Hard 6 · Premium 5 · Done 0 of
 
 - [ ] **#177** · [Nth Highest Salary](https://leetcode.com/problems/nth-highest-salary/) · Medium · Nth highest with a function
 - [ ] **#178** · [Rank Scores](https://leetcode.com/problems/rank-scores/) · Medium · DENSE_RANK
-- [ ] **#180** · [Consecutive Numbers](https://leetcode.com/problems/consecutive-numbers/) · Medium · Consecutive rows, self-join or LAG/LEAD
+- [ ] **#180** · [Consecutive Numbers](https://leetcode.com/problems/consecutive-numbers/) · Medium · Consecutive rows, self-join or LAG/LEAD · (from practice board)
 - [ ] **#550** · [Game Play Analysis IV](https://leetcode.com/problems/game-play-analysis-iv/) · Medium · Next-day retention after first login
 - [ ] **#585** · [Investments in 2016](https://leetcode.com/problems/investments-in-2016/) · Medium · Subqueries for duplicates and uniqueness
 - [ ] **#1045** · [Customers Who Bought All Products](https://leetcode.com/problems/customers-who-bought-all-products/) · Medium · Relational division
@@ -211,7 +214,7 @@ LeetCode: 35 problems · Easy 8 · Medium 21 · Hard 6 · Premium 5 · Done 0 of
 - [ ] **#1164** · [Product Price at a Given Date](https://leetcode.com/problems/product-price-at-a-given-date/) · Medium · Latest change before a date
 - [ ] **#1174** · [Immediate Food Delivery II](https://leetcode.com/problems/immediate-food-delivery-ii/) · Medium · First order per customer, percentage
 - [ ] **#1193** · [Monthly Transactions I](https://leetcode.com/problems/monthly-transactions-i/) · Medium · Conditional aggregation by month
-- [ ] **#1204** · [Last Person to Fit in the Bus](https://leetcode.com/problems/last-person-to-fit-in-the-bus/) · Medium · Running total
+- [ ] **#1204** · [Last Person to Fit in the Bus](https://leetcode.com/problems/last-person-to-fit-in-the-bus/) · Medium · Running total · (from practice board)
 - [ ] **#1321** · [Restaurant Growth](https://leetcode.com/problems/restaurant-growth/) · Medium · 7-day moving average
 - [ ] **#1341** · [Movie Rating](https://leetcode.com/problems/movie-rating/) · Medium · Top per group, UNION of two results
 - [ ] **#1393** · [Capital Gain/Loss](https://leetcode.com/problems/capital-gainloss/) · Medium · Conditional SUM
@@ -231,4 +234,11 @@ LeetCode: 35 problems · Easy 8 · Medium 21 · Hard 6 · Premium 5 · Done 0 of
 - [ ] **#3214** · [Year on Year Growth Rate](https://leetcode.com/problems/year-on-year-growth-rate/) · Hard (Premium) · Year-over-year growth per product
 - [ ] **#3482** · [Analyze Organization Hierarchy](https://leetcode.com/problems/analyze-organization-hierarchy/) · Hard · Recursive CTE over hierarchy
 
-> **Left out as duplicates of StrataScratch questions:** 176 Second Highest Salary (= 9892); 181 Employees Earning More Than Their Managers (= 9894 and 10816); 183 Customers Who Never Order (= 9896); 184 Department Highest Salary (= 9897 and 9865); 185 Department Top Three Salaries (= 9898); 569 Median Employee Salary (= 9900); 570 Managers with at Least 5 Direct Reports (= 9901); 1454 Active Users (= 2054); 2228 Users With Two Purchases Within Seven Days and 2688 Find Active Users (= 10322); 2668 Find Latest Salaries (= 10299); 2853 Highest Salaries Difference (= 10308); 2988 Manager of the Largest Department (= 2060).
+> **Left out as duplicates of StrataScratch questions:** 176 Second Highest Salary (= 9892); 181 Employees Earning More Than Their Managers (= 9894 and 10816); 183 Customers Who Never Order (= 9896; from practice board); 184 Department Highest Salary (= 9897 and 9865); 185 Department Top Three Salaries (= 9898); 569 Median Employee Salary (= 9900); 570 Managers with at Least 5 Direct Reports (= 9901); 1454 Active Users (= 2054); 2228 Users With Two Purchases Within Seven Days and 2688 Find Active Users (= 10322); 2668 Find Latest Salaries (= 10299); 2853 Highest Salaries Difference (= 10308); 2988 Manager of the Largest Department (= 2060).
+
+## 4. Other StrataScratch questions from the practice board
+
+2 StrataScratch SQL questions from the daily Kanban practice board that don't belong to the Employee & Department or Customer, Orders & Product tables. Both are Easy or simple Medium.
+
+- [ ] **9924** · [Email Preference Missing](https://platform.stratascratch.com/coding/9924-find-libraries-who-havent-provided-the-email-address-in-2016-but-their-notice-preference-definition-is-set-to-email) · Easy · Filtering on NULL and a category · Audible · (from practice board)
+- [ ] **10354** · [Most Profitable Companies](https://platform.stratascratch.com/coding/10354-most-profitable-companies) · Medium · Top 3 by profit with ties · (from practice board)
