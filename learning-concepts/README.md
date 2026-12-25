@@ -35,6 +35,7 @@ Inspired by practical agentic AI engineering curricula (Telusko, Krish Naik, Sun
 | 23 | AI Vocabulary for Beginners | [23-ai-vocabulary-beginner.md](23-ai-vocabulary-beginner.md) |
 | 24 | Transformers & LLMs Interview Questions | [24-transformers-llms-interview.md](24-transformers-llms-interview.md) |
 | 25 | FastAPI Interview Questions & Best Practices | [25-fastapi-interview-best-practices.md](25-fastapi-interview-best-practices.md) |
+| 26 | RAG Latency Optimization | [26-rag-latency-optimization.md](26-rag-latency-optimization.md) |
 
 ---
 
