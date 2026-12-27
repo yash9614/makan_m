@@ -1,8 +1,8 @@
 # SQL Question Tracker: StrataScratch and LeetCode
 
-This file combines the two StrataScratch SQL practice trackers, **Employee & Department** and **Customer, Orders & Product**, and adds a separate **LeetCode** section of interview-style SQL problems. Each question links to its page on StrataScratch or LeetCode.
+This file combines the two StrataScratch SQL practice trackers, **Employee & Department** and **Customer, Orders & Product**, and adds a separate **LeetCode** section of interview-style SQL problems. Each question links to its page on StrataScratch or LeetCode. [Section 5](#5-level-up-sql-questions-industry--interview-step-up) adds **level-up** Medium questions from StrataScratch and DataLemur, and [Section 6](#6-sql--excel-xlr__-bridge-how-both-work-together-in-industry) and [Section 7](#7-core-interlinked-industrial-concepts-sql--excel--analytics-delivery) link this tracker to the Excel module in [yash9614/xlr__](https://github.com/yash9614/xlr__) and cover the industrial concepts that connect SQL, Excel and analytics delivery.
 
-**How to use:** open a question from its link, solve it on StrataScratch or LeetCode, then tick its box by changing `- [ ]` to `- [x]`. Each line shows the question ID, the linked title, the difficulty, the skill it practises, and the company that asked it (where the tracker recorded one). Questions are grouped by difficulty. The "Added practice questions" subsections hold extra questions that weren't on the original trackers. LeetCode problems marked **(Premium)** need a LeetCode Premium subscription.
+**How to use:** open a question from its link, solve it on StrataScratch or LeetCode, then tick its box by changing `- [ ]` to `- [x]`. Level-up questions in Section 5 work the same way on StrataScratch or DataLemur. Each line shows the question ID, the linked title, the difficulty, the skill it practises, and the company that asked it (where the tracker recorded one). Questions are grouped by difficulty. The "Added practice questions" subsections hold extra questions that weren't on the original trackers. LeetCode problems marked **(Premium)** need a LeetCode Premium subscription.
 
 Lines ending in *(from practice board)* are questions from the daily Kanban practice board: either newly added, or already in this file and tagged. Section 4 holds the board's StrataScratch questions that don't fit the two table groups above. Only Easy and simple Medium questions from the board were added.
 
@@ -15,9 +15,11 @@ Lines ending in *(from practice board)* are questions from the daily Kanban prac
 | **StrataScratch subtotal** | 67 | 18 | 85 | 16 | 32 | 32 | 5 | 0 / 85 |
 | StrataScratch: Other questions from the practice board | — | 2 | 2 | 1 | 1 | 0 | 0 | 0 / 2 |
 | LeetCode | — | — | 35 | 8 | 21 | 6 | 0 | 0 / 35 |
-| **Grand total** | 67 | 18 | 120 | 24 | 53 | 38 | 5 | 0 / 120 |
+| StrataScratch: Level-Up (Section 5) | — | 15 | 15 | 0 | 15 | 0 | 0 | 0 / 15 |
+| DataLemur: Level-Up (Section 5) | — | 15 | 15 | 0 | 15 | 0 | 0 | 0 / 15 |
+| **Grand total** | 67 | 18 | 150 | 24 | 83 | 38 | 5 | 0 / 150 |
 
-Difficulty labels are the ones from the original trackers. The five Employee & Department questions marked *Unconfirmed* were left unlabelled there because StrataScratch's label couldn't be verified at the time. Difficulties for the added questions are the labels shown on their StrataScratch pages (checked 24 Dec 2026).
+Difficulty labels are the ones from the original trackers. The five Employee & Department questions marked *Unconfirmed* were left unlabelled there because StrataScratch's label couldn't be verified at the time. Difficulties for the added questions are the labels shown on their StrataScratch pages (checked 24 Dec 2026). The level-up questions are all labelled Medium on their StrataScratch or DataLemur pages (checked 27 Dec 2026).
 
 ## 1. Employee & Department
 
@@ -242,3 +244,181 @@ LeetCode: 35 problems · Easy 8 · Medium 21 · Hard 6 · Premium 5 · Done 0 of
 
 - [ ] **9924** · [Email Preference Missing](https://platform.stratascratch.com/coding/9924-find-libraries-who-havent-provided-the-email-address-in-2016-but-their-notice-preference-definition-is-set-to-email) · Easy · Filtering on NULL and a category · Audible · (from practice board)
 - [ ] **10354** · [Most Profitable Companies](https://platform.stratascratch.com/coding/10354-most-profitable-companies) · Medium · Top 3 by profit with ties · (from practice board)
+
+---
+
+## 5. Level-Up SQL Questions (Industry & Interview Step-Up)
+
+30 Medium questions that step up from the Easy and simple Medium practice above into the analytical SQL that industry analyst, analytics engineer and data roles actually test: window functions (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`, rolling windows), period-over-period change, retention and signup cohorts, funnels and conversion, conditional aggregation, latest/first-record snapshots, multi-table joins, and percentage-of-total analysis. They are split into **StrataScratch Level-Up** (15) and **DataLemur Level-Up** (15). None of them repeats a question already in Sections 1–4.
+
+**How to use:** same as above. Solve each question on its platform, then tick its box by changing `- [ ]` to `- [x]`. Each line shows the question ID, the linked title, the difficulty, the industry pattern it practises, and the company that asked it. All 30 are labelled **Medium** on their StrataScratch or DataLemur pages (checked 27 Dec 2026). After solving one, try the matching Excel route in [Section 6](#6-sql--excel-xlr__-bridge-how-both-work-together-in-industry) (for example, rebuild a rolling total or a top-N-per-group result with a PivotTable or Power Query) to see how the same logic is delivered to stakeholders.
+
+### StrataScratch Level-Up (Medium / Upper-Medium Analytical SQL)
+
+15 Medium StrataScratch questions, grouped by the industry pattern they practise.
+
+#### Window functions: ranking, rolling windows and period-over-period change (5)
+
+- [ ] **10159** · [Ranking Most Active Guests](https://platform.stratascratch.com/coding/10159-ranking-most-active-guests) · Medium · `DENSE_RANK` with ties, no skipped ranks · Airbnb
+- [ ] **10538** · [Top Posts Per Channel](https://platform.stratascratch.com/coding/10538-top-posts-per-channel) · Medium · `RANK` top 3 per group, gaps after ties, exclude zeros · Meta
+- [ ] **10770** · [Rolling 7-Day Message Volume](https://platform.stratascratch.com/coding/10770-rolling-7-day-message-volume) · Medium · Rolling 7-calendar-day total when days with no activity are missing · OpenAI
+- [ ] **9740** · [Daily Violation Counts](https://platform.stratascratch.com/coding/9740-daily-violation-counts) · Medium · Day-over-day change with `LAG` · Yelp
+- [ ] **10570** · [Car Part Price](https://platform.stratascratch.com/coding/10570-car-part-price) · Medium · Year-to-year price change per part · Tesla
+
+#### Deduplication and latest / first-record snapshots (2)
+
+- [ ] **2003** · [Recent Refinance Submissions](https://platform.stratascratch.com/coding/2003-recent-refinance-submissions) · Medium · Latest record per user, then aggregate · MetLife
+- [ ] **2114** · [First Ever Ratings](https://platform.stratascratch.com/coding/2114-first-ever-ratings) · Medium · First record per driver (`ROW_NUMBER` or `MIN` date) · DoorDash
+
+#### Retention, cohorts, funnels and conversion (4)
+
+- [ ] **10577** · [7-Day Retention After First Use](https://platform.stratascratch.com/coding/10577-7-day-retention-after-first-use) · Medium · Retention within 7 days of first use · OpenAI
+- [ ] **10769** · [Week-2 Retention of New API Developers](https://platform.stratascratch.com/coding/10769-week-2-retention-of-new-api-developers) · Medium · Signup-week cohorts, retained in days 7–13 · OpenAI
+- [ ] **10583** · [AI Feature Adoption Funnel](https://platform.stratascratch.com/coding/10583-ai-feature-adoption-funnel) · Medium · Funnel stages, unique users, missing earlier step · Cohere
+- [ ] **10773** · [Free-to-Paid Conversion Within 14 Days](https://platform.stratascratch.com/coding/10773-free-to-paid-conversion-within-14-days) · Medium · Conversion window after signup, repeat upgrades · OpenAI
+
+#### Percentage of total, conditional aggregation and churn (4)
+
+- [ ] **2001** · [Share of Loan Balance](https://platform.stratascratch.com/coding/2001-share-of-loan-balance) · Medium · Percentage of total within a group (`SUM() OVER (PARTITION BY ...)`) · Credit Karma
+- [ ] **10805** · [Minutes Watched by Content Type](https://platform.stratascratch.com/coding/10805-minutes-watched-by-content-type) · Medium · Share of each country's total, ignore missing values · Netflix
+- [ ] **2048** · [Percentage Of Revenue Loss](https://platform.stratascratch.com/coding/2048-percentage-of-revenue-loss) · Medium · Conditional aggregation, percentage of incomplete orders and lost revenue · Uber
+- [ ] **2074** · [Monthly Churn Rate](https://platform.stratascratch.com/coding/2074-monthly-churn-rate) · Medium · Monthly churn rate as a percentage · Natera
+
+### DataLemur Level-Up (Medium / Practical Industry SQL)
+
+15 Medium DataLemur questions based on product, marketplace and finance analytics scenarios from companies such as Uber, Spotify, Amazon, TikTok, Twitter, Snapchat, Walmart, Microsoft and Google.
+
+#### Window functions: rolling averages, nth row, ranking and streaks (5)
+
+- [ ] **DL 20** · [Tweets' Rolling Averages](https://datalemur.com/questions/rolling-average-tweets) · Medium · 3-day rolling average per user · Twitter
+- [ ] **DL 25** · [User's Third Transaction](https://datalemur.com/questions/sql-third-transaction) · Medium · `ROW_NUMBER` per user, pick the 3rd transaction · Uber
+- [ ] **DL 40** · [Top 5 Artists](https://datalemur.com/questions/top-fans-rank) · Medium · `DENSE_RANK` top 5 with ties, multi-table join · Spotify
+- [ ] **DL 7** · [Odd and Even Measurements](https://datalemur.com/questions/odd-even-measurements) · Medium · `ROW_NUMBER` per day, split odd/even rows, conditional sums · Google
+- [ ] **DL 58** · [User Shopping Sprees](https://datalemur.com/questions/amazon-shopping-spree) · Medium · Gaps and islands: purchases on 3+ consecutive days · Amazon
+
+#### Top-N per group, latest record and cumulative totals (4)
+
+- [ ] **DL 19** · [Highest-Grossing Items](https://datalemur.com/questions/sql-highest-grossing) · Medium · Top 2 products per category in a year · Amazon
+- [ ] **DL 45** · [Best-Selling Product](https://datalemur.com/questions/best-selling-products) · Medium · Top product per category with a tie-breaker · Amazon
+- [ ] **DL 29** · [Histogram of Users and Purchases](https://datalemur.com/questions/histogram-users-purchases) · Medium · Latest transaction per user, then count products · Walmart
+- [ ] **DL 57** · [Spotify Streaming History](https://datalemur.com/questions/spotify-streaming-history) · Medium · `UNION ALL` of history and current week, cumulative plays · Spotify
+
+#### Activation, percentages, division and joins (6)
+
+- [ ] **DL 52** · [Signup Activation Rate](https://datalemur.com/questions/signup-confirmation-rate) · Medium · Activation rate with duplicate confirmation texts · TikTok
+- [ ] **DL 201** · [Supercloud Customer](https://datalemur.com/questions/supercloud-customer) · Medium · Relational division: customers buying from every category · Microsoft
+- [ ] **DL 4** · [Sending vs. Opening Snaps](https://datalemur.com/questions/time-spent-snaps) · Medium · Percentage breakdown by age group, joins and aggregation · Snapchat
+- [ ] **DL 174** · [Card Launch Success](https://datalemur.com/questions/card-launch-success) · Medium · Cards issued in each card's launch (first) month · JPMorgan
+- [ ] **DL 189** · [International Call Percentage](https://datalemur.com/questions/international-call-percentage) · Medium · Self-join callers and receivers to countries, percentage · Verizon
+- [ ] **DL 272** · [FAANG Stock Min-Max (Part 1)](https://datalemur.com/questions/sql-bloomberg-stock-min-max-1) · Medium · Monthly highest/lowest open with the dates they occurred · Bloomberg
+
+> **Note on Y-on-Y Growth Rate:** DataLemur's [Y-on-Y Growth Rate](https://datalemur.com/questions/yoy-growth-rate) (Wayfair) is labelled **Hard** there, so it isn't counted in this Medium level-up set. For year-over-year practice at Hard level, use LeetCode [#3214 Year on Year Growth Rate](https://leetcode.com/problems/year-on-year-growth-rate/) in Section 3.
+
+---
+
+## 6. SQL ↔ Excel (`xlr__`) Bridge: How Both Work Together in Industry
+
+In most companies the data lives in databases and warehouses (queried with SQL), while the last-mile analysis, financial models and stakeholder reports are often built in Excel. The same logic shows up in both tools under different names. This section maps each core SQL pattern to its Excel / Power Query / PivotTable / DAX equivalent in your Excel repo, [yash9614/xlr__](https://github.com/yash9614/xlr__), and says when to use which. The Excel side follows the [25-day Excel tracker](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md) and its [pathway to industrial Excel](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#pathway-to-master-industrial--production-level-excel).
+
+### SQL pattern ↔ Excel equivalent
+
+| SQL pattern | Excel / Power Query / PivotTable / DAX equivalent | `xlr__` module and files | When to use SQL vs Excel |
+| --- | --- | --- | --- |
+| **Filtering & cleaning:** `WHERE`, `TRIM`, `COALESCE`, `CAST` | Power Query Transform steps (Trim, Clean, Replace Values, Change Type with locale, Fill Down); worksheet `TRIM`, `CLEAN`, `IFERROR`, `IFNA` | [Day 8: Text functions and cleaning text](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-8-text-functions-and-cleaning-text), [Day 17: Power Query cleaning and transforming](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-17-power-query-cleaning-and-transforming); [CleaningUpData.xlsx](https://github.com/yash9614/xlr__/blob/main/CleaningUpData.xlsx), [SalesData-TEXT-IMPORT.txt](https://github.com/yash9614/xlr__/blob/main/SalesData-TEXT-IMPORT.txt), [Orders_2025-10.csv](https://github.com/yash9614/xlr__/blob/main/Orders_2025-10.csv) | **SQL** when the data is large or lives in a database: filter and cast at the source so less data moves. **Excel / Power Query** for file-based sources, one-off fixes, and cleaning steps a business user must be able to see and refresh. |
+| **Joins:** `INNER JOIN`, `LEFT JOIN`, anti-join (`NOT EXISTS`, `LEFT JOIN ... IS NULL`) | `XLOOKUP` / `INDEX`+`MATCH`; Power Query Merge (Left Outer, Inner, Left Anti, Right Anti) and Expand; Power Pivot relationships in a star schema | [Day 9: Lookups](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-9-lookups-vlookup-hlookup-indexmatch-and-xlookup), [Day 18: Power Query append, merge, folder imports and refresh](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-18-power-query-append-merge-folder-imports-and-refresh), [Day 21: Power Pivot, the Data Model and basic DAX](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-21-power-pivot-the-data-model-and-basic-dax-plus-vba-and-python-awareness); [Customers-01.xlsx](https://github.com/yash9614/xlr__/blob/main/Customers-01.xlsx), [Excel102Exercises.xlsx](https://github.com/yash9614/xlr__/blob/main/Excel102Exercises.xlsx) | **SQL** for multi-table joins on large tables and for enforcing keys. **XLOOKUP** for small lookups inside a report. **Power Query Merge** for refreshable joins between files. **Power Pivot** when several related tables feed one PivotTable. |
+| **Grouping & conditional aggregation:** `GROUP BY`, `HAVING`, `SUM(CASE WHEN ...)`, `COUNT(DISTINCT ...)` | PivotTables (Rows, Values, Filters; Value Filters for `HAVING`); `SUMIFS`, `COUNTIFS`, `AVERAGEIFS`; `GROUPBY` / `PIVOTBY` dynamic arrays (Microsoft 365); DAX measures with `CALCULATE` | [Day 7: Conditional aggregation](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-7-conditional-aggregation-countifs-sumifs-averageifs-database-functions-and-3d-references), [Day 11: PivotTables](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-11-pivottables-building-summarizing-and-grouping), [Day 12: PivotTable dashboards](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-12-pivottable-dashboards-slicers-timelines-calculated-fields-and-pivotcharts), [Day 15: Dynamic arrays](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-15-dynamic-arrays-filter-unique-sort-sortby-sequence-and-spill-ranges); [Excel102ExtraPractice-01.xlsx](https://github.com/yash9614/xlr__/blob/main/Excel102ExtraPractice-01.xlsx), [Excel365Functions-01.xlsx](https://github.com/yash9614/xlr__/blob/main/Excel365Functions-01.xlsx) | **SQL** to aggregate millions of rows down to a summary grain before export. **PivotTables** when stakeholders need to slice, filter and regroup the summary themselves. **SUMIFS** for fixed report layouts and KPI cells. |
+| **Window functions:** `ROW_NUMBER`, `DENSE_RANK`, `SUM() OVER (...)`, `LAG` / `LEAD` | PivotTable "Show Values As" (Running Total In, % of Column Total, Rank, % Difference From previous); dynamic arrays `SORT`, `SORTBY`, `SEQUENCE`; DAX ranking (`RANKX`) and time intelligence (`TOTALYTD`, `SAMEPERIODLASTYEAR`, `DATESYTD`) with a Date table | [Day 10: Date and time functions](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-10-date-and-time-functions), [Day 12: PivotTable dashboards](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-12-pivottable-dashboards-slicers-timelines-calculated-fields-and-pivotcharts), [Day 15: Dynamic arrays](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-15-dynamic-arrays-filter-unique-sort-sortby-sequence-and-spill-ranges), [Day 21: Power Pivot and basic DAX](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-21-power-pivot-the-data-model-and-basic-dax-plus-vba-and-python-awareness); [Excel365Functions-01.xlsx](https://github.com/yash9614/xlr__/blob/main/Excel365Functions-01.xlsx) | **SQL** to compute ranks, running totals, rolling windows and period-over-period deltas at row level on large data. **Excel** to present those results, or to add running totals and YoY comparisons to a PivotTable or DAX model that users refresh. Practise the SQL side with 10159, 10538, 10770, 9740 and the DataLemur rolling-average and ranking questions in Section 5. |
+| **Multi-step logic:** CTEs (`WITH ...`), staging views, temp tables | Power Query Applied Steps (each step builds on the previous one); layered workbook architecture: Raw → Staging → Calc → Output, plus Checks | [Day 19: Production Power Query](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-19-production-power-query-parameters-staging-queries-data-quality-checks-and-m-basics), [Day 22: Production workbook architecture](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-22-production-workbook-architecture-and-advanced-formulas-let-lambda), [Day 23: Capstone orders report](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-23-capstone-end-to-end-production-orders-report) | **SQL CTEs / views** to break complex logic into named, testable steps close to the data. **Power Query steps** and **layered sheets** to keep the same staged logic visible, refreshable and auditable in the workbook. |
+| **Multi-file & relational imports:** `UNION ALL`, relational tables and foreign keys | Power Query Append and From Folder combine (`Table.Combine`); importing relational databases (Access) into the Data Model | [Day 18: Power Query append, merge, folder imports and refresh](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-18-power-query-append-merge-folder-imports-and-refresh), [Day 21: Power Pivot and the Data Model](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-21-power-pivot-the-data-model-and-basic-dax-plus-vba-and-python-awareness); [Orders_2025-10.csv](https://github.com/yash9614/xlr__/blob/main/Orders_2025-10.csv), [Orders_2025-11.csv](https://github.com/yash9614/xlr__/blob/main/Orders_2025-11.csv), [Orders_2025-12.csv](https://github.com/yash9614/xlr__/blob/main/Orders_2025-12.csv), [NorthwindDB-IMPORT.zip](https://github.com/yash9614/xlr__/blob/main/NorthwindDB-IMPORT.zip), [CustomersOrders-01.accdb](https://github.com/yash9614/xlr__/blob/main/CustomersOrders-01.accdb) | **SQL `UNION ALL`** to stack partitions or monthly tables already in the database. **From Folder / Append** to stack monthly files such as the three Orders CSVs (196 orders) on refresh. **Data Model** to relate the 8 Northwind tables without flattening them into one sheet. |
+
+### SQL-to-Excel handoff rule
+
+> **Let SQL do the heavy lifting; let Excel do the last mile.**
+>
+> - **SQL handles:** heavy filtering, joins across large tables, deduplication and latest-record logic, and **grain enforcement** (one row per order, customer or day), so the extract that reaches Excel is already clean and at the right grain.
+> - **Excel / Power Query / Power Pivot handle:** last-mile financial and operations modelling, scenario toggles and what-if analysis ([Day 20](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-20-what-if-analysis-goal-seek-solver-data-tables-and-scenario-manager)), formatting, and stakeholder dashboards with slicers and PivotCharts ([Day 12](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-12-pivottable-dashboards-slicers-timelines-calculated-fields-and-pivotcharts), [Day 23 capstone](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-23-capstone-end-to-end-production-orders-report)).
+> - **Both share:** documented KPI definitions and reconciliation checks, so the SQL totals and the Excel summary tabs tie out (see [Section 7](#7-core-interlinked-industrial-concepts-sql--excel--analytics-delivery)).
+
+**Try it:** take one level-up question from Section 5 (for example 2001 Share of Loan Balance or DL 19 Highest-Grossing Items), write the SQL, then export a small result and rebuild the same summary in Excel with a PivotTable or `SUMIFS`. Compare the totals.
+
+---
+
+## 7. Core Interlinked Industrial Concepts (SQL + Excel + Analytics Delivery)
+
+These are the concepts that separate toy queries from production-grade business deliverables. Each one shows up in SQL and again in Excel / Power Query / Power Pivot, so learning it once pays off in both tools.
+
+### 1. Data Grain & Join Fan-Out
+
+- **The trap:** a 1:N join silently multiplies rows. Joining orders to order lines, or customers to orders, and then summing an order-level amount counts that amount once per matching row, which inflates revenue. The same thing happens in Power Pivot when a relationship or a flattened merge repeats a value.
+- **Fix:** know the grain of every table (what one row represents) before joining. **Pre-aggregate** the many-side to the grain you need, then join. In Power Pivot, keep a star schema with unique keys on the one side.
+- **Check:** compare `COUNT(*)` with `COUNT(DISTINCT key)` before and after every join. If `COUNT(*)` grows but the number of distinct keys doesn't, the join fanned out.
+- **Excel link:** [Day 21 star schema and relationships](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-21-power-pivot-the-data-model-and-basic-dax-plus-vba-and-python-awareness), [Day 18 merges](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-18-power-query-append-merge-folder-imports-and-refresh).
+
+### 2. NULLs, Three-Valued Logic & Divide-by-Zero
+
+- **`NOT IN` trap:** if the subquery of `NOT IN` returns even one `NULL`, the whole condition becomes unknown and the query returns **no rows**. Use `NOT EXISTS` or an anti-join instead.
+- **Counts:** `COUNT(*)` counts rows, `COUNT(col)` skips `NULL`s in that column, and `COUNT(DISTINCT col)` skips `NULL`s too. Pick deliberately when computing rates.
+- **Defaults and division:** use `COALESCE(col, 0)` (or another documented default) for missing values, and `x / NULLIF(denom, 0)` to avoid divide-by-zero errors.
+- **Excel equivalents:** blank cells, `#DIV/0!`, `IFERROR` / `IFNA`, and Power Query `null`. Don't hide errors with `IFERROR(..., 0)` before understanding them.
+- **Excel link:** [Day 6 logical functions and IFERROR](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-6-logical-functions-if-nested-if-ifs-and-or-switch-and-iferror), [Day 17 Power Query cleaning](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-17-power-query-cleaning-and-transforming).
+
+### 3. Window Functions vs `GROUP BY`
+
+- **`GROUP BY`** collapses rows into one row per group. **Window functions** (`SUM() OVER (...)`, `ROW_NUMBER`, `RANK`, `LAG`) keep every row and add a calculation beside it, which is what you need for rankings, running totals, rolling windows, shares of total, and period-over-period comparisons.
+- **Frame matters:** `ROWS BETWEEN` counts physical rows, while `RANGE BETWEEN` works on values. With missing dates or ties they give different rolling results.
+- **Excel / DAX parallel:** a PivotTable summarises like `GROUP BY`, while "Show Values As" adds running totals or % of total. In DAX, **row context** (per-row calculated columns) and **filter context** (measures evaluated over the filtered rows) play a similar role to row-level windows vs group aggregates.
+- **Excel link:** [Day 11 PivotTables](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-11-pivottables-building-summarizing-and-grouping), [Day 21 measures and CALCULATE](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-21-power-pivot-the-data-model-and-basic-dax-plus-vba-and-python-awareness).
+
+### 4. Deduplication, Latest-Record Snapshots & Slowly Changing Data
+
+- **Pattern:** keep one row per entity, usually the latest version:
+
+```sql
+SELECT *
+FROM (
+  SELECT t.*,
+         ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY updated_at DESC) AS rn
+  FROM entity_history AS t
+) AS ranked
+WHERE rn = 1;
+```
+
+- Add a tie-breaker (for example a unique id) to the `ORDER BY` so the "latest" row is deterministic when timestamps are equal.
+- **Slowly changing data:** history tables keep several versions per entity. Decide whether the report needs the current snapshot or the version valid at a point in time, and document it.
+- **Excel / Power Query equivalent:** sort by entity and date descending, **Buffer** the table (so the sort order is kept), then **Remove Duplicates** on the entity key. Practise with 2003 Recent Refinance Submissions, 2114 First Ever Ratings and DL 29 Histogram of Users and Purchases.
+- **Excel link:** [Day 5 sorting, filtering and duplicates](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-5-sorting-filtering-duplicates-subtotals-and-data-validation), [Day 17 Power Query cleaning](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-17-power-query-cleaning-and-transforming).
+
+### 5. Date Spines, Cohorts, Retention & Funnels
+
+- **Missing dates break trends:** if days with no activity have no row, `LAG` compares against the previous *row* instead of the previous *day*, and a "7-row" rolling window can span more than 7 days. 10770 Rolling 7-Day Message Volume is built around exactly this gap.
+- **Fix:** build a **date spine** (calendar table) and `LEFT JOIN` the facts to it, filling missing days with 0. Then rolling windows and MoM/YoY deltas line up by calendar period.
+- **Cohorts, retention and funnels** depend on consistent date definitions: signup date, first-use date, cohort week start, and the retention or conversion window. See 10769, 10577, 10583 and 10773 in Section 5.
+- **Excel / Power Pivot equivalent:** a Date table marked as a date table enables time intelligence such as `TOTALYTD` and `SAMEPERIODLASTYEAR`.
+- **Excel link:** [Day 10 date and time functions](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-10-date-and-time-functions), [Day 21 Date table](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-21-power-pivot-the-data-model-and-basic-dax-plus-vba-and-python-awareness).
+
+### 6. Logical Execution Order, Performance & Query Folding
+
+- **Logical execution order:** `FROM` → `JOIN` → `WHERE` → `GROUP BY` → `HAVING` → window functions → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`. This is why a window result or a `SELECT` alias can't be filtered in `WHERE`: wrap it in a CTE or subquery and filter outside.
+- **Sargable date filters:** filter on the raw column, for example `order_date >= DATE '2025-10-01' AND order_date < DATE '2025-11-01'`, instead of wrapping it in a function such as `MONTH(order_date) = 10`, so the database can use an index.
+- **Query folding:** when Power Query connects to a database, it pushes steps such as filters and grouping back to the source as SQL. Steps that don't fold pull all the rows into Excel first, so keep foldable steps early. For file sources folding doesn't apply, so filter early anyway.
+- **Excel link:** [Day 19 query folding and staging](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-19-production-power-query-parameters-staging-queries-data-quality-checks-and-m-basics), [Day 24 performance tuning](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-24-auditing-performance-tuning-governance-and-version-hygiene).
+
+### 7. Metric Definitions, Reconciliation & Layered Architecture
+
+- **Single source of truth:** write down each KPI's definition (what counts as an order, whether cancelled orders or refunds are included, which date is used, the time zone). SQL queries and Excel reports must use the same definition.
+- **Reconciliation:** tie SQL totals out to the Excel summary tabs: row counts, distinct keys, and sums of key measures. Add reconciliation/audit check rows or a Checks sheet with pass/fail flags.
+- **Layered architecture:** keep **Raw → Staging → Calc → Output** separate in both pipelines (staging views or CTEs in SQL; Raw, Staging, Calc, Output and Checks sheets in Excel), plus documentation of sources and definitions.
+- **Excel link:** [Day 22 production workbook architecture](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-22-production-workbook-architecture-and-advanced-formulas-let-lambda), [Day 23 capstone reconciliation](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-23-capstone-end-to-end-production-orders-report), [Day 24 auditing](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#day-24-auditing-performance-tuning-governance-and-version-hygiene), [Production Excel Standards & Must-Do Checklist](https://github.com/yash9614/xlr__/blob/main/excel_tracker.md#production-excel-standards--must-do-checklist).
+
+### Pre-Delivery Industry Checklist
+
+Run these checks before handing a SQL query, or an Excel report fed by SQL, to a stakeholder. These boxes are not counted in the progress table.
+
+- [ ] **Grain:** state what one row of the output represents, and confirm `COUNT(*)` = `COUNT(DISTINCT key)` at that grain.
+- [ ] **Join fan-out:** compare row counts and distinct keys before and after each join; pre-aggregate the many-side where needed.
+- [ ] **NULLs:** check key columns and filters for `NULL`s; replace `NOT IN` subqueries that can contain `NULL`s with `NOT EXISTS`; protect divisions with `NULLIF(denom, 0)`.
+- [ ] **Duplicates and latest records:** confirm deduplication keeps the intended row (latest or first) with a deterministic tie-breaker.
+- [ ] **Dates:** confirm the date range, inclusive/exclusive boundaries, time zone, and that missing dates are handled with a date spine where trends need them.
+- [ ] **Filters:** confirm status filters (cancelled, refunded, test accounts) match the agreed KPI definition.
+- [ ] **Reconciliation:** tie out row counts and totals against the source system and against the Excel summary tabs; investigate any difference.
+- [ ] **Documentation:** record sources, refresh time, KPI definitions and assumptions next to the query or in the workbook's Documentation sheet.
