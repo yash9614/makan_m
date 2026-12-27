@@ -10,6 +10,8 @@ Each day lists the source files to open, the specific concepts and formulas, han
 
 Days are numbered **Day 1** to **Day 28** with no calendar dates, so you can start whenever you like and pause without falling behind a schedule.
 
+**Default recommendation: the [Optimized Fast-Track](#optimized-fast-track--priority-path).** The full 28-day track is dense, about 70–100 hours at 2.5–3.5 hours per day. Most learners should follow the fast-track (core days and core must-dos) by default, then apply the production habits to 1–2 portfolio projects (see the [Portfolio Checkpoint](#portfolio-checkpoint-after-day-25)). The full 28-day schedule stays available for deeper study.
+
 ## How to use this tracker
 
 **Daily loop (about 2.5–3.5 hours)**
@@ -24,7 +26,7 @@ Days are numbered **Day 1** to **Day 28** with no calendar dates, so you can sta
 
 - `- [ ]` not done yet; change it to `- [x]` when done.
 - **Repo links** go to files on GitHub (`blob/main`). Clone the repo and work on a local copy.
-- **Core** days are on the [Optimized Fast-Track](#optimized-fast-track--priority-path). **Stretch** marks optional deep-dives inside a day or an optional day.
+- **Core** days are on the [Optimized Fast-Track](#optimized-fast-track--priority-path), the default route for most learners. **Stretch** marks optional deep-dives inside a day or an optional day.
 - **Concepts** are checkboxes too: tick a concept once you can explain it, write its formula from memory, and name its main failure mode.
 - **Interview questions** have the answer hidden in a toggle. Try first, then open the toggle and compare with the linked Q&A in the repos.
 - The checkboxes in the [Production ML & Statistics Standards Checklist](#production-ml--statistics-standards-checklist) at the bottom are a reference checklist and are not counted in the progress table.
@@ -72,7 +74,7 @@ Day 24 is the bridge between Phase 7 and Phase 8: feature engineering, feature s
 
 ### Optimized Fast-Track / Priority Path
 
-The full 28-day roadmap is the recommended route. If time is short, follow the fast track first and come back for the stretch material.
+The **fast-track is the default recommendation for most learners**. The full 28-day roadmap is dense (about 70–100 hours at 2.5–3.5 hours per day), so follow the fast-track first, apply the production habits to 1–2 portfolio projects, and come back for the stretch material and the full schedule when you want deeper study.
 
 **Non-negotiable core (22 days):** Days 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, plus Day 21 (experiments) if you interview for product or decision-science roles.
 
@@ -100,13 +102,13 @@ The full 28-day roadmap is the recommended route. If time is short, follow the f
 | [Day 5](#day-5-sampling-distributions-the-clt-the-bootstrap-and-confidence-intervals) | 2 | 0 / 5 | 0 / 6 | 0 / 4 | Core |
 | [Day 6](#day-6-hypothesis-testing-validation-splits-cross-validation-leakage-and-biasvariance) | 2 | 0 / 6 | 0 / 7 | 0 / 5 | Core |
 | [Day 7](#day-7-linear-regression-least-squares-and-gradient-descent) | 3 | 0 / 5 | 0 / 6 | 0 / 4 | Core |
-| [Day 8](#day-8-regression-inference-assumptions-and-diagnostics) | 3 | 0 / 5 | 0 / 6 | 0 / 4 | Core |
+| [Day 8](#day-8-regression-inference-assumptions-and-diagnostics) | 3 | 0 / 6 | 0 / 6 | 0 / 4 | Core |
 | [Day 9](#day-9-regularization-polynomial-and-spline-regression-robust-and-weighted-regression) | 3 | 0 / 5 | 0 / 7 | 0 / 4 | Core |
 | [Day 10](#day-10-logistic-regression-and-generalized-linear-models) | 4 | 0 / 5 | 0 / 7 | 0 / 4 | Core |
-| [Day 11](#day-11-classification-metrics-roc-and-pr-curves-thresholds-and-calibration) | 4 | 0 / 6 | 0 / 8 | 0 / 5 | Core |
+| [Day 11](#day-11-classification-metrics-roc-and-pr-curves-thresholds-and-calibration) | 4 | 0 / 7 | 0 / 8 | 0 / 5 | Core |
 | [Day 12](#day-12-class-imbalance-naive-bayes-discriminant-analysis-and-svm) | 4 | 0 / 5 | 0 / 7 | 0 / 4 | Core |
 | [Day 13](#day-13-k-nearest-neighbors-and-distance-metrics) | 5 | 0 / 5 | 0 / 6 | 0 / 4 | Stretch-friendly |
-| [Day 14](#day-14-decision-trees-split-criteria-and-pruning) | 5 | 0 / 5 | 0 / 7 | 0 / 4 | Core |
+| [Day 14](#day-14-decision-trees-split-criteria-and-pruning) | 5 | 0 / 6 | 0 / 7 | 0 / 4 | Core |
 | [Day 15](#day-15-ensembles-bagging-random-forests-and-boosting) | 5 | 0 / 6 | 0 / 7 | 0 / 5 | Core |
 | [Day 16](#day-16-data-preparation-for-unsupervised-learning) | 6 | 0 / 5 | 0 / 7 | 0 / 4 | Core |
 | [Day 17](#day-17-k-means-and-hierarchical-clustering) | 6 | 0 / 6 | 0 / 6 | 0 / 4 | Core |
@@ -119,9 +121,9 @@ The full 28-day roadmap is the recommended route. If time is short, follow the f
 | [Day 24](#day-24-feature-engineering-encoding-and-feature-selection-for-production) | 7 → 8 | 0 / 5 | 0 / 7 | 0 / 4 | Core for production |
 | [Day 25](#day-25-end-to-end-production-ml-architecture-and-the-unsupervised-final-project) | 8 | 0 / 6 | 0 / 7 | 0 / 4 | Capstone project |
 | [Day 26](#day-26-leakage-and-statistical-auditing-of-ml-pipelines) | 8 | 0 / 5 | 0 / 6 | 0 / 4 | Audit |
-| [Day 27](#day-27-mlops-drift-detection-monitoring-and-serving) | 8 | 0 / 6 | 0 / 8 | 0 / 5 | MLOps |
+| [Day 27](#day-27-mlops-drift-detection-monitoring-and-serving) | 8 | 0 / 7 | 0 / 8 | 0 / 5 | MLOps |
 | [Day 28](#day-28-timed-ml-and-statistics-case-study-and-full-mock-interview) | 8 | 0 / 5 | 0 / 6 | 0 / 5 | Timed case + mock interview |
-| **Total** | 8 phases | **0 / 147** | **0 / 187** | **0 / 117** | |
+| **Total** | 8 phases | **0 / 151** | **0 / 187** | **0 / 117** | |
 
 Must-do, concept and interview question totals count the checkboxes in that day's Must-dos, Specific concepts & formulas, and 🎯 Interview questions sections. Source material lists and end-of-day checks are not counted. Phase numbers refer to the [pathway](#pathway-to-master-industrial--production-level-ml-with-strong-statistics).
 
@@ -524,7 +526,7 @@ Can you pick the right CV scheme for imbalanced, grouped and temporal data, demo
 - [ ] Run [st_aats1 code 16](https://github.com/yash9614/st_aats1/blob/main/code/16_ols_gradient_descent_pca_math.py) and confirm the closed form, matrix form and gradient descent give the same coefficients.
 - [ ] Implement linear regression with gradient descent in NumPy; plot the loss vs iterations for three learning rates.
 - [ ] Work the *Univariate Linear Regression* sheet logic: compute slope, intercept and sum of squared errors by hand for a few points, then check with `LinearRegression`.
-- [ ] Train a baseline (mean predictor) and a linear regression on a regression dataset, and report MAE, RMSE and $R^2$ on a held-out test set with bootstrap intervals.
+- [ ] Train a baseline (mean predictor) and a linear regression on a regression dataset, and report MAE, RMSE and $R^2$ on a held-out test set with bootstrap intervals. Build the linear regression as a `sklearn.pipeline.Pipeline` of a `ColumnTransformer` (median imputation + `StandardScaler` for numeric columns, most-frequent imputation + `OneHotEncoder(handle_unknown="ignore")` for categoricals) followed by `LinearRegression`, split train/test first, and call `fit` only on the training split (never on the full data).
 - [ ] Complete the [regression exercise notebook](https://github.com/yash9614/ml-core-notes/blob/main/notes/02-linear-regression/regression_ex1.ipynb).
 
 ### Day 7 · 🎯 Interview questions
@@ -584,6 +586,7 @@ Can you write the normal equation and the gradient descent update, implement gra
 - [ ] Run [ml-core-notes code 02](https://github.com/yash9614/ml-core-notes/blob/main/code/02_regression_diagnostics.py) and [st_aats1 code 07](https://github.com/yash9614/st_aats1/blob/main/code/07_regression_diagnostics.py). List each diagnostic, the assumption it checks and what you would do if it fails.
 - [ ] Fit a statsmodels OLS model on a regression dataset, produce residual vs fitted, QQ and scale-location plots, compute VIF, and write a short diagnostics report.
 - [ ] Do an error analysis: find the 10 largest absolute residuals and look for a common segment or pattern.
+- [ ] **Pipeline practice:** build a `Pipeline` of a `ColumnTransformer` (median imputation + `StandardScaler` for numeric columns, most-frequent imputation + `OneHotEncoder(handle_unknown="ignore")` for categoricals) followed by a regression model, fit it on the training split only, and use `cross_val_score` so preprocessing is refitted inside each fold. Compare its CV RMSE with the same steps done manually on the full data, and explain any difference.
 - [ ] **Stretch:** add an interaction term and compare coefficients and validation RMSE with and without it.
 
 ### Day 8 · 🎯 Interview questions
@@ -642,7 +645,7 @@ Can you check the LINE assumptions with plots and tests, compute and interpret V
 
 - [ ] Run [ml-core-notes code 03](https://github.com/yash9614/ml-core-notes/blob/main/code/03_model_selection_cv.py) and record the chosen $\lambda$ and which lasso coefficients became zero.
 - [ ] Run [code 04](https://github.com/yash9614/ml-core-notes/blob/main/code/04_nonlinear_regression.py) and describe the extrapolation failure of high-degree polynomials.
-- [ ] Build a pipeline `StandardScaler` → `Ridge`/`Lasso`/`ElasticNet` with CV inside training, and compare test RMSE with plain linear regression and the mean baseline.
+- [ ] Build a `sklearn.pipeline.Pipeline` of a `ColumnTransformer` (median imputation + `StandardScaler` for numeric columns, most-frequent imputation + `OneHotEncoder(handle_unknown="ignore")` for categoricals) followed by `Ridge`/`Lasso`/`ElasticNet`, fit it on the training split only (no manual fit on full data), tune $\lambda$ with CV inside training, and compare test RMSE with plain linear regression and the mean baseline.
 - [ ] Plot coefficient paths against $\lambda$ for ridge and lasso.
 - [ ] **Stretch:** run [code 17](https://github.com/yash9614/ml-core-notes/blob/main/code/17_weighted_robust_factor_regression.py) and compare OLS, Huber and WLS coefficients on data with outliers.
 
@@ -705,7 +708,7 @@ Can you write the ridge and lasso objectives, explain why lasso selects features
 - [ ] Run [ml-core-notes code 06](https://github.com/yash9614/ml-core-notes/blob/main/code/06_logistic_regression_glm.py) and interpret each odds ratio in plain language.
 - [ ] Implement logistic regression with gradient descent in NumPy and compare coefficients with sklearn.
 - [ ] Complete the [logistic assignment notebook](https://github.com/yash9614/ml-core-notes/blob/main/notes/04-logistic-regression/logistic_assignment.ipynb).
-- [ ] Build a leakage-proof pipeline (imputation, scaling, one-hot encoding, logistic regression) for a binary classification dataset, tune `C` with stratified CV, and save the fitted pipeline with `joblib`.
+- [ ] Build a leakage-proof `sklearn.pipeline.Pipeline` of a `ColumnTransformer` (median imputation + `StandardScaler` for numeric columns, most-frequent imputation + `OneHotEncoder(handle_unknown="ignore")` for categoricals) followed by `LogisticRegression` for a binary classification dataset. Split first, fit only on the training split, tune `C` with stratified CV (preprocessing refitted inside each fold), and save the fitted pipeline with `joblib`.
 - [ ] On the Maven *Logistic Regression* sheet, observe how changing $\beta_0$ and $\beta_1$ changes the likelihood, and relate it to maximum likelihood.
 
 ### Day 10 · 🎯 Interview questions
@@ -769,6 +772,7 @@ Can you write the sigmoid, log-odds and log-loss formulas, interpret odds ratios
 - [ ] Plot a calibration curve and compute the Brier score; apply isotonic calibration with `CalibratedClassifierCV` and compare.
 - [ ] Do an error analysis of false positives and false negatives by segment (e.g. category or region).
 - [ ] Bootstrap a 95% interval for test AUC with your Day 5 function.
+- [ ] **Pipeline practice:** wrap your Day 10 `Pipeline` + `ColumnTransformer` in `CalibratedClassifierCV` and choose the cost-based threshold from out-of-fold `cross_val_predict` probabilities on the training split only. Confirm that no preprocessing step was fitted on the full data or on the test set.
 
 ### Day 11 · 🎯 Interview questions
 
@@ -831,7 +835,7 @@ Can you compute precision, recall, F1 and AUC from a confusion matrix, choose a 
 
 - [ ] Run [ml-core-notes code 05](https://github.com/yash9614/ml-core-notes/blob/main/code/05_naive_bayes_and_lda.py) and compute one Naive Bayes prediction by hand with Laplace smoothing.
 - [ ] Run [code 08](https://github.com/yash9614/ml-core-notes/blob/main/code/08_imbalanced_data.py) and [code 19](https://github.com/yash9614/ml-core-notes/blob/main/code/19_calibration_rare_class_and_uplift.py); record ROC-AUC vs PR-AUC and the effect of prior correction.
-- [ ] Build an imbalanced classification pipeline and compare: no handling, `class_weight="balanced"`, and SMOTE inside an `imblearn` pipeline within stratified CV. Compare recall, precision and PR-AUC.
+- [ ] Build an imbalanced classification `sklearn.pipeline.Pipeline` with a `ColumnTransformer` (median imputation + `StandardScaler` for numeric columns, most-frequent imputation + `OneHotEncoder(handle_unknown="ignore")` for categoricals) before the classifier, and compare: no handling, `class_weight="balanced"`, and SMOTE inside an `imblearn` pipeline within stratified CV. Fit preprocessing and resampling on training folds only (never on the full data), and compare recall, precision and PR-AUC.
 - [ ] Work the dapz NLP ML assignment on text classification ([section 4 assignments](https://github.com/yash9614/dapz/blob/main/Natural%20Language%20Processing%20in%20Python/Course%20Materials/Course%20Assignment%20Notebooks/section4_assignments.ipynb)) and compare Naive Bayes and logistic regression.
 - [ ] **Stretch:** train linear and RBF SVMs on scaled data, tune `C` and `gamma`, and compare with logistic regression.
 
@@ -890,7 +894,7 @@ Can you compute a Naive Bayes prediction with smoothing, explain SMOTE and why r
 
 - [ ] Run [ml-core-notes code 09](https://github.com/yash9614/ml-core-notes/blob/main/code/09_knn_and_distances.py) and compare accuracy with and without scaling and across distance metrics.
 - [ ] Work through the Maven *K Nearest Neighbors (KNN)* sheet: identify the 20 nearest neighbors of the test song and compute the predicted outcome and confidence.
-- [ ] Build a pipeline `StandardScaler` → `KNeighborsClassifier`, tune $k$ with stratified CV, and plot validation score vs $k$.
+- [ ] Build a `sklearn.pipeline.Pipeline` of a `ColumnTransformer` (median imputation + `StandardScaler` for numeric columns, most-frequent imputation + `OneHotEncoder(handle_unknown="ignore")` for categoricals) followed by `KNeighborsClassifier`, fit it on the training split only (no manual fit on full data), tune $k$ with stratified CV, and plot validation score vs $k$.
 - [ ] Implement KNN classification from scratch in NumPy for a small dataset.
 - [ ] **Stretch:** compare brute force, KD-tree and ball tree prediction times as the number of features grows.
 
@@ -953,6 +957,7 @@ Can you compute Euclidean and Manhattan distances by hand, explain the effect of
 - [ ] Run [code 18](https://github.com/yash9614/ml-core-notes/blob/main/code/18_tree_pruning_and_boosting_details.py) and inspect the cost-complexity pruning path.
 - [ ] Train a decision tree, visualize it, and write the decision rules of the top three levels in plain language.
 - [ ] Compare impurity-based and permutation importance for the same tree and explain any differences.
+- [ ] **Pipeline practice:** build a `sklearn.pipeline.Pipeline` of a `ColumnTransformer` (median imputation for numeric columns, most-frequent imputation + `OneHotEncoder(handle_unknown="ignore")` for categoricals; trees need no scaling) followed by `DecisionTreeClassifier`. Fit it on the training split only, tune `max_depth` and `ccp_alpha` with CV, and save the whole pipeline with `joblib`.
 
 ### Day 14 · 🎯 Interview questions
 
@@ -1010,9 +1015,9 @@ Can you compute entropy, Gini and information gain for a split, explain pruning,
 
 - [ ] Run [ml-core-notes code 11](https://github.com/yash9614/ml-core-notes/blob/main/code/11_boosting.py) and compute one AdaBoost round by hand.
 - [ ] Run [code 18](https://github.com/yash9614/ml-core-notes/blob/main/code/18_tree_pruning_and_boosting_details.py) and compare bagging vs boosting RMSE.
-- [ ] Build a model comparison table on one dataset: baseline, logistic/linear model, single tree, random forest, gradient boosting. Use the same CV folds, report mean and SD, and bootstrap test intervals.
+- [ ] Build a model comparison table on one dataset: baseline, logistic/linear model, single tree, random forest, gradient boosting. Put each model in a `sklearn.pipeline.Pipeline` with the same `ColumnTransformer` (imputation, scaling where needed, one-hot encoding), fit only on training folds (no manual fit on full data), use the same CV folds, report mean and SD, and bootstrap test intervals.
 - [ ] Tune a gradient boosting model with randomized search and early stopping; plot validation loss vs number of rounds.
-- [ ] Compute permutation importance and, if available, SHAP values for the best model; write three insights and one caveat.
+- [ ] Compute permutation importance for the best model, then write a basic SHAP example yourself: `pip install shap`, create `shap.TreeExplainer(model)` on the fitted tree ensemble, compute SHAP values for the test rows, and draw a `shap.summary_plot` (beeswarm) plus a `shap.plots.waterfall` (or force plot) for one prediction. Write three insights and one caveat (importance is not causation).
 - [ ] Complete the [ensemble assignment notebook](https://github.com/yash9614/ml-core-notes/blob/main/notes/09-ensembles/ensemble_ex1_assignment.ipynb).
 
 ### Day 15 · 🎯 Interview questions
@@ -1657,6 +1662,14 @@ Can you build a modular, reproducible training pipeline, track experiments, writ
 
 ---
 
+### Portfolio Checkpoint (after Day 25)
+
+> **Pick one earlier project and re-implement it with the production habits from Days 25–27.** Good candidates are the dapz unsupervised final project, the dapz Data Prep & EDA final project, or a supervised model from Days 7–15. Rebuild it with a leakage-proof `Pipeline` + `ColumnTransformer`, the right split for the data, metrics with bootstrap intervals, calibration and a cost-based threshold where relevant, error analysis, a model card, experiment logging, tests and a drift check.
+>
+> Completing the core track and applying these production habits to 1–2 end-to-end portfolio projects is what bridges self-study to junior/mid ML readiness. Real data messiness, stakeholder communication and deployment constraints come with practice on real projects.
+
+---
+
 ## Day 26: Leakage and statistical auditing of ML pipelines
 
 **Phase 8 · Production ML, auditing, MLOps and interviews** · Core
@@ -1748,6 +1761,7 @@ Can you find and fix common leakage bugs, audit data and evaluation statisticall
 - [ ] Simulate concept drift by changing the relationship between a feature and the target, and show that input drift checks can miss it while performance monitoring catches it.
 - [ ] Write a monitoring plan: metrics, thresholds, alert owners, retraining triggers and rollback steps.
 - [ ] Design a canary rollout for a new model version with success and guardrail metrics.
+- [ ] **Optional (lightweight MLOps):** log one experiment for a single model with MLflow. Install it with `pip install mlflow`, point it at a local SQLite store with `mlflow.set_tracking_uri("sqlite:///mlflow.db")` (recent MLflow versions, such as 3.x, refuse the `mlruns/` file store unless `MLFLOW_ALLOW_FILE_STORE=true` is set), or use a free DagsHub MLflow server instead. Then, inside `mlflow.start_run()`, call `mlflow.log_params(...)`, `mlflow.log_metrics(...)` and `mlflow.sklearn.log_model(pipeline, "model")`, and open the MLflow UI to compare runs. This lightweight run is enough for interviews; full MLOps platforms are overkill until you have a real model to deploy.
 
 ### Day 27 · 🎯 Interview questions
 
