@@ -5,7 +5,46 @@
 - [Industry Upskilling Roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md): priorities, a 12-week plan, portfolio projects and interview preparation for data analysts.
 - [Excel Learning Path](https://github.com/yash9614/xlr__): Excel, Power Query and Power BI case studies.
 
+## Configuration
+
+Install the dependencies for the project you want to run, for example `pip install -r requirements.txt`, `pip install -r rag/requirements.txt`, or `pip install -r yatra_app/requirements.txt`. Then set the API keys you need:
+
+| Variable | Used by |
+| --- | --- |
+| `OPENAI_API_KEY` | `vision.py`, `rag/query.py`, `rag/index.py` |
+| `WEATHERAPI_API_KEY` | `yatra_app/weather.py` |
+| `EXCHANGERATE_API_KEY` | `yatra_app/currency.py` |
+
+**Windows (PowerShell):**
+
+```powershell
+$env:OPENAI_API_KEY="..."
+$env:WEATHERAPI_API_KEY="..."
+$env:EXCHANGERATE_API_KEY="..."
+```
+
+**Linux and macOS:**
+
+```bash
+export OPENAI_API_KEY="..."
+export WEATHERAPI_API_KEY="..."
+export EXCHANGERATE_API_KEY="..."
+```
+
+**Or use a `.env` file:** copy `.env.example` to `.env` in the repository root, then fill in the copied file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+```bash
+cp .env.example .env
+```
+
+The scripts load `.env` with python-dotenv, looking in their own folder and its parent folders. Variables already set in your terminal take precedence. Git ignores `.env`; do not commit real keys. A missing required key raises an error naming the variable to set.
+
 ---
+
 
 
 # ✅ **QUIZ SET – Global Mobility Application Analyzer**

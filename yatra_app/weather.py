@@ -1,7 +1,13 @@
+import os
+
 import httpx
 from datetime import date
+
+from dotenv import load_dotenv
 from model import WeatherResponseModel
 from services.cache import get_cache, set_cache
+
+load_dotenv()
 
 async def fetch_weather(
         destination: str,
@@ -15,11 +21,17 @@ async def fetch_weather(
     if cached_data:
         return cached_data
     
+    WEATHERAPI_API_KEY = os.getenv("WEATHERAPI_API_KEY")
+    if not WEATHERAPI_API_KEY:
+        raise RuntimeError(
+            "WEATHERAPI_API_KEY is not set. Set the WEATHERAPI_API_KEY environment variable or add it to a .env file."
+        )
+
     async with httpx.AsyncClient() as client:
         response = await client.get(
             f"https://api.weatherapi.com/v1/forecast.json",
             params={
-                "key": "930971becfa941f882053344220412",
+                "key": WEATHERAPI_API_KEY,
                 "q": destination,
                 "dt": start_date,
                 "end_dt": end_date
