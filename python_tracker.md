@@ -11,14 +11,14 @@ A beginner tracker for **Python fundamentals**, built from Striver's takeUforwar
 | 1. Input, output and data types | 8 | 0 | 8 | 0 | 0 | 0 / 8 |
 | 2. Conditionals and loops | 3 | 0 | 2 | 1 | 0 | 0 / 3 |
 | 3. Pattern printing (Striver) | 12 | 12 | 0 | 0 | 0 | 0 / 12 |
-| 4. Basic maths | 13 | 10 | 0 | 3 | 0 | 0 / 13 |
-| 5. Strings | 9 | 0 | 7 | 2 | 0 | 0 / 9 |
-| 6. Lists, tuples, dictionaries and sets | 12 | 0 | 12 | 0 | 0 | 0 / 12 |
+| 4. Basic maths | 14 | 10 | 0 | 4 | 0 | 0 / 14 |
+| 5. Strings | 10 | 0 | 7 | 2 | 1 | 0 / 10 |
+| 6. Lists, tuples, dictionaries and sets | 13 | 0 | 12 | 1 | 0 | 0 / 13 |
 | 7. Functions and recursion basics | 6 | 4 | 1 | 1 | 0 | 0 / 6 |
 | 8. Basic hashing and frequency counting | 5 | 3 | 2 | 0 | 0 | 0 / 5 |
 | 9. Basic arrays and lists | 10 | 8 | 0 | 2 | 0 | 0 / 10 |
-| 10. Easy, simple DSA (arrays and strings) | 12 | 0 | 0 | 1 | 11 | 0 / 12 |
-| **Total** | **90** | **37** | **32** | **10** | **11** | **0 / 90** |
+| 10. Easy, simple DSA (arrays and strings) | 12 | 0 | 0 | 2 | 10 | 0 / 12 |
+| **Total** | **93** | **37** | **32** | **13** | **11** | **0 / 93** |
 
 Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerRank, LeetCode and NeetCode, and Basic or Core as marked on the takeUforward A2Z sheet.
 
@@ -60,7 +60,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Pattern 11](https://takeuforward.org/practice/dsa/pattern-11) · Basic · Pattern printing: triangle of alternating 0s and 1s · nested loops, toggling a value
 - [ ] **Striver** · [Pattern 12](https://takeuforward.org/practice/dsa/pattern-12) · Basic · Pattern printing: number crown (numbers, spaces, reversed numbers) · nested loops, spaces in the middle
 
-## Stage 4: Basic maths (13)
+## Stage 4: Basic maths (14)
 
 **What to learn in this stage:** Practise extracting digits with `% 10` and `// 10`, building numbers, loops over divisors, and simple checks such as palindrome, Armstrong and prime.
 
@@ -77,8 +77,9 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Count of Prime Numbers till N](https://takeuforward.org/practice/dsa/count-of-prime-numbers-till-n) · Basic · Prime numbers · helper function, nested loops or sieve
 - [ ] **Striver** · [GCD of Two Numbers](https://takeuforward.org/practice/dsa/gcd-of-two-numbers) · Core · GCD · Euclidean algorithm, or `math.gcd()`
 - [ ] **Striver** · [Divisors of a Number](https://takeuforward.org/practice/dsa/divisors-of-a-number) · Core · Divisors · loop, `%`, `sorted()`
+- [ ] **LeetCode 231** · [Power of Two](https://leetcode.com/problems/power-of-two/) · Easy · Powers of two · repeated division by 2, or bits with `n & (n - 1)`
 
-## Stage 5: Strings (9)
+## Stage 5: Strings (10)
 
 **What to learn in this stage:** Practise indexing, slicing, immutability, and string methods such as `split()`, `join()`, `swapcase()`, `capitalize()`, `isalpha()` and `find()`.
 
@@ -91,8 +92,9 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Find a string](https://www.hackerrank.com/challenges/find-a-string/problem) · Easy · Substrings · slicing, loop over positions, counting overlaps
 - [ ] **LeetCode 1108** · [Defanging an IP Address](https://leetcode.com/problems/defanging-an-ip-address/) · Easy · String methods · `replace()`
 - [ ] **LeetCode 58** · [Length of Last Word](https://leetcode.com/problems/length-of-last-word/) · Easy · String methods · `split()`, `strip()`, `len()`
+- [ ] **NeetCode 344** · [Reverse String](https://leetcode.com/problems/reverse-string/) ([NeetCode](https://neetcode.io/problems/reverse-string/question)) · Easy · Strings, lists · in-place swaps, or `list.reverse()`
 
-## Stage 6: Lists, tuples, dictionaries and sets (12)
+## Stage 6: Lists, tuples, dictionaries and sets (13)
 
 **What to learn in this stage:** Practise creating and changing lists, list comprehensions, nested lists, tuples and `hash()`, dictionaries for lookups and averages, and set operations.
 
@@ -108,6 +110,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Set .difference() Operation](https://www.hackerrank.com/challenges/py-set-difference-operation/problem) · Easy · Sets · `difference()`, `-`
 - [ ] **HackerRank** · [Symmetric Difference](https://www.hackerrank.com/challenges/symmetric-difference/problem) · Easy · Sets · `symmetric_difference()`, sorting output
 - [ ] **HackerRank** · [Check Subset](https://www.hackerrank.com/challenges/py-check-subset/problem) · Easy · Sets · `issubset()`, `<=`
+- [ ] **LeetCode 349** · [Intersection of Two Arrays](https://leetcode.com/problems/intersection-of-two-arrays/) · Easy · Arrays, sets · `set()`, intersection with `&`, `list()`
 
 ## Stage 7: Functions and recursion basics (6)
 
@@ -154,10 +157,10 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **NeetCode 1** · [Two Sum](https://leetcode.com/problems/two-sum/) ([NeetCode](https://neetcode.io/problems/two-integer-sum/question)) · Easy · Arrays, hashing · dict of seen values to indices
 - [ ] **NeetCode 121** · [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) ([NeetCode](https://neetcode.io/problems/buy-and-sell-crypto/question)) · Easy · Arrays · one pass keeping the minimum price so far
 - [ ] **NeetCode 125** · [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) ([NeetCode](https://neetcode.io/problems/is-palindrome/question)) · Easy · Strings · `isalnum()`, `lower()`, comparing with the reverse
-- [ ] **NeetCode 344** · [Reverse String](https://leetcode.com/problems/reverse-string/) ([NeetCode](https://neetcode.io/problems/reverse-string/question)) · Easy · Strings, lists · in-place swaps, or `list.reverse()`
 - [ ] **NeetCode 283** · [Move Zeroes](https://leetcode.com/problems/move-zeroes/) ([NeetCode](https://neetcode.io/problems/move-zeroes/question)) · Easy · Arrays · building the non-zero part, then filling zeroes
 - [ ] **NeetCode 26** · [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) ([NeetCode](https://neetcode.io/problems/remove-duplicates-from-sorted-array/question)) · Easy · Arrays · write index, comparing neighbours
 - [ ] **NeetCode 268** · [Missing Number](https://leetcode.com/problems/missing-number/) ([NeetCode](https://neetcode.io/problems/missing-number/question)) · Easy · Arrays, maths · expected sum `n*(n+1)//2` minus actual sum, or a set
 - [ ] **NeetCode 136** · [Single Number](https://leetcode.com/problems/single-number/) ([NeetCode](https://neetcode.io/problems/single-number/question)) · Easy · Arrays, hashing · `Counter`, or XOR
 - [ ] **NeetCode 66** · [Plus One](https://leetcode.com/problems/plus-one/) ([NeetCode](https://neetcode.io/problems/plus-one/question)) · Easy · Arrays, digits · carry from the end, or convert to an integer and back
 - [ ] **LeetCode 485** · [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/) · Easy · Arrays · running count and maximum
+- [ ] **LeetCode 414** · [Third Maximum Number](https://leetcode.com/problems/third-maximum-number/) · Easy · Arrays · tracking the top three distinct values, or `set()` and `sorted()`
