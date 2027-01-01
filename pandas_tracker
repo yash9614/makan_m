@@ -80,8 +80,8 @@ All 15 were checked against this tracker: every ID is already listed in Part 1 o
 | Level 0–1 foundation exercises | 14 | – | – | – | – | – | – | 0 / 14 |
 | Part 3: Solved industry practice | 22 | – | – | 0 | 18 | 4 | – | 0 / 22 |
 | Part 4: Analyst workflow practice | 18 | – | – | 0 | 11 | 7 | – | 0 / 18 |
-| Part 5: Dataset practice, LeetCode pandas problems and pandas puzzles | 31 | – | 18 | 24 | 7 | 0 | – | 0 / 31 |
-| **All checkboxes** | **143** | **41** | **35** | **39** | **63** | **20** | **16** | **0 / 143** |
+| Part 5: Dataset practice, LeetCode pandas problems and pandas puzzles | 30 | – | 17 | 24 | 6 | 0 | – | 0 / 30 |
+| **All checkboxes** | **142** | **41** | **34** | **39** | **62** | **20** | **16** | **0 / 142** |
 
 Difficulty labels are the ones shown on each question's StrataScratch or LeetCode page (checked 24 Dec 2026).
 
@@ -2298,7 +2298,7 @@ Six exercises on three real CSV datasets from [faizanxmulla/sql-portfolio](https
 
 ### LeetCode pandas problems from python-portfolio
 
-Eighteen LeetCode problems whose pandas solutions are in [faizanxmulla/python-portfolio](https://github.com/faizanxmulla/python-portfolio/tree/main/leetcode-pandas) (no license, so only the problems are linked). None of them is already in this tracker. Solve them in the Pandas language on LeetCode. Difficulties are the labels on the LeetCode pages, checked 2 Jan 2027.
+Seventeen LeetCode problems whose pandas solutions are in [faizanxmulla/python-portfolio](https://github.com/faizanxmulla/python-portfolio/tree/main/leetcode-pandas) (no license, so only the problems are linked). None of them is already in this tracker. Solve them in the Pandas language on LeetCode. Difficulties are the labels on the LeetCode pages, checked 2 Jan 2027.
 
 - [ ] **LeetCode #511** · [Game Play Analysis I](https://leetcode.com/problems/game-play-analysis-i/) · Easy · First event per key · `groupby().min()` on the event date
 - [ ] **LeetCode #1280** · [Students and Examinations](https://leetcode.com/problems/students-and-examinations/) · Easy · Every combination, including zero counts · cross merge of students and subjects, left merge of counts, `fillna(0)`
@@ -2318,7 +2318,6 @@ Eighteen LeetCode problems whose pandas solutions are in [faizanxmulla/python-po
 - [ ] **LeetCode #1527** · [Patients With a Condition](https://leetcode.com/problems/patients-with-a-condition/) · Easy · Prefix match inside a multi-code field · `.str.contains()` with a word-start pattern
 - [ ] **LeetCode #176** · [Second Highest Salary](https://leetcode.com/problems/second-highest-salary/) · Medium · Nth distinct value, null when missing · `drop_duplicates()`, `nlargest(2)`, return null if fewer than two
 - [ ] **LeetCode #177** · [Nth Highest Salary](https://leetcode.com/problems/nth-highest-salary/) · Medium · Nth distinct value as a function · distinct salaries sorted descending, index N-1, null if missing · (also in SQL tracker)
-- [ ] **LeetCode #184** · [Department Highest Salary](https://leetcode.com/problems/department-highest-salary/) · Medium · Top rows per group with ties · `groupby().transform('max')`, keep matching rows, merge department names
 
 **Industry priorities:** see the [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md).
 
