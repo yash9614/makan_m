@@ -1941,3 +1941,16 @@ Reference checklist. These boxes are not counted in the progress table.
 | Cosine similarity | $x^\top z / (\lVert x\rVert\,\lVert z\rVert)$ |
 | Lift (association rule) | $P(A \cap B)/(P(A)P(B))$ |
 | PSI | $\sum_b (a_b - e_b)\ln(a_b/e_b)$ |
+
+## Industry ML practice set
+
+For solved practice alongside this tracker, use the [industry ML practice set](https://github.com/yash9614/ml-core-notes/blob/add-industry-ml-practice/industry_ml_practice.md) in ml-core-notes. It has 18 items with the reference solution directly below each prompt: from-scratch linear regression, logistic regression, a decision tree split, k-means, kNN and Gaussian naive Bayes checked against scikit-learn, plus pipelines, leakage-safe validation, class imbalance, threshold tuning, calibration, permutation importance, business profit thresholds and a model card.
+
+| Tracker days | Practice items |
+| --- | --- |
+| Days 7 and 10 | M1 linear regression and M2 logistic regression from scratch |
+| Days 12-14 and 17 | M3 tree split, M4 k-means, M5 kNN, M6 naive Bayes |
+| Days 6 and 26 | M7 pipeline, M8 leakage, M16 time split, M17 grouped split |
+| Days 11 and 12 | M9 imbalance, M10 threshold tuning, M11 calibration |
+| Days 15 and 24 | M12 impurity versus permutation importance, M18 coefficients |
+| Days 25 and 28 | M13 business profit, M14 model card, M15 baseline comparison |
