@@ -17,6 +17,7 @@ Lines ending in *(from practice board)* come from the daily Kanban practice boar
 - [Pattern-by-Pattern Industry Playbook](#pattern-by-pattern-industry-playbook)
 - [Part 1: Easy–Medium](#part-1-easymedium)
 - [Part 2: Hard](#part-2-hard)
+- [Part 3: Solved Industry Pandas Practice](#part-3-solved-industry-pandas-practice)
 - [High-Yield Statistics Concepts for Pandas](#high-yield-statistics-concepts-for-pandas)
 - [Excel ↔ Pandas Overlaps](#excel--pandas-overlaps)
 - [When to Stay in Excel vs Move to Pandas, and How to Combine Both](#when-to-stay-in-excel-vs-move-to-pandas-and-how-to-combine-both)
@@ -75,7 +76,8 @@ All 15 were checked against this tracker: every ID is already listed in Part 1 o
 | Part 2: Hard | 16 | 14 | 2 | 0 | 0 | 16 | 5 | 0 / 16 |
 | **Total** | **58** | **41** | **17** | **15** | **27** | **16** | **16** | **0 / 58** |
 | Level 0–1 foundation exercises | 14 | – | – | – | – | – | – | 0 / 14 |
-| **All checkboxes** | **72** | **41** | **17** | **15** | **27** | **16** | **16** | **0 / 72** |
+| Part 3: Solved industry practice | 22 | – | – | 0 | 18 | 4 | – | 0 / 22 |
+| **All checkboxes** | **94** | **41** | **17** | **15** | **45** | **20** | **16** | **0 / 94** |
 
 Difficulty labels are the ones shown on each question's StrataScratch or LeetCode page (checked 24 Dec 2026).
 
@@ -404,6 +406,918 @@ Nothing below is removed. These are simply better done after the patterns above:
 
 - [ ] **StrataScratch 9814** · [Counting Instances in Text](https://platform.stratascratch.com/coding/9814-counting-instances-in-text) · Hard · Regex counts across rows · `.str.count()` with word boundaries, case-insensitive
 - [ ] **LeetCode #3482** · [Analyze Organization Hierarchy](https://leetcode.com/problems/analyze-organization-hierarchy/) · Hard · Hierarchy traversal · repeated self-merges to walk manager chains · (also in SQL tracker)
+
+---
+
+## Part 3: Solved Industry Pandas Practice
+
+22 self-contained exercises on topics that are missing or only briefly covered above. Each code block creates its own data, prints the result and checks it with `assert` statements. Try each exercise before reading its solution. Difficulties are estimates for this section. Tested with pandas 2.3 and pandas 3.1.
+
+Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md) · [SQL industry patterns](https://github.com/yash9614/makan_m/blob/main/question_tracker.md#8-solved-industry-sql-patterns)
+
+### Groupby and aggregation
+
+<a id="pandas-p1"></a>
+
+- [ ] **P1** · [Calculate weighted ratings and keep only established products](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/restaurant-ratings-analysis/README.md) · Medium · Groupby and aggregation · Named aggregation, weighted average, `groupby.filter()`
+
+  **Question:** Each row summarises one branch's reviews for a product. Calculate, per product, the total reviews, the review-weighted average rating and the number of branches. Keep only products with at least 100 reviews in total. Compare the weighted result with a simple mean of branch averages.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  reviews = pd.DataFrame({
+      "product": ["A", "A", "B", "B", "C"],
+      "branch": [1, 2, 1, 2, 1],
+      "reviews": [90, 10, 20, 30, 100],
+      "avg_rating": [4.8, 2.0, 4.0, 3.0, 4.2],
+  })
+
+  weighted = reviews.assign(points=reviews["reviews"] * reviews["avg_rating"])
+  summary = (
+      weighted.groupby("product")
+      .filter(lambda g: g["reviews"].sum() >= 100)
+      .groupby("product")
+      .agg(
+          total_reviews=("reviews", "sum"),
+          points=("points", "sum"),
+          branches=("branch", "nunique"),
+          simple_mean=("avg_rating", "mean"),
+      )
+  )
+  summary["weighted_rating"] = (summary["points"] / summary["total_reviews"]).round(2)
+  result = summary.drop(columns="points").sort_index()
+
+  assert result.index.tolist() == ["A", "C"]
+  assert result.loc["A", "weighted_rating"] == 4.52
+  assert result.loc["A", "simple_mean"] == 3.4
+  print(result)
+  ```
+
+  **Explanation:** Multiplying each rating by its review count before aggregating gives every review equal weight. The simple mean gives A's small branch the same influence as its large one. For a very large table, replace `filter()` with a boolean mask built from `groupby(...).transform("sum")`, which avoids a Python call per group.
+
+<a id="pandas-p2"></a>
+
+- [ ] **P2** · [Analyse an experiment by device](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Medium · Groupby and aggregation · `crosstab()`, percentage-point lift, segment checks
+
+  **Question:** An ad experiment stores one row per user in `users`. Exclude users who gave no response. For each device, show the number of respondents and the conversion rate for control and treatment, then the lift in percentage points. Also produce the overall rates.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  users = pd.DataFrame({
+      "user": range(1, 13),
+      "device": ["mobile"] * 6 + ["desktop"] * 6,
+      "variant": ["control", "control", "treatment", "treatment", "treatment", "control",
+                  "control", "control", "control", "treatment", "treatment", "treatment"],
+      "responded": [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1],
+      "converted": [0, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0],
+  })
+
+  r = users.loc[users["responded"].eq(1)]
+  counts = pd.crosstab(r["device"], r["variant"])
+  rates = pd.crosstab(r["device"], r["variant"], values=r["converted"], aggfunc="mean")
+
+  result = pd.DataFrame({
+      "control_n": counts["control"],
+      "treatment_n": counts["treatment"],
+      "control_rate": rates["control"],
+      "treatment_rate": rates["treatment"],
+  })
+  result["lift_pp"] = ((result["treatment_rate"] - result["control_rate"]) * 100).round(1)
+  overall = r.groupby("variant")["converted"].agg(["count", "mean"])
+
+  assert int(counts.to_numpy().sum()) == 11
+  assert result.loc["mobile", "lift_pp"] == 16.7
+  assert int(overall.loc["control", "count"]) == 5
+  print(result)
+  print(overall)
+  ```
+
+  **Explanation:** Pass `values` and `aggfunc="mean"` to get conversion rates; the default `crosstab` counts rows. Define the denominator before calculating: including non-respondents answers a different question. Segment results are descriptive, and this tiny sample is far too small to establish statistical significance. The source notebook also checks for repeated users before analysing, which is worth doing on real experiment data.
+
+### Merges
+
+<a id="pandas-p3"></a>
+
+- [ ] **P3** · [Reconcile two systems with a full outer merge](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/medium-complex-sql-questions-playlist/20-pwc-source-target-comparision.md) · Medium · Merges · Outer merge, `indicator`, null-safe comparison
+
+  **Question:** Compare invoice amounts exported from a billing system and a finance ledger. Classify every invoice as `billing_only`, `ledger_only`, `match` or `mismatch`. Two missing amounts should count as a match, while one missing amount and one present amount should not.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+  import numpy as np
+
+  billing = pd.DataFrame({"invoice": [1, 2, 3, 4, 6], "amount": [100.0, 200.0, np.nan, np.nan, 50.0]})
+  ledger = pd.DataFrame({"invoice": [1, 2, 3, 4, 5], "amount": [100.0, 210.0, np.nan, 400.0, 75.0]})
+
+  both = billing.merge(
+      ledger, on="invoice", how="outer", suffixes=("_billing", "_ledger"),
+      indicator=True, validate="one_to_one",
+  )
+  a, b = both["amount_billing"], both["amount_ledger"]
+  same = a.eq(b) | (a.isna() & b.isna())
+  both["status"] = np.select(
+      [both["_merge"].eq("left_only"), both["_merge"].eq("right_only"), same],
+      ["billing_only", "ledger_only", "match"],
+      default="mismatch",
+  )
+  result = both.sort_values("invoice")[["invoice", "status"]].reset_index(drop=True)
+
+  assert result["status"].tolist() == ["match", "mismatch", "match", "mismatch", "ledger_only", "billing_only"]
+  print(result)
+  ```
+
+  **Explanation:** An outer merge retains keys that exist on only one side, and `indicator=True` records which side they came from. Check side membership before comparing amounts. For floating-point money, compare rounded values or use integer minor units such as paise.
+
+<a id="pandas-p4"></a>
+
+- [ ] **P4** · [Attach the price that was valid on each sale date](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/18-billing-charges.md) · Hard · Merges · `merge_asof()`, point-in-time join
+
+  **Question:** Prices change irregularly for each SKU. Attach to every sale the latest price for the same SKU on or before the sale date. Leave the price missing if the sale happened before that SKU's first price, and preserve the original sale order in the output.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  sales = pd.DataFrame({
+      "sale_id": [1, 2, 3, 4],
+      "sku": ["B", "A", "A", "A"],
+      "date": pd.to_datetime(["2026-01-05", "2026-01-10", "2026-01-01", "2026-01-20"]),
+      "units": [2, 1, 3, 2],
+  })
+  prices = pd.DataFrame({
+      "sku": ["A", "B", "A", "A"],
+      "date": pd.to_datetime(["2026-01-10", "2026-01-02", "2026-01-03", "2026-01-15"]),
+      "price": [12.0, 20.0, 10.0, 15.0],
+  })
+
+  matched = pd.merge_asof(
+      sales.sort_values("date"),
+      prices.sort_values("date"),
+      on="date", by="sku", direction="backward",
+  )
+  result = (
+      matched.sort_values("sale_id")
+      .assign(revenue=lambda d: d["units"] * d["price"])
+      .reset_index(drop=True)
+  )
+
+  assert result["price"].fillna(-1).tolist() == [20.0, 12.0, -1.0, 15.0]
+  assert result["revenue"].sum() == 82.0
+  print(result)
+  ```
+
+  **Explanation:** `merge_asof()` finds the nearest earlier match and includes exact matches by default with `direction="backward"`. Both inputs must be sorted by the time key. Use `allow_exact_matches=False` if a new price only applies after its timestamp, or `tolerance=` to reject stale matches.
+
+<a id="pandas-p5"></a>
+
+- [ ] **P5** · [Combine orders, refunds and targets without inflating totals](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/README.md) · Hard · Merges · Pre-aggregation, left merge, many-to-one validation
+
+  **Question:** A store can have many orders and many refunds, and targets are monthly by store. The sample below is already limited to one month. Build one row per store with gross sales, refunds, net sales and the target. Keep stores that have no activity, and confirm that gross sales and refunds still equal the source totals.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  targets = pd.DataFrame({"store": ["S1", "S2", "S3"], "target": [500, 300, 200]})
+  orders = pd.DataFrame({"store": ["S1", "S1", "S2"], "gross": [200, 350, 100]})
+  refunds = pd.DataFrame({"store": ["S1", "S1", "S1"], "refund": [10, 20, 30]})
+
+  gross = orders.groupby("store", as_index=False)["gross"].sum()
+  refund = refunds.groupby("store", as_index=False)["refund"].sum()
+
+  result = (
+      targets.merge(gross, on="store", how="left", validate="one_to_one")
+      .merge(refund, on="store", how="left", validate="one_to_one")
+      .fillna({"gross": 0, "refund": 0})
+      .assign(net=lambda d: d["gross"] - d["refund"])
+  )
+  naive = orders.merge(refunds, on="store", how="left")
+
+  assert result["gross"].tolist() == [550, 100, 0]
+  assert result["refund"].tolist() == [60, 0, 0]
+  assert result["net"].tolist() == [490, 100, 0]
+  assert result["gross"].sum() == orders["gross"].sum()
+  assert naive["gross"].sum() > orders["gross"].sum()
+  print(result)
+  ```
+
+  **Explanation:** Joining the two detail tables directly pairs every S1 order with every S1 refund. Aggregating each fact table to the store grain first makes the joins one-to-one. Filling with zero is appropriate here because no recorded order or refund means zero activity.
+
+### Reshaping
+
+<a id="pandas-p6"></a>
+
+- [ ] **P6** · [Reshape several measures stored in wide columns](https://github.com/faizanxmulla/100-pandas-puzzles/blob/master/100-pandas-puzzles-with-solutions.ipynb) · Medium · Reshaping · `pd.wide_to_long()`, `melt()`, `pivot()`
+
+  **Question:** A branch report stores sales and returns for January and February as numbered columns such as `sales_1` and `returns_1`. Convert it to one row per branch and month, calculate the return rate, and then pivot only the return rates so months are columns.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  wide = pd.DataFrame({
+      "branch": ["North", "South"],
+      "sales_1": [100, 0],
+      "returns_1": [5, 0],
+      "sales_2": [200, 50],
+      "returns_2": [10, 5],
+  })
+
+  long = (
+      pd.wide_to_long(wide, stubnames=["sales", "returns"], i="branch", j="month", sep="_")
+      .reset_index()
+      .sort_values(["branch", "month"])
+      .reset_index(drop=True)
+  )
+  long["return_rate"] = long["returns"] / long["sales"].where(long["sales"].ne(0))
+  result = long.pivot(index="branch", columns="month", values="return_rate")
+  result = result.rename(columns={1: "January", 2: "February"})
+  result.columns.name = None
+
+  assert len(long) == 4
+  assert long["sales"].sum() == 350
+  assert long["month"].tolist() == [1, 2, 1, 2]
+  assert pd.isna(result.loc["South", "January"])
+  assert result.loc["South", "February"] == 0.1
+  print(long)
+  print(result)
+  ```
+
+  **Explanation:** `wide_to_long()` keeps related measures together, which would take two separate `melt()` calls followed by a merge. By default, the part after the separator must be numeric. Replacing zero denominators with missing values avoids infinite rates.
+
+<a id="pandas-p7"></a>
+
+- [ ] **P7** · [Build a weekday-by-hour demand matrix](https://github.com/faizanxmulla/data-science-portfolio/blob/main/Data%20Analysis%20and%20Visualization/911%20calls/911.ipynb) · Medium · Reshaping · `crosstab()`, normalization, `reindex()`
+
+  **Question:** From the emergency-call log below, build a matrix with weekdays as rows and hours 8 through 11 as columns. Include every weekday and hour, even when there were no calls. Create a second matrix showing each hour's share of that weekday's calls.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  calls = pd.DataFrame({
+      "time": pd.to_datetime([
+          "2026-01-05 08:10", "2026-01-05 08:40", "2026-01-05 10:05",
+          "2026-01-07 11:00", "2026-01-11 09:30", "2026-01-11 11:45",
+      ])
+  })
+  days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+  matrix = pd.crosstab(calls["time"].dt.day_name(), calls["time"].dt.hour)
+  matrix = matrix.reindex(index=days, columns=range(8, 12), fill_value=0)
+  totals = matrix.sum(axis=1)
+  shares = matrix.div(totals.where(totals.ne(0)), axis=0).round(3)
+
+  assert matrix.shape == (7, 4)
+  assert int(matrix.to_numpy().sum()) == 6
+  assert matrix.loc["Monday", 8] == 2
+  assert matrix.loc["Tuesday"].sum() == 0
+  assert shares.loc["Tuesday"].isna().all()
+  print(matrix)
+  print(shares)
+  ```
+
+  **Explanation:** `crosstab()` only returns observed labels and sorts text alphabetically, which would put Friday before Monday. `reindex()` supplies the full, ordered layout needed for a heatmap. Days without calls keep missing shares because there is no denominator.
+
+### Window-like operations
+
+<a id="pandas-p8"></a>
+
+- [ ] **P8** · [Measure drawdowns from a running peak](https://github.com/faizanxmulla/100-pandas-puzzles/blob/master/100-pandas-puzzles-with-solutions.ipynb) · Medium · Window-like operations · `expanding()`, `cummax()`, `shift()`
+
+  **Question:** Daily closing prices are stored for two stocks in unsorted order. For each stock, calculate the daily change, the highest closing price seen so far (including the current day), and the percentage decline from that peak. Return the worst drawdown for each stock.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  prices = pd.DataFrame({
+      "stock": ["A", "A", "B", "A", "B", "A", "B"],
+      "day": pd.to_datetime(["2026-01-03", "2026-01-01", "2026-01-01", "2026-01-02",
+                             "2026-01-02", "2026-01-04", "2026-01-03"]),
+      "close": [80.0, 100.0, 50.0, 120.0, 55.0, 90.0, 60.0],
+  })
+
+  p = prices.sort_values(["stock", "day"]).reset_index(drop=True)
+  g = p.groupby("stock")["close"]
+  p["change"] = g.diff()
+  p["peak"] = g.expanding().max().reset_index(level=0, drop=True)
+  p["drawdown_pct"] = ((p["close"] / p["peak"] - 1) * 100).round(2)
+  worst = p.groupby("stock")["drawdown_pct"].min()
+
+  assert p.loc[p["stock"].eq("A"), "peak"].tolist() == [100.0, 120.0, 120.0, 120.0]
+  assert worst.to_dict() == {"A": -33.33, "B": 0.0}
+  print(p)
+  print(worst)
+  ```
+
+  **Explanation:** An expanding window uses all earlier rows in the group; `cummax()` gives the same peak and is shorter. Sorting within each stock prevents the first price of B being compared with the last price of A. Dropping the group level from the expanded result realigns it with the original index.
+
+<a id="pandas-p9"></a>
+
+- [ ] **P9** · [Compute a trailing seven-day average on irregular events](https://github.com/faizanxmulla/100-pandas-puzzles/blob/master/100-pandas-puzzles-with-solutions.ipynb) · Hard · Window-like operations · Time-based `rolling()`, `groupby`
+
+  **Question:** Support tickets arrive on irregular dates. For each team and ticket, calculate the total number of tickets and the mean handling time over that team during the current timestamp and the preceding days, using a seven-day window. If several tickets share a timestamp, include all of them.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  tickets = pd.DataFrame({
+      "ticket": [1, 2, 3, 4, 5, 6],
+      "team": ["A", "A", "B", "A", "A", "A"],
+      "time": pd.to_datetime(["2026-02-01", "2026-02-03", "2026-02-03",
+                              "2026-02-07", "2026-02-07", "2026-02-08"]),
+      "minutes": [10, 20, 100, 30, 50, 40],
+  })
+  t = tickets.sort_values(["team", "time", "ticket"]).reset_index(drop=True)
+
+  rolled = (
+      t.groupby("team")[["time", "minutes"]]
+      .rolling("7D", on="time")["minutes"]
+      .agg(["count", "mean"])
+      .reset_index(drop=True)
+  )
+  # Rows within a tied timestamp can show partial windows; take the last value for that timestamp.
+  rolled["team"] = t["team"]
+  rolled["time"] = t["time"]
+  complete = rolled.groupby(["team", "time"], sort=False)[["count", "mean"]].transform("last")
+  t["tickets_7d"] = complete["count"].astype(int)
+  t["avg_minutes_7d"] = complete["mean"].round(2)
+
+  assert t["tickets_7d"].tolist() == [1, 2, 4, 4, 4, 1]
+  print(t)
+  ```
+
+  **Explanation:** A `"7D"` window depends on elapsed time rather than a fixed number of rows: the window is `(current - 7 days, current]`. Duplicate timestamps need care because each row sees only the rows up to itself, so the last row of each timestamp group holds the complete window.
+
+<a id="pandas-p22"></a>
+
+- [ ] **P22** · [Find percentile ranks and compare with previous records](https://github.com/faizanxmulla/data-science-portfolio/blob/main/Data%20Analysis%20and%20Visualization/Netflix%20Original%20%26%20IMDB%20Scores/nf_imdb.ipynb) · Medium · Window-like operations · `rank(pct=True)`, `shift()`, `groupby`
+
+  **Question:** For each employee review, ordered by review date, calculate the percentile rank of the score among all scores from the same review cycle, and the change from that employee's previous score. Give tied scores the same rank.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  reviews = pd.DataFrame({
+      "employee": ["E1", "E2", "E1", "E3", "E2", "E3"],
+      "cycle": pd.to_datetime(["2026-01-31", "2026-01-31", "2026-06-30",
+                               "2026-01-31", "2026-06-30", "2026-06-30"]),
+      "score": [3, 5, 4, 5, 4, 5],
+  })
+
+  result = reviews.sort_values(["employee", "cycle"]).reset_index(drop=True)
+  result["cycle_percentile"] = (
+      result.groupby("cycle")["score"].rank(method="max", pct=True).round(3)
+  )
+  result["previous_score"] = result.groupby("employee")["score"].shift(1)
+  result["change"] = result["score"] - result["previous_score"]
+
+  jan = result.loc[result["cycle"].eq(pd.Timestamp("2026-01-31"))].set_index("employee")
+  assert jan.loc["E2", "cycle_percentile"] == jan.loc["E3", "cycle_percentile"] == 1.0
+  assert result.loc[result["employee"].eq("E2"), "change"].dropna().tolist() == [-1]
+  assert result["previous_score"].isna().sum() == 3
+  print(result)
+  ```
+
+  **Explanation:** The two groupings answer different questions: ranking compares employees within one cycle, while `shift()` follows one employee through time. With `method="max"` and `pct=True`, the percentile is the share of scores less than or equal to the current score.
+
+### Time series
+
+<a id="pandas-p10"></a>
+
+- [ ] **P10** · [Create hourly open, high, low and close prices](https://github.com/faizanxmulla/100-pandas-puzzles/blob/master/100-pandas-puzzles-with-solutions.ipynb) · Medium · Time series · `resample()`, `ohlc()`, missing intervals
+
+  **Question:** Given trade timestamps and prices, create hourly OHLC summaries and trade counts. One hour in the middle has no trades. Fill that hour by carrying the previous closing price into all four price fields, while keeping its trade count at zero.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  trades = pd.DataFrame({
+      "time": pd.to_datetime(["2026-03-02 09:40", "2026-03-02 09:05", "2026-03-02 09:55",
+                              "2026-03-02 11:10", "2026-03-02 11:20"]),
+      "price": [105.0, 100.0, 103.0, 110.0, 108.0],
+  })
+
+  s = trades.set_index("time")["price"].sort_index()
+  bars = s.resample("h").ohlc()
+  bars["trades"] = s.resample("h").count()
+
+  previous_close = bars["close"].ffill()
+  empty = bars["trades"].eq(0)
+  for col in ["open", "high", "low", "close"]:
+      bars.loc[empty, col] = previous_close.loc[empty]
+
+  assert len(bars) == 3
+  assert bars.iloc[0][["open", "high", "low", "close"]].tolist() == [100.0, 105.0, 100.0, 103.0]
+  assert bars.iloc[1].tolist() == [103.0, 103.0, 103.0, 103.0, 0.0]
+  print(bars)
+  ```
+
+  **Explanation:** Sort by time first, because `ohlc()` uses the first and last observations as open and close. Carrying prices forward is reasonable for a price series, but the trade count must remain zero; filling counts forward would invent trades. Use lowercase `"h"` and `"ME"` for month end in current pandas; older code often uses `"H"` and `"M"`.
+
+<a id="pandas-p11"></a>
+
+- [ ] **P11** · [Count daily events in Indian local time](https://github.com/faizanxmulla/data-science-portfolio/blob/main/Data%20Analysis%20and%20Visualization/911%20calls/911.ipynb) · Medium · Time series · `tz_convert()`, time zones, `resample()`
+
+  **Question:** Events are recorded in UTC with different timestamp offsets. Convert them to Asia/Kolkata and count events per local calendar day, including days with no events. Show how the counts differ from grouping by UTC date.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  events = pd.DataFrame({
+      "recorded": [
+          "2026-04-01T18:00:00+00:00",
+          "2026-04-01T19:00:00+00:00",
+          "2026-04-02T01:00:00+05:30",
+          "2026-04-04T06:00:00+00:00",
+      ]
+  })
+
+  utc = pd.to_datetime(events["recorded"], utc=True, format="mixed")
+  local = utc.dt.tz_convert("Asia/Kolkata")
+
+  local_daily = pd.Series(1, index=pd.DatetimeIndex(local)).resample("D").sum().rename("events")
+  local_daily.index = local_daily.index.strftime("%Y-%m-%d")
+  utc_daily = utc.dt.strftime("%Y-%m-%d").value_counts().sort_index()
+
+  assert local_daily.to_dict() == {"2026-04-01": 1, "2026-04-02": 2, "2026-04-03": 0, "2026-04-04": 1}
+  assert utc_daily.to_dict() == {"2026-04-01": 3, "2026-04-04": 1}
+  print(local_daily)
+  print(utc_daily)
+  ```
+
+  **Explanation:** India is 5 hours 30 minutes ahead of UTC, so an event at 19:00 UTC belongs to the next Indian day. Use `tz_convert()` for timestamps that already carry a time zone; `tz_localize()` attaches a time zone to naive timestamps. Store UTC and convert only for reporting.
+
+### Strings and regex
+
+<a id="pandas-p12"></a>
+
+- [ ] **P12** · [Extract structured fields from incident titles](https://github.com/faizanxmulla/data-science-portfolio/blob/main/Data%20Analysis%20and%20Visualization/911%20calls/911.ipynb) · Medium · Strings and regex · `str.extract()`, named groups
+
+  **Question:** Ticket titles usually look like `[BLR] Payment failed - order 1042`. Extract the city code, the issue and the order number into separate columns. Titles that don't follow the pattern should keep missing values, including a missing title. Return the extracted table and the number of titles that failed to parse.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  tickets = pd.DataFrame({
+      "title": [
+          "[BLR] Payment failed - order 1042",
+          " [DEL] Late delivery - order 1043 ",
+          "[BOM] Login issue",
+          None,
+          "[HYD] Refund - partial - order 1044",
+      ]
+  })
+
+  pattern = r"^\s*\[(?P<city>[A-Z]{3})\]\s+(?P<issue>.+?)\s+-\s+order\s+(?P<order_id>\d+)\s*$"
+  result = tickets["title"].astype("string").str.extract(pattern)
+  result["order_id"] = result["order_id"].astype("Int64")
+  failed = int(result["city"].isna().sum())
+
+  assert failed == 2
+  assert result.loc[0, "city"] == "BLR"
+  assert result.loc[4, "issue"] == "Refund - partial"
+  assert result.loc[1, "order_id"] == 1043
+  print(result)
+  print("failed:", failed)
+  ```
+
+  **Explanation:** Named groups in `str.extract()` become column names. The non-greedy `.+?` captures the issue text, and the anchors require the whole title to match. Nullable `Int64` preserves missing order numbers without turning the other IDs into floats.
+
+<a id="pandas-p13"></a>
+
+- [ ] **P13** · [Turn multi-value tags into binary columns](https://github.com/faizanxmulla/python-portfolio/blob/main/leetcode-pandas/data-aggregation/1484-Group-Sold-Products-By-The-Date.py) · Medium · Strings and regex · `str.get_dummies()`, `explode()`
+
+  **Question:** Each product has a comma-separated list of tags with inconsistent spacing and capitalization. Clean the tags, produce one binary column per tag, and count how many products carry each tag. A repeated tag on the same product must count only once, and missing tag lists count as no tags.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  products = pd.DataFrame({
+      "product": [1, 2, 3, 4],
+      "tags": ["Sale, New, sale", "new", None, "Eco, Sale"],
+  })
+
+  tags = (
+      products["tags"].fillna("")
+      .str.lower()
+      .str.split(",")
+      .map(lambda xs: sorted({x.strip() for x in xs if x.strip()}))
+  )
+  cleaned = tags.map("|".join)
+  dummies = cleaned.str.get_dummies(sep="|")
+  counts = dummies.sum().sort_index()
+
+  assert dummies.columns.tolist() == ["eco", "new", "sale"]
+  assert counts.to_dict() == {"eco": 1, "new": 2, "sale": 2}
+  assert int(dummies.loc[2].sum()) == 0
+  print(dummies)
+  print(counts)
+  ```
+
+  **Explanation:** Cleaning before calling `str.get_dummies()` prevents `" Sale"` and `"sale"` from becoming different columns. Deduplicating the list also makes a long-format alternative with `explode()` and `value_counts()` return the same counts.
+
+### Categorical data
+
+<a id="pandas-p14"></a>
+
+- [ ] **P14** · [Sort and summarise ordered service levels](https://github.com/faizanxmulla/power-bi-portfolio/blob/main/DVD%20-%20Flavor%20Fusion/DVD%20-%20Flavor%20Fusion.ipynb) · Medium · Categorical data · `pd.CategoricalDtype`, `observed`
+
+  **Question:** Store survey responses `Low`, `Medium` and `High` as an ordered category. Sort the responses from high to low, count responses at every level including any level that nobody chose, and find the share of known responses that are Medium or higher. Treat an unexpected label as missing and report it separately.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  survey = pd.DataFrame({
+      "customer": [1, 2, 3, 4, 5, 6],
+      "satisfaction": ["Low", "High", "Low", "Low", "unknown?", None],
+  })
+  levels = pd.CategoricalDtype(["Low", "Medium", "High"], ordered=True)
+
+  known = survey["satisfaction"].where(survey["satisfaction"].isin(levels.categories))
+  survey["level"] = known.astype(levels)
+  unexpected = survey.loc[survey["satisfaction"].notna() & survey["level"].isna(), "satisfaction"].tolist()
+
+  sorted_rows = survey.sort_values("level", ascending=False, na_position="last")
+  counts = survey.groupby("level", observed=False).size().reindex(levels.categories, fill_value=0)
+  valid = survey["level"].dropna()
+  medium_or_higher = float((valid >= "Medium").mean())
+
+  assert counts.to_dict() == {"Low": 3, "Medium": 0, "High": 1}
+  assert sorted_rows.iloc[0]["customer"] == 2
+  assert unexpected == ["unknown?"]
+  assert medium_or_higher == 0.25
+  print(counts)
+  print(survey)
+  ```
+
+  **Explanation:** An ordered category sorts by business meaning instead of alphabetically (`High`, `Low`, `Medium`). Constructor conversion of unknown labels produces missing values, so capture those labels first. Set `observed=False` to retain unused categories in a groupby; pandas 3 changes the default to `observed=True`, so stating it explicitly keeps results stable.
+
+<a id="pandas-p15"></a>
+
+- [ ] **P15** · [Compare fixed bands with quantile segments](https://github.com/faizanxmulla/100-pandas-puzzles/blob/master/100-pandas-puzzles-with-solutions.ipynb) · Medium · Categorical data · `pd.cut()`, `pd.qcut()`
+
+  **Question:** Assign each customer to a fixed spending band: 0–99, 100–499, or 500 and above, and flag negative values as invalid. Separately, split valid customers into spending tiers using quartiles, handling repeated values so the operation doesn't fail.
+
+  **Solution**
+
+  ```python
+  import numpy as np
+  import pandas as pd
+
+  customers = pd.DataFrame({
+      "customer": [1, 2, 3, 4, 5, 6, 7, 8],
+      "spend": [0, 50, 50, 50, 100, 499, 500, -20],
+  })
+
+  fixed = pd.cut(
+      customers["spend"],
+      bins=[0, 100, 500, np.inf],
+      labels=["under 100", "100-499", "500+"],
+      right=False,
+  )
+  customers["band"] = fixed.cat.add_categories(["invalid"]).fillna("invalid")
+
+  valid = customers["spend"].ge(0)
+  customers["tier"] = pd.Series(pd.NA, index=customers.index, dtype="object")
+  quartiles = pd.qcut(customers.loc[valid, "spend"], q=4, duplicates="drop")
+  customers.loc[valid, "tier"] = quartiles.astype(str)
+
+  assert customers["band"].astype(str).tolist() == [
+      "under 100", "under 100", "under 100", "under 100",
+      "100-499", "100-499", "500+", "invalid",
+  ]
+  assert pd.isna(customers.loc[7, "tier"])
+  assert customers.loc[1:3, "tier"].nunique() == 1
+  print(customers)
+  ```
+
+  **Explanation:** `cut()` uses boundaries you define, which keeps reports comparable over time. `qcut()` derives boundaries from the data; `duplicates="drop"` merges repeated quartile edges, so the output may contain fewer than four tiers but equal spending values stay together. The invalid category also receives any missing spending in this example, which should be separated if missing values are possible.
+
+### Memory and performance
+
+<a id="pandas-p16"></a>
+
+- [ ] **P16** · [Reduce memory use without losing information](https://github.com/faizanxmulla/power-bi-portfolio/blob/main/DVD%20-%20Flavor%20Fusion/DVD%20-%20Flavor%20Fusion.ipynb) · Medium · Memory and performance · `pd.to_numeric(downcast=...)`, `category`, `memory_usage()`
+
+  **Question:** A large event table repeats a few country names and stores small non-negative counts. Reduce its memory by converting the country to categorical and downcasting the counts. Keep the event ID as a 64-bit integer, and verify that aggregating by country gives the same result.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  n = 20_000
+  events = pd.DataFrame({
+      "event_id": pd.Series(range(n), dtype="int64"),
+      "country": (["India", "Nepal", "Japan", "Kenya"] * (n // 4)),
+      "clicks": pd.Series([i % 100 for i in range(n)], dtype="int64"),
+  })
+  events["country"] = events["country"].astype(object)
+
+  compact = events.copy()
+  compact["country"] = compact["country"].astype("category")
+  compact["clicks"] = pd.to_numeric(compact["clicks"], downcast="unsigned")
+
+  before = events.memory_usage(index=False, deep=True)
+  after = compact.memory_usage(index=False, deep=True)
+  comparison = pd.DataFrame({"before_bytes": before, "after_bytes": after})
+
+  original = events.groupby("country")["clicks"].sum()
+  reduced = compact.groupby("country", observed=True)["clicks"].sum()
+  assert {str(k): int(v) for k, v in original.items()} == {
+      str(k): int(v) for k, v in reduced.items()
+  }
+
+  assert str(compact["clicks"].dtype) == "uint8"
+  assert str(compact["event_id"].dtype) == "int64"
+  assert after.sum() < before.sum()
+  print(comparison)
+  ```
+
+  **Explanation:** `memory_usage(deep=True)` includes the memory used by Python string objects; without `deep=True` it mostly counts references. Categorical storage helps when a column has relatively few distinct values. Narrow integer types can overflow during arithmetic, so sum small types into a wider type when needed; pandas aggregation usually upcasts, but element-wise operations may not.
+
+<a id="pandas-p17"></a>
+
+- [ ] **P17** · [Replace row-wise iteration with vectorized calculations](https://github.com/faizanxmulla/data-science-portfolio/blob/main/Data%20Analysis%20and%20Visualization/911%20calls/911.ipynb) · Medium · Memory and performance · Vectorization, `np.select()`, `np.where()`
+
+  **Question:** Shipping fees depend on weight and destination: pickup orders are free; otherwise, domestic parcels up to 2 kg cost 40, domestic heavier parcels cost 40 plus 15 per extra kg, and international parcels cost 300 plus 50 per kg. Calculate the fee with vectorized operations, and derive the weekday without using row-wise `apply()`. Check the result against a simple loop.
+
+  **Solution**
+
+  ```python
+  import numpy as np
+  import pandas as pd
+
+  parcels = pd.DataFrame({
+      "ship_mode": ["pickup", "domestic", "domestic", "international"],
+      "weight": [1.0, 2.0, 3.0, 2.0],
+      "date": pd.to_datetime(["2026-05-01", "2026-05-02", "2026-05-03", "2026-05-04"]),
+  })
+
+  w = parcels["weight"].to_numpy()
+  mode = parcels["ship_mode"]
+  fee = np.select(
+      [
+          mode.eq("pickup").to_numpy(),
+          mode.eq("domestic").to_numpy() & (w <= 2),
+          mode.eq("domestic").to_numpy(),
+          mode.eq("international").to_numpy(),
+      ],
+      [0.0, 40.0, 40.0 + 15.0 * (w - 2.0), 300.0 + 50.0 * w],
+      default=np.nan,
+  )
+  result = parcels.assign(fee=fee, weekday=parcels["date"].dt.day_name())
+
+  def expected_fee(mode, weight):
+      if mode == "pickup":
+          return 0.0
+      if mode == "domestic":
+          return 40.0 + max(0.0, weight - 2.0) * 15.0
+      if mode == "international":
+          return 300.0 + 50.0 * weight
+      return np.nan
+
+  loop = [expected_fee(m, x) for m, x in zip(parcels["ship_mode"], parcels["weight"])]
+  assert np.allclose(result["fee"], loop)
+  assert result["fee"].tolist() == [0.0, 40.0, 55.0, 400.0]
+  assert result["weekday"].tolist() == ["Friday", "Saturday", "Sunday", "Monday"]
+  print(result)
+  ```
+
+  **Explanation:** `np.select()` applies the first matching condition to each row, so order conditions from most specific to most general. The `.dt` accessor replaces a Python-level call for every timestamp. Unknown shipping modes become missing rather than silently receiving a default fee.
+
+<a id="pandas-p18"></a>
+
+- [ ] **P18** · [Aggregate a CSV file in chunks](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/OPPE/15-12-2024/data_cleaning.ipynb) · Medium · Memory and performance · `chunksize`, `usecols`, `dtype`
+
+  **Question:** A sales CSV is too large to load comfortably. Read only the store and amount columns, in chunks of three rows, and calculate total sales, number of transactions and average sale per store. The in-memory string below stands in for the file.
+
+  **Solution**
+
+  ```python
+  import io
+  import pandas as pd
+
+  csv_text = '''store,amount,customer_id
+  A,100,001
+  B,200,002
+  A,300,003
+  C,50,004
+  B,100,005
+  A,200,006
+  B,300,007
+  '''
+
+  partials = []
+  with pd.read_csv(
+      io.StringIO(csv_text),
+      usecols=["store", "amount"],
+      dtype={"store": "string", "amount": "int64"},
+      chunksize=3,
+  ) as reader:
+      for chunk in reader:
+          partials.append(
+              chunk.groupby("store")["amount"].agg(total="sum", transactions="count")
+          )
+
+  result = pd.concat(partials).groupby(level=0).sum()
+  result["average"] = (result["total"] / result["transactions"]).round(2)
+
+  assert len(partials) == 3
+  assert result.loc["A", "total"] == 600
+  assert result.loc["B", "average"] == 200.0
+  assert int(result["transactions"].sum()) == 7
+  print(result)
+  ```
+
+  **Explanation:** Keep additive partial results—sums and counts—and divide only after combining chunks. Averaging the chunk averages would be wrong when stores have different numbers of rows in each chunk. Counting distinct customers across chunks is harder because the same customer can appear in several chunks.
+
+### Method chaining
+
+<a id="pandas-p19"></a>
+
+- [ ] **P19** · [Build a reusable cleaning pipeline with pipe](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment/blob/main/Faizan_Mulla_EDA.ipynb) · Medium · Method chaining · `pipe()`, `assign()`, `query()`
+
+  **Question:** Write a single method chain that normalizes column names, removes cancelled transactions, creates a transaction revenue column and returns monthly revenue by region. Use a reusable function through `pipe()` to validate that the required columns exist and that revenue is non-negative.
+
+  **Solution**
+
+  ```python
+  import re
+  import pandas as pd
+
+  raw = pd.DataFrame({
+      " Order Date ": ["2026-01-03", "2026-01-20", "2026-02-01", "2026-02-05"],
+      "Region ": ["West", "West", "East", "East"],
+      "Status": ["paid", "cancelled", "paid", "paid"],
+      "Units": [2, 5, 1, 3],
+      "Unit Price": [100.0, 100.0, 80.0, 20.0],
+  })
+
+  def require(df, columns):
+      missing = set(columns) - set(df.columns)
+      if missing:
+          raise ValueError(f"Missing columns: {sorted(missing)}")
+      return df
+
+  def check_revenue(df):
+      if df["revenue"].lt(0).any():
+          raise ValueError("Negative revenue")
+      return df
+
+  result = (
+      raw.rename(columns=lambda c: re.sub(r"[^a-z0-9]+", "_", c.strip().lower()).strip("_"))
+      .pipe(require, ["order_date", "region", "status", "units", "unit_price"])
+      .loc[lambda d: d["status"].ne("cancelled")]
+      .assign(
+          order_date=lambda d: pd.to_datetime(d["order_date"]),
+          revenue=lambda d: d["units"] * d["unit_price"],
+      )
+      .pipe(check_revenue)
+      .assign(month=lambda d: d["order_date"].dt.strftime("%Y-%m"))
+      .groupby(["month", "region"], as_index=False)
+      .agg(revenue=("revenue", "sum"))
+  )
+
+  assert result.to_dict("records") == [
+      {"month": "2026-01", "region": "West", "revenue": 200.0},
+      {"month": "2026-02", "region": "East", "revenue": 140.0},
+  ]
+  assert "Unit Price" in raw.columns
+  print(result)
+  ```
+
+  **Explanation:** `pipe()` sends the current DataFrame into any function and returns its result, which lets validation and custom steps stay inside one chain. The callable form of `.loc` filters on the intermediate data. The original DataFrame remains unchanged.
+
+### Data cleaning
+
+<a id="pandas-p20"></a>
+
+- [ ] **P20** · [Quarantine rows with invalid dates and amounts](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/OPPE/15-12-2024/data_cleaning.ipynb) · Hard · Data cleaning · `to_datetime()`, `to_numeric()`, data-quality quarantine
+
+  **Question:** Clean an uploaded file where dates must be day-first `dd/mm/yyyy` and amounts may use thousands separators or accounting-style parentheses for negatives, such as `(1,200.50)`. Separate valid rows from rejected rows, and record every reason a row was rejected.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  raw = pd.DataFrame({
+      "row_id": [1, 2, 3, 4, 5],
+      "date": ["03/02/2026", "31/02/2026", "05/02/2026", None, "06/02/2026"],
+      "amount": ["1,500.00", "200", "(1,200.50)", "abc", "n/a"],
+  })
+
+  clean = raw.copy()
+  clean["date"] = pd.to_datetime(raw["date"], format="%d/%m/%Y", errors="coerce")
+
+  text = raw["amount"].str.strip()
+  negative = text.str.fullmatch(r"\(.*\)", na=False)
+  number = text.str.replace(",", "", regex=False).str.replace(r"^\((.*)\)$", r"\1", regex=True)
+  clean["amount"] = pd.to_numeric(number, errors="coerce")
+  clean.loc[negative, "amount"] = -clean.loc[negative, "amount"]
+
+  bad_date = clean["date"].isna()
+  bad_amount = clean["amount"].isna()
+  clean["reason"] = [
+      "; ".join(r for r, bad in [("invalid date", d), ("invalid amount", a)] if bad)
+      for d, a in zip(bad_date, bad_amount)
+  ]
+
+  valid = clean.loc[clean["reason"].eq("")].drop(columns="reason").reset_index(drop=True)
+  rejected = raw.assign(reason=clean["reason"]).loc[clean["reason"].ne("")].reset_index(drop=True)
+
+  assert valid["row_id"].tolist() == [1, 3]
+  assert valid["date"].dt.strftime("%Y-%m-%d").tolist() == ["2026-02-03", "2026-02-05"]
+  assert valid["amount"].tolist() == [1500.0, -1200.5]
+  assert rejected["reason"].tolist() == ["invalid date", "invalid date; invalid amount", "invalid amount"]
+  assert len(valid) + len(rejected) == len(raw)
+  print(valid)
+  print(rejected)
+  ```
+
+  **Explanation:** An explicit date format avoids guessing whether `03/02/2026` is 3 February or 2 March. Keeping rejected rows with their original values lets someone correct and resubmit them, and comparing row counts confirms nothing disappeared silently.
+
+<a id="pandas-p21"></a>
+
+- [ ] **P21** · [Flag outliers within each group using IQR](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment/blob/main/Faizan_Mulla_EDA.ipynb) · Medium · Data cleaning · `groupby().transform()`, quantiles, capping
+
+  **Question:** Delivery costs differ between local and international shipments. Within each shipment type, flag values outside 1.5 times the interquartile range below Q1 or above Q3. Create a capped copy of the cost column for analysis, but preserve the original values and leave missing costs missing.
+
+  **Solution**
+
+  ```python
+  import numpy as np
+  import pandas as pd
+
+  shipments = pd.DataFrame({
+      "type": ["local"] * 6 + ["international"] * 5,
+      "cost": [10, 11, 12, 13, 100, np.nan, 200, 210, 220, 230, 240],
+  })
+
+  g = shipments.groupby("type")["cost"]
+  q1 = g.transform(lambda s: s.quantile(0.25))
+  q3 = g.transform(lambda s: s.quantile(0.75))
+  iqr = q3 - q1
+  lower = q1 - 1.5 * iqr
+  upper = q3 + 1.5 * iqr
+
+  result = shipments.assign(
+      lower=lower,
+      upper=upper,
+      is_outlier=shipments["cost"].lt(lower) | shipments["cost"].gt(upper),
+      cost_capped=shipments["cost"].clip(lower=lower, upper=upper),
+  )
+
+  assert result.index[result["is_outlier"]].tolist() == [4]
+  assert result.loc[4, "cost"] == 100
+  assert result.loc[4, "cost_capped"] == upper.loc[4]
+  assert pd.isna(result.loc[5, "cost_capped"])
+  print(result)
+  ```
+
+  **Explanation:** A global threshold could flag every international shipment or miss local anomalies, so calculate thresholds per group. Flagging first lets you investigate whether an extreme value is an error or a real event before deleting or capping it.
+
+### Credits
+
+- [faizanxmulla/sql-portfolio](https://github.com/faizanxmulla/sql-portfolio): MIT.
+- [faizanxmulla/data-science-portfolio](https://github.com/faizanxmulla/data-science-portfolio): MIT.
+- [faizanxmulla/100-pandas-puzzles](https://github.com/faizanxmulla/100-pandas-puzzles): MIT, originally by Alex Riley ([ajcr/100-pandas-puzzles](https://github.com/ajcr/100-pandas-puzzles)).
+- [faizanxmulla/python-portfolio](https://github.com/faizanxmulla/python-portfolio): no license declared; used only as a topic reference.
+- [faizanxmulla/power-bi-portfolio](https://github.com/faizanxmulla/power-bi-portfolio): MIT.
+- [faizanxmulla/BSCS4004-intro-to-big-data](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data): GPL-3.0.
+- [faizanxmulla/zeotap-data-science-intern-assignment](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment): no license declared; used only as a topic reference.
+
+The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the material that inspired it.
 
 ## High-Yield Statistics Concepts for Pandas
 
