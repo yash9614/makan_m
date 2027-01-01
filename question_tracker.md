@@ -4,7 +4,7 @@ This file combines the two StrataScratch SQL practice trackers, **Employee & Dep
 
 **How to use:** open a question from its link, solve it on StrataScratch or LeetCode, then tick its box by changing `- [ ]` to `- [x]`. Level-up questions in Section 5 work the same way on StrataScratch or DataLemur. Each line shows the question ID, the linked title, the difficulty, the skill it practises, and the company that asked it (where the tracker recorded one). Questions are grouped by difficulty. The "Added practice questions" subsections hold extra questions that weren't on the original trackers. LeetCode problems marked **(Premium)** need a LeetCode Premium subscription.
 
-[Section 8](#8-solved-industry-sql-patterns) adds 22 solved industry SQL patterns with sample data, solutions and explanations. [Section 10](#10-business-case-sql-and-query-performance) adds 18 solved business-case and query-performance questions.
+[Section 8](#8-solved-industry-sql-patterns) adds 22 solved industry SQL patterns with sample data, solutions and explanations. [Section 10](#10-business-case-sql-and-query-performance) adds 18 solved business-case and query-performance questions. [Section 11](#11-interview-sql-patterns-from-practice-platforms) adds 12 solved interview-pattern questions.
 
 Lines ending in *(from practice board)* are questions from the daily Kanban practice board: either newly added, or already in this file and tagged. Section 4 holds the board's StrataScratch questions that don't fit the two table groups above. Only Easy and simple Medium questions from the board were added.
 
@@ -22,7 +22,8 @@ Lines ending in *(from practice board)* are questions from the daily Kanban prac
 | Solved industry patterns (Section 8) | — | 22 | 22 | 0 | 12 | 10 | 0 | 0 / 22 |
 | 8 Week SQL Challenge case studies (Section 9) | — | 8 | 8 | – | – | – | – | 0 / 8 |
 | Business case SQL and query performance (Section 10) | — | 18 | 18 | 0 | 8 | 10 | 0 | 0 / 18 |
-| **Grand total** | 67 | 18 | 198 | 24 | 103 | 58 | 5 | 0 / 198 |
+| Interview SQL patterns (Section 11) | — | 12 | 12 | 3 | 6 | 3 | 0 | 0 / 12 |
+| **Grand total** | 67 | 18 | 210 | 27 | 109 | 61 | 5 | 0 / 210 |
 
 Difficulty labels are the ones from the original trackers. The five Employee & Department questions marked *Unconfirmed* were left unlabelled there because StrataScratch's label couldn't be verified at the time. Difficulties for the added questions are the labels shown on their StrataScratch pages (checked 24 Dec 2026). The level-up questions are all labelled Medium on their StrataScratch or DataLemur pages (checked 27 Dec 2026).
 
@@ -2695,4 +2696,546 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 - [faizanxmulla/data-science-portfolio](https://github.com/faizanxmulla/data-science-portfolio): MIT.
 
 The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the material that inspired it.
+
+---
+
+## 11. Interview SQL Patterns from Practice Platforms
+
+12 solved questions on interview patterns that Sections 1–10 do not already practise directly: conditional pivots, swapping values with CASE, percent rank and cumulative distribution, string aggregation, symmetric pairs, previous and next values, the NOT IN null trap, RANGE window frames, modes with ties, medians from frequencies, recursive hierarchies and full outer join reconciliation. The problems are paraphrased practice prompts inspired by sql-portfolio solutions for DataLemur, LeetCode, HackerRank and InterviewBit. Each solution and explanation is directly below its question. Difficulties are estimates for this section.
+
+**Testing:** every solution below was run in DuckDB and PostgreSQL 17 against the sample data shown, and returned the expected result shown. Copy the sample data into a fresh database before running its solution. Dialect notes mention MySQL 8, which was not used for testing.
+
+Related: [Section 10 business cases](#10-business-case-sql-and-query-performance) · [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md)
+
+| Pattern | Questions |
+| --- | --- |
+| Conditional pivoting | [S41](#sql-s41) |
+| Conditional updates | [S42](#sql-s42) |
+| Window ranking | [S43](#sql-s43) |
+| String aggregation | [S44](#sql-s44) |
+| Self-joins | [S45](#sql-s45) |
+| Window offsets | [S46](#sql-s46) |
+| NULL handling | [S47](#sql-s47) |
+| Window frames | [S48](#sql-s48) |
+| Aggregation | [S49](#sql-s49) |
+| Median | [S50](#sql-s50) |
+| Recursive queries | [S51](#sql-s51) |
+| Set comparison | [S52](#sql-s52) |
+
+### Conditional pivoting
+
+<a id="sql-s41"></a>
+
+- [ ] **S41** · [Pivot occupation counts into columns](https://github.com/faizanxmulla/sql-portfolio/blob/main/hackerrank-solutions/02%20-%20Advanced%20Select/3-occupations.sql) · Medium · Conditional aggregation, pivot
+
+  **Question:** staff(name, occupation) lists employees. Return one row per name position, with four columns: Doctor, Professor, Singer and Actor. Within each occupation, names are ordered alphabetically and placed from the first row downward. If an occupation has fewer names than another, fill the remaining cells with NULL.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE staff(name VARCHAR, occupation VARCHAR);
+  INSERT INTO staff VALUES
+  ('Asha','Doctor'),('Ben','Professor'),('Chen','Singer'),('Divya','Actor'),
+  ('Esha','Doctor'),('Farah','Actor'),('Gita','Professor'),('Hari','Singer'),
+  ('Ira','Doctor');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH numbered AS (
+    SELECT name, occupation,
+           ROW_NUMBER() OVER (PARTITION BY occupation ORDER BY name) AS rn
+    FROM staff
+  )
+  SELECT
+    MAX(name) FILTER (WHERE occupation = 'Doctor') AS doctor,
+    MAX(name) FILTER (WHERE occupation = 'Professor') AS professor,
+    MAX(name) FILTER (WHERE occupation = 'Singer') AS singer,
+    MAX(name) FILTER (WHERE occupation = 'Actor') AS actor
+  FROM numbered
+  GROUP BY rn
+  ORDER BY rn;
+  ```
+
+  **Expected result**
+
+  | doctor | professor | singer | actor |
+  | --- | --- | --- | --- |
+  | Asha | Ben | Chen | Divya |
+  | Esha | Gita | Hari | Farah |
+  | Ira | NULL | NULL | NULL |
+
+  **Explanation:** ROW_NUMBER gives each name a position within its occupation. Grouping by that position lines up the first names, then the second names, and so on. MAX ignores nulls, so each output column keeps the one name that belongs to that occupation and position. This is a paraphrase of a common pivot interview pattern, not a copy of the platform statement.
+
+### Conditional updates
+
+<a id="sql-s42"></a>
+
+- [ ] **S42** · [Swap two status values without a temporary table](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/2%20-%20Medium/42-swapped-food-delivery.sql) · Easy · CASE update, value swap
+
+  **Question:** employees(id, name, status) stores status as 'active' or 'inactive'. Write one UPDATE that changes every active row to inactive and every inactive row to active. Then return the table ordered by id.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE employees(id INT, name VARCHAR, status VARCHAR);
+  INSERT INTO employees VALUES
+  (1,'Asha','active'),(2,'Ben','inactive'),(3,'Chen','active'),(4,'Divya','inactive');
+  ```
+
+  **Solution**
+
+  ```sql
+  UPDATE employees
+  SET status = CASE
+    WHEN status = 'active' THEN 'inactive'
+    WHEN status = 'inactive' THEN 'active'
+    ELSE status
+  END;
+
+  SELECT id, name, status
+  FROM employees
+  ORDER BY id;
+  ```
+
+  **Expected result**
+
+  | id | name | status |
+  | --- | --- | --- |
+  | 1 | Asha | inactive |
+  | 2 | Ben | active |
+  | 3 | Chen | inactive |
+  | 4 | Divya | active |
+
+  **Explanation:** A single CASE expression reads the old value and writes the opposite value, so no temporary column is needed. Rows with any other status are left unchanged by the ELSE branch. Run the UPDATE and the SELECT separately if your client shows only the last result.
+
+### Window ranking
+
+<a id="sql-s43"></a>
+
+- [ ] **S43** · [Compare percent rank and cumulative distribution](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/2%20-%20Medium/40-top-three-salaries.sql) · Medium · PERCENT_RANK, CUME_DIST, ties
+
+  **Question:** salaries(employee_id, department, salary) is given. For each employee, return the salary, PERCENT_RANK and CUME_DIST within the department, ordered by department and salary. Round both window results to 2 decimals. Explain how ties affect each function.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE salaries(employee_id INT, department VARCHAR, salary INT);
+  INSERT INTO salaries VALUES
+  (1,'Sales',100),(2,'Sales',200),(3,'Sales',200),(4,'Sales',400),
+  (5,'Tech',150),(6,'Tech',150),(7,'Tech',300);
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT employee_id, department, salary,
+         ROUND(CAST(PERCENT_RANK() OVER (PARTITION BY department ORDER BY salary) AS DECIMAL(10,4)), 2) AS percent_rank,
+         ROUND(CAST(CUME_DIST() OVER (PARTITION BY department ORDER BY salary) AS DECIMAL(10,4)), 2) AS cume_dist
+  FROM salaries
+  ORDER BY department, salary, employee_id;
+  ```
+
+  **Expected result**
+
+  | employee_id | department | salary | percent_rank | cume_dist |
+  | --- | --- | --- | --- | --- |
+  | 1 | Sales | 100 | 0.0 | 0.25 |
+  | 2 | Sales | 200 | 0.33 | 0.75 |
+  | 3 | Sales | 200 | 0.33 | 0.75 |
+  | 4 | Sales | 400 | 1.0 | 1.0 |
+  | 5 | Tech | 150 | 0.0 | 0.67 |
+  | 6 | Tech | 150 | 0.0 | 0.67 |
+  | 7 | Tech | 300 | 1.0 | 1.0 |
+
+  **Explanation:** PERCENT_RANK is (rank - 1) / (rows - 1), so the lowest value is 0 and the highest is 1. CUME_DIST is the share of rows with a value less than or equal to the current value, so it ends at 1 but does not start at 0. Tied salaries share the same result. These functions are available in PostgreSQL and DuckDB. MySQL 8 supports both as well.
+
+### String aggregation
+
+<a id="sql-s44"></a>
+
+- [ ] **S44** · [List products in each order as one string](https://github.com/faizanxmulla/sql-portfolio/blob/main/leetcode/easy/1625-group-sold-products-by-the-date/group-sold-products-by-the-date.sql) · Easy · STRING_AGG, ordered aggregation
+
+  **Question:** order_items(order_id, product) has one row per product in an order. Return one row per order with the products joined alphabetically by a comma and space.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE order_items(order_id INT, product VARCHAR);
+  INSERT INTO order_items VALUES
+  (1,'Tea'),(1,'Cake'),(1,'Milk'),
+  (2,'Bread'),
+  (3,'Jam'),(3,'Butter');
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT order_id,
+         STRING_AGG(product, ', ' ORDER BY product) AS products
+  FROM order_items
+  GROUP BY order_id
+  ORDER BY order_id;
+  ```
+
+  **Expected result**
+
+  | order_id | products |
+  | --- | --- |
+  | 1 | Cake, Milk, Tea |
+  | 2 | Bread |
+  | 3 | Butter, Jam |
+
+  **Explanation:** STRING_AGG combines values within a group. The ORDER BY inside the aggregate makes the list stable. PostgreSQL and DuckDB support STRING_AGG. MySQL uses GROUP_CONCAT(product ORDER BY product SEPARATOR ', ').
+
+### Self-joins
+
+<a id="sql-s45"></a>
+
+- [ ] **S45** · [Find symmetric pairs of coordinates](https://github.com/faizanxmulla/sql-portfolio/blob/main/hackerrank-solutions/05%20-%20Advanced%20Joins/3-symmetric-pairs.sql) · Medium · Self-join, symmetric pairs, duplicates
+
+  **Question:** points(x, y) contains coordinate pairs, possibly repeated. A pair is symmetric when the reversed pair (y, x) also exists. Return each symmetric pair once, with the smaller coordinate first when the two values differ, ordered by the first value. Do not return both (a, b) and (b, a). Include a pair where x equals y only if it appears at least twice.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE points(x INT, y INT);
+  INSERT INTO points VALUES
+  (1,2),(2,1),(3,4),(4,3),(5,5),(5,5),(6,7),(8,8),(2,1);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH counted AS (
+    SELECT x, y, COUNT(*) AS copies
+    FROM points
+    GROUP BY x, y
+  )
+  SELECT a.x, a.y
+  FROM counted a
+  JOIN counted b
+    ON a.x = b.y
+   AND a.y = b.x
+  WHERE a.x < a.y
+     OR (a.x = a.y AND a.copies >= 2)
+  ORDER BY a.x, a.y;
+  ```
+
+  **Expected result**
+
+  | x | y |
+  | --- | --- |
+  | 1 | 2 |
+  | 3 | 4 |
+  | 5 | 5 |
+
+  **Explanation:** Joining the table to itself on swapped coordinates finds reversed pairs. Keeping only rows where x < y removes the mirrored duplicate. A pair such as (5, 5) is its own reverse, so it counts only when it appears at least twice. Grouping first also prevents repeated copies from multiplying the join.
+
+### Window offsets
+
+<a id="sql-s46"></a>
+
+- [ ] **S46** · [Show the previous and next score for each student](https://github.com/faizanxmulla/sql-portfolio/blob/main/interviewbit-solutions/03%20-%20Aggregation/16-next-and-previous.sql) · Easy · LAG, LEAD, ordering
+
+  **Question:** scores(student_id, student_name, score) is given. Order students by score and then student_id. Return each student with the previous score and the next score. Use NULL when there is no previous or next row.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE scores(student_id INT, student_name VARCHAR, score INT);
+  INSERT INTO scores VALUES
+  (1,'Asha',70),(2,'Ben',90),(3,'Chen',80),(4,'Divya',80),(5,'Esha',60);
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT student_id, student_name, score,
+         LAG(score) OVER (ORDER BY score, student_id) AS previous_score,
+         LEAD(score) OVER (ORDER BY score, student_id) AS next_score
+  FROM scores
+  ORDER BY score, student_id;
+  ```
+
+  **Expected result**
+
+  | student_id | student_name | score | previous_score | next_score |
+  | --- | --- | --- | --- | --- |
+  | 5 | Esha | 60 | NULL | 70 |
+  | 1 | Asha | 70 | 60 | 80 |
+  | 3 | Chen | 80 | 70 | 80 |
+  | 4 | Divya | 80 | 80 | 90 |
+  | 2 | Ben | 90 | 80 | NULL |
+
+  **Explanation:** LAG reads the previous row in the window order, and LEAD reads the next row. Adding student_id to the order makes ties deterministic. The first row has no previous score and the last row has no next score, so those results are NULL.
+
+### NULL handling
+
+<a id="sql-s47"></a>
+
+- [ ] **S47** · [Find customers with no orders without falling into the NOT IN trap](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/1%20-%20Easy/03-page-with-no-likes.sql) · Medium · NOT EXISTS, NOT IN, NULL
+
+  **Question:** customers(customer_id, name) and orders(order_id, customer_id) are given. One order has a NULL customer_id. Return customers who have no orders. Show that NOT IN returns no rows when the subquery contains NULL, while NOT EXISTS returns the correct customers.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE customers(customer_id INT, name VARCHAR);
+  CREATE TABLE orders(order_id INT, customer_id INT);
+  INSERT INTO customers VALUES (1,'Asha'),(2,'Ben'),(3,'Chen'),(4,'Divya');
+  INSERT INTO orders VALUES (10,1),(11,2),(12,NULL);
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT c.customer_id, c.name
+  FROM customers c
+  WHERE NOT EXISTS (
+    SELECT 1
+    FROM orders o
+    WHERE o.customer_id = c.customer_id
+  )
+  ORDER BY c.customer_id;
+  ```
+
+  **Expected result**
+
+  | customer_id | name |
+  | --- | --- |
+  | 3 | Chen |
+  | 4 | Divya |
+
+  **Explanation:** NOT IN compares each customer with every value returned by the subquery. If any of those values is NULL, the comparison becomes unknown and the row is filtered out. In this sample, NOT IN returns no customers, even though Chen and Divya have no orders. NOT EXISTS only checks whether a matching order exists, so NULL order keys do not remove valid customers. The expected result is Chen and Divya.
+
+### Window frames
+
+<a id="sql-s48"></a>
+
+- [ ] **S48** · [Calculate a trailing three-day revenue total with RANGE](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/2%20-%20Medium/03-tweets-rolling-averages.sql) · Hard · RANGE BETWEEN, date window, missing days
+
+  **Question:** daily_sales(sale_date, revenue) has one row per date that had sales. Some dates are missing. For each existing row, calculate revenue on that date plus revenue on the previous two calendar days, not the previous two rows. Return the date, revenue and trailing total.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE daily_sales(sale_date DATE, revenue INT);
+  INSERT INTO daily_sales VALUES
+  ('2026-01-01',10),
+  ('2026-01-02',20),
+  ('2026-01-04',40),
+  ('2026-01-05',50),
+  ('2026-01-07',70);
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT sale_date, revenue,
+         SUM(revenue) OVER (
+           ORDER BY sale_date
+           RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW
+         ) AS trailing_3_day_revenue
+  FROM daily_sales
+  ORDER BY sale_date;
+  ```
+
+  **Expected result**
+
+  | sale_date | revenue | trailing_3_day_revenue |
+  | --- | --- | --- |
+  | 2026-01-01 | 10 | 10 |
+  | 2026-01-02 | 20 | 30 |
+  | 2026-01-04 | 40 | 60 |
+  | 2026-01-05 | 50 | 90 |
+  | 2026-01-07 | 70 | 120 |
+
+  **Explanation:** ROWS BETWEEN 2 PRECEDING counts physical rows, so a missing date would pull in an older row. RANGE BETWEEN INTERVAL '2 days' PRECEDING uses the date value, so only rows within the previous two calendar days are included. On 4 January, the window includes 2 January and 4 January, but not 1 January. PostgreSQL supports interval RANGE frames. DuckDB also supports this form. MySQL 8 does not support RANGE frames with intervals in the same way.
+
+### Aggregation
+
+<a id="sql-s49"></a>
+
+- [ ] **S49** · [Find the most frequent category and handle ties](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/2%20-%20Medium/13-alibaba-compressed-mode.sql) · Medium · Mode, ties, ranking
+
+  **Question:** tickets(ticket_id, category) is given. Return every category whose count equals the highest category count. If two categories tie, return both, ordered by category.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE tickets(ticket_id INT, category VARCHAR);
+  INSERT INTO tickets VALUES
+  (1,'billing'),(2,'login'),(3,'billing'),(4,'login'),
+  (5,'shipping'),(6,'billing'),(7,'login'),(8,'shipping');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH counts AS (
+    SELECT category, COUNT(*) AS tickets
+    FROM tickets
+    GROUP BY category
+  )
+  SELECT category, tickets
+  FROM counts
+  WHERE tickets = (SELECT MAX(tickets) FROM counts)
+  ORDER BY category;
+  ```
+
+  **Expected result**
+
+  | category | tickets |
+  | --- | --- |
+  | billing | 3 |
+  | login | 3 |
+
+  **Explanation:** The mode is the most common value, but a dataset can have more than one mode. Filtering to the maximum count keeps every tied category. Returning only one row with LIMIT 1 would hide the tie. billing and login each appear 3 times.
+
+### Median
+
+<a id="sql-s50"></a>
+
+- [ ] **S50** · [Calculate a median from value frequencies](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/3%20-%20Hard/04-median-search-freq.sql) · Hard · Weighted median, cumulative frequency
+
+  **Question:** search_freq(searches, frequency) says how many users made a given number of searches. Calculate the median number of searches across users, counting each user once. If the total frequency is even, average the two middle values.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE search_freq(searches INT, frequency INT);
+  INSERT INTO search_freq VALUES
+  (1,2),(2,3),(3,1),(4,2);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH ordered AS (
+    SELECT searches, frequency,
+           SUM(frequency) OVER (ORDER BY searches) AS running_frequency,
+           SUM(frequency) OVER () AS total_frequency
+    FROM search_freq
+  ),
+  bounds AS (
+    SELECT *,
+           running_frequency - frequency + 1 AS start_pos
+    FROM ordered
+  )
+  SELECT ROUND(AVG(searches), 2) AS median_searches
+  FROM bounds
+  WHERE start_pos <= CEIL(total_frequency / 2.0)
+    AND running_frequency >= FLOOR(total_frequency / 2.0) + 1;
+  ```
+
+  **Expected result**
+
+  | median_searches |
+  | --- |
+  | 2.0 |
+
+  **Explanation:** The total frequency is 8, so the median is the average of the 4th and 5th ordered values. Expanding the frequencies with a running total identifies which search counts occupy those positions. The 4th value is 2 and the 5th value is 2, so the median is 2. The join back to search_freq recovers the frequency of each row. A simpler approach is to generate one row per user, but the cumulative method works without expanding large frequencies.
+
+### Recursive queries
+
+<a id="sql-s51"></a>
+
+- [ ] **S51** · [List each employee with their management level](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/3%20-%20Hard/24-senior-managers-reportees.sql) · Hard · Recursive CTE, hierarchy levels
+
+  **Question:** employees(employee_id, name, manager_id) is given. The top manager has a NULL manager_id. Return each employee, their manager and their level, where the top manager is level 1 and each reporting step adds 1.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE employees(employee_id INT, name VARCHAR, manager_id INT);
+  INSERT INTO employees VALUES
+  (1,'Asha',NULL),
+  (2,'Ben',1),
+  (3,'Chen',1),
+  (4,'Divya',2),
+  (5,'Esha',4);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH RECURSIVE chain AS (
+    SELECT employee_id, name, manager_id, 1 AS level
+    FROM employees
+    WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.employee_id, e.name, e.manager_id, c.level + 1
+    FROM employees e
+    JOIN chain c ON e.manager_id = c.employee_id
+  )
+  SELECT employee_id, name, manager_id, level
+  FROM chain
+  ORDER BY level, employee_id;
+  ```
+
+  **Expected result**
+
+  | employee_id | name | manager_id | level |
+  | --- | --- | --- | --- |
+  | 1 | Asha | NULL | 1 |
+  | 2 | Ben | 1 | 2 |
+  | 3 | Chen | 1 | 2 |
+  | 4 | Divya | 2 | 3 |
+  | 5 | Esha | 4 | 4 |
+
+  **Explanation:** The anchor selects the top manager. The recursive step joins employees to the managers already found and increases the level by one. The recursion stops when no more reports are found. This assumes there is one root and no cycles. PostgreSQL, DuckDB and MySQL 8 support recursive CTEs.
+
+### Set comparison
+
+<a id="sql-s52"></a>
+
+- [ ] **S52** · [Reconcile two extracts with a full outer join](https://github.com/faizanxmulla/sql-portfolio/blob/main/interviewbit-solutions/05%20-%20SQL%20Joins/5-neutral-reviewers.sql) · Medium · FULL OUTER JOIN, reconciliation, missing rows
+
+  **Question:** source_orders(order_id, amount) and target_orders(order_id, amount) are two extracts. Return every order id, both amounts, and a status: matched, amount mismatch, missing in target, or missing in source.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE source_orders(order_id INT, amount INT);
+  CREATE TABLE target_orders(order_id INT, amount INT);
+  INSERT INTO source_orders VALUES (1,100),(2,80),(3,50),(4,40);
+  INSERT INTO target_orders VALUES (1,100),(2,75),(4,40),(5,20);
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT COALESCE(s.order_id, t.order_id) AS order_id,
+         s.amount AS source_amount,
+         t.amount AS target_amount,
+         CASE
+           WHEN s.order_id IS NULL THEN 'missing in source'
+           WHEN t.order_id IS NULL THEN 'missing in target'
+           WHEN s.amount <> t.amount THEN 'amount mismatch'
+           ELSE 'matched'
+         END AS status
+  FROM source_orders s
+  FULL OUTER JOIN target_orders t ON t.order_id = s.order_id
+  ORDER BY order_id;
+  ```
+
+  **Expected result**
+
+  | order_id | source_amount | target_amount | status |
+  | --- | --- | --- | --- |
+  | 1 | 100 | 100 | matched |
+  | 2 | 80 | 75 | amount mismatch |
+  | 3 | 50 | NULL | missing in target |
+  | 4 | 40 | 40 | matched |
+  | 5 | NULL | 20 | missing in source |
+
+  **Explanation:** A full outer join keeps rows that exist on only one side. COALESCE chooses the available order id. Order 2 has different amounts, order 3 is missing from the target, and order 5 is missing from the source. MySQL does not support FULL OUTER JOIN directly; use a left join unioned with a right join, or an equivalent anti-join pattern.
+
+### Credits for Section 11
+
+- [faizanxmulla/sql-portfolio](https://github.com/faizanxmulla/sql-portfolio): MIT.
+
+The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the solution file that inspired the pattern. Platform problem statements are not copied.
 
