@@ -18,6 +18,7 @@ Lines ending in *(from practice board)* come from the daily Kanban practice boar
 - [Part 1: Easy–Medium](#part-1-easymedium)
 - [Part 2: Hard](#part-2-hard)
 - [Part 3: Solved Industry Pandas Practice](#part-3-solved-industry-pandas-practice)
+- [Part 4: Analyst Workflow Pandas Practice](#part-4-analyst-workflow-pandas-practice)
 - [High-Yield Statistics Concepts for Pandas](#high-yield-statistics-concepts-for-pandas)
 - [Excel ↔ Pandas Overlaps](#excel--pandas-overlaps)
 - [When to Stay in Excel vs Move to Pandas, and How to Combine Both](#when-to-stay-in-excel-vs-move-to-pandas-and-how-to-combine-both)
@@ -77,7 +78,8 @@ All 15 were checked against this tracker: every ID is already listed in Part 1 o
 | **Total** | **58** | **41** | **17** | **15** | **27** | **16** | **16** | **0 / 58** |
 | Level 0–1 foundation exercises | 14 | – | – | – | – | – | – | 0 / 14 |
 | Part 3: Solved industry practice | 22 | – | – | 0 | 18 | 4 | – | 0 / 22 |
-| **All checkboxes** | **94** | **41** | **17** | **15** | **45** | **20** | **16** | **0 / 94** |
+| Part 4: Analyst workflow practice | 18 | – | – | 0 | 11 | 7 | – | 0 / 18 |
+| **All checkboxes** | **112** | **41** | **17** | **15** | **56** | **27** | **16** | **0 / 112** |
 
 Difficulty labels are the ones shown on each question's StrataScratch or LeetCode page (checked 24 Dec 2026).
 
@@ -1315,6 +1317,771 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 - [faizanxmulla/python-portfolio](https://github.com/faizanxmulla/python-portfolio): no license declared; used only as a topic reference.
 - [faizanxmulla/power-bi-portfolio](https://github.com/faizanxmulla/power-bi-portfolio): MIT.
 - [faizanxmulla/BSCS4004-intro-to-big-data](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data): GPL-3.0.
+- [faizanxmulla/zeotap-data-science-intern-assignment](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment): no license declared; used only as a topic reference.
+
+The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the material that inspired it.
+
+---
+
+## Part 4: Analyst Workflow Pandas Practice
+
+18 more self-contained exercises on analyst workflows that Part 3 does not cover: cohort and retention tables, funnels, sessionization, A/B test analysis with scipy, validation with assertions, joining messy sources, formatted Excel exports, and large-file handling with chunks, pyarrow and polars. Each code block creates its own data, prints the result and checks it with `assert` statements. The solution is directly below its question. Difficulties are estimates for this section. Tested with pandas 2.3.3 and pandas 3.1.2, with scipy, openpyxl, pyarrow and polars.
+
+Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md) · [Part 3 solved practice](#part-3-solved-industry-pandas-practice)
+
+| Workflow | Questions |
+| --- | --- |
+| Cohorts and retention | [P23](#pandas-p23), [P24](#pandas-p24), [P33](#pandas-p33) |
+| Funnels | [P25](#pandas-p25), [P34](#pandas-p34) |
+| Sessionization | [P26](#pandas-p26), [P39](#pandas-p39) |
+| A/B testing | [P27](#pandas-p27), [P28](#pandas-p28), [P40](#pandas-p40) |
+| Data validation | [P29](#pandas-p29), [P35](#pandas-p35) |
+| Joining messy sources | [P30](#pandas-p30), [P36](#pandas-p36) |
+| Excel export | [P31](#pandas-p31), [P37](#pandas-p37) |
+| Large files | [P32](#pandas-p32), [P38](#pandas-p38) |
+
+### Cohorts and retention
+
+<a id="pandas-p23"></a>
+
+- [ ] **P23** · [Build a cohort retention table](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%233%20-%20Foodie%20Fi/2.%20Data-Analysis.md) · Hard · Cohorts and retention · Cohorts, retention matrix, incomplete months
+
+  **Question:** `activity(customer_id, activity_date)` records purchases. Define each customer's cohort as the month of their first purchase. Build a table with one row per cohort and columns for months 0, 1 and 2, showing the percentage of the cohort that purchased in that month. Data is complete through March 2026. Leave future cohort-month combinations missing rather than showing zero. Include a cohort size column.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  activity = pd.DataFrame({
+      "customer_id": [1, 1, 1, 2, 2, 3, 3, 4],
+      "activity_date": pd.to_datetime([
+          "2026-01-03", "2026-02-02", "2026-03-04",
+          "2026-01-15", "2026-03-10",
+          "2026-02-01", "2026-02-05",
+          "2026-03-07",
+      ]),
+  })
+  cutoff = pd.Period("2026-03", freq="M")
+
+  a = activity.assign(month=activity["activity_date"].dt.to_period("M"))
+  cohort = a.groupby("customer_id")["month"].transform("min")
+  a = a.assign(cohort=cohort, age=(a["month"] - cohort).apply(lambda x: x.n))
+  sizes = a.groupby("cohort")["customer_id"].nunique().rename("cohort_size")
+
+  active = a.groupby(["cohort", "age"])["customer_id"].nunique().unstack()
+  active = active.reindex(columns=[0, 1, 2])
+  rates = active.div(sizes, axis=0).mul(100).round(1)
+
+  for cohort_month in rates.index:
+      for age in rates.columns:
+          if cohort_month + int(age) <= cutoff and pd.isna(rates.loc[cohort_month, age]):
+              rates.loc[cohort_month, age] = 0.0
+
+  for cohort_month in rates.index:
+      for age in rates.columns:
+          if cohort_month + int(age) > cutoff:
+              rates.loc[cohort_month, age] = pd.NA
+
+  result = rates.join(sizes)
+  result.index = result.index.astype(str)
+  assert result.loc["2026-01", 0] == 100.0
+  assert result.loc["2026-01", 1] == 50.0
+  assert result.loc["2026-02", 1] == 0.0
+  assert pd.isna(result.loc["2026-02", 2])
+  assert pd.isna(result.loc["2026-03", 1])
+  print(result)
+  ```
+
+  **Explanation:** Age is the number of months between the activity month and the cohort month. A customer can return in month 2 without being active in month 1. Missing future cells are different from observed zeros: the February cohort has no returning customers in March, which is 0%, but April has not happened yet. Use customer counts rather than row counts so repeat purchases in the same month do not inflate retention.
+
+<a id="pandas-p24"></a>
+
+- [ ] **P24** · [Measure weekly retention after signup](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%231%20-%20Danny%27s%20Diner/README.md) · Medium · Cohorts and retention · Retention, signup cohorts, observation window
+
+  **Question:** `signups(customer_id, signup_date)` and `visits(customer_id, visit_date)` are given. For customers who signed up in January 2026, calculate the percentage who visited at least once from day 7 through day 13 after signup. Exclude customers whose day-13 date is after the data cutoff of 2026-02-10.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  signups = pd.DataFrame({
+      "customer_id": [1, 2, 3, 4],
+      "signup_date": pd.to_datetime(["2026-01-01", "2026-01-05", "2026-01-20", "2026-02-01"]),
+  })
+  visits = pd.DataFrame({
+      "customer_id": [1, 1, 2, 3, 4],
+      "visit_date": pd.to_datetime(["2026-01-08", "2026-01-20", "2026-01-10", "2026-02-01", "2026-02-09"]),
+  })
+  cutoff = pd.Timestamp("2026-02-10")
+
+  s = signups.loc[signups["signup_date"].dt.month.eq(1)].copy()
+  s["window_end"] = s["signup_date"] + pd.Timedelta(days=13)
+  eligible = s.loc[s["window_end"] <= cutoff].copy()
+
+  v = visits.merge(eligible[["customer_id", "signup_date"]], on="customer_id", how="inner")
+  v["day"] = (v["visit_date"] - v["signup_date"]).dt.days
+  retained = v.loc[v["day"].between(7, 13), "customer_id"].nunique()
+  rate = round(100 * retained / len(eligible), 1)
+
+  assert len(eligible) == 3
+  assert retained == 2
+  assert rate == 66.7
+  print({"eligible": len(eligible), "retained": retained, "rate": rate})
+  ```
+
+  **Explanation:** All three January signups have a complete day-7 to day-13 window by 10 February. Customer 1 visited on day 7 and customer 3 visited on day 12, so both count as retained. Customer 2 visited on day 5, which is before the window, so that visit does not count. Customer 4 signed up in February and is outside this cohort. The rate is 2 / 3 = 66.7%. Customers whose follow-up window is incomplete should be excluded rather than counted as not retained.
+
+<a id="pandas-p33"></a>
+
+- [ ] **P33** · [Calculate revenue retention by cohort](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%234%20-%20Data%20Bank/README.md) · Hard · Cohorts and retention · Revenue retention, cohort revenue
+
+  **Question:** `orders(customer_id, order_date, revenue)` is given. Assign cohorts by first purchase month. For cohort month 0 and month 1, calculate revenue from that cohort and express it as a percentage of the cohort's month-0 revenue. Return the cohort, age, revenue and revenue retention percentage.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  orders = pd.DataFrame({
+      "customer_id": [1, 1, 2, 2, 3],
+      "order_date": pd.to_datetime(["2026-01-05", "2026-02-05", "2026-01-10", "2026-02-15", "2026-02-01"]),
+      "revenue": [100, 40, 50, 80, 70],
+  })
+
+  o = orders.assign(month=orders["order_date"].dt.to_period("M"))
+  first = o.groupby("customer_id")["month"].transform("min")
+  o = o.assign(cohort=first, age=(o["month"] - first).apply(lambda x: x.n))
+  rev = o.groupby(["cohort", "age"], as_index=False)["revenue"].sum()
+  base = rev.loc[rev["age"].eq(0), ["cohort", "revenue"]].rename(columns={"revenue": "base_revenue"})
+  result = rev.merge(base, on="cohort", how="left")
+  result["revenue_retention_pct"] = (100 * result["revenue"] / result["base_revenue"]).round(1)
+  result["cohort"] = result["cohort"].astype(str)
+
+  jan = result.loc[result["cohort"].eq("2026-01")].set_index("age")
+  assert jan.loc[0, "revenue"] == 150
+  assert jan.loc[1, "revenue"] == 120
+  assert jan.loc[1, "revenue_retention_pct"] == 80.0
+  print(result)
+  ```
+
+  **Explanation:** Revenue retention can exceed 100% if retained customers spend more later, and it can differ from customer retention because a few large customers dominate revenue. Month 0 is the baseline, so its retention is 100%. Define whether refunds reduce revenue before using this metric.
+
+### Funnels
+
+<a id="pandas-p25"></a>
+
+- [ ] **P25** · [Calculate an ordered funnel by channel](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%236%20-%20Clique%20Bait/3.%20Product-Funnel-Analysis.md) · Medium · Funnels · Funnel, ordered events, conversion rates
+
+  **Question:** `events(user_id, channel, event, event_time)` contains `view`, `cart` and `purchase`. For each channel, count users with a view, users who added to cart after their first view, and users who purchased after that cart event. Later steps must be strictly later. Return counts and step conversion rates.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  events = pd.DataFrame({
+      "user_id": [1, 1, 1, 2, 2, 3, 3, 4, 4, 4],
+      "channel": ["search"] * 5 + ["email"] * 5,
+      "event": ["view", "cart", "purchase", "view", "cart", "purchase", "view", "view", "cart", "purchase"],
+      "event_time": pd.to_datetime([
+          "2026-01-01 09:00", "2026-01-01 09:05", "2026-01-01 09:10",
+          "2026-01-01 10:00", "2026-01-01 10:05",
+          "2026-01-01 08:00", "2026-01-01 11:00",
+          "2026-01-02 09:00", "2026-01-02 09:10", "2026-01-02 09:20",
+      ]),
+  })
+
+  views = (events.loc[events["event"].eq("view")]
+           .groupby(["channel", "user_id"], as_index=False)["event_time"].min()
+           .rename(columns={"event_time": "view_time"}))
+  carts = events.loc[events["event"].eq("cart"), ["user_id", "channel", "event_time"]].rename(columns={"event_time": "cart_time"})
+  purchases = events.loc[events["event"].eq("purchase"), ["user_id", "channel", "event_time"]].rename(columns={"event_time": "purchase_time"})
+
+  vc = views.merge(carts, on=["channel", "user_id"], how="left")
+  vc = vc.loc[vc["cart_time"] > vc["view_time"]]
+  cart_first = vc.groupby(["channel", "user_id"], as_index=False)["cart_time"].min()
+
+  cp = cart_first.merge(purchases, on=["channel", "user_id"], how="left")
+  bought = cp.loc[cp["purchase_time"] > cp["cart_time"], ["channel", "user_id"]].drop_duplicates()
+
+  result = pd.DataFrame({
+      "view_users": views.groupby("channel")["user_id"].nunique(),
+      "cart_users": cart_first.groupby("channel")["user_id"].nunique(),
+      "purchase_users": bought.groupby("channel")["user_id"].nunique(),
+  }).fillna(0).astype(int)
+  result["view_to_cart_pct"] = (100 * result["cart_users"] / result["view_users"]).round(1)
+  result["cart_to_purchase_pct"] = (100 * result["purchase_users"] / result["cart_users"]).round(1)
+
+  assert result.loc["search", "view_users"] == 2
+  assert result.loc["search", "purchase_users"] == 1
+  assert result.loc["email", "purchase_users"] == 1
+  print(result)
+  ```
+
+  **Explanation:** The email user's purchase before the view does not count, because the purchase must follow a cart that itself follows the view. Counting users rather than events avoids rewarding repeated clicks. If a user can appear in multiple channels, decide whether the channel is the acquisition channel or the channel of each event.
+
+<a id="pandas-p34"></a>
+
+- [ ] **P34** · [Find the largest drop-off between funnel steps](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%236%20-%20Clique%20Bait/3.%20Product-Funnel-Analysis.md) · Medium · Funnels · Funnel drop-off, step conversion
+
+  **Question:** Given step counts for visit, signup, activation and purchase, calculate conversion from the previous step and the number of users lost at each step. Identify the step with the largest absolute drop.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  funnel = pd.DataFrame({
+      "step": ["visit", "signup", "activation", "purchase"],
+      "users": [1000, 420, 260, 90],
+  })
+  funnel["previous_users"] = funnel["users"].shift(1)
+  funnel["step_conversion_pct"] = (100 * funnel["users"] / funnel["previous_users"]).round(1)
+  funnel["users_lost"] = funnel["previous_users"] - funnel["users"]
+  largest = funnel.loc[funnel["users_lost"].idxmax(), "step"]
+
+  assert largest == "signup"
+  assert funnel.loc[1, "users_lost"] == 580
+  print(funnel)
+  print("largest drop:", largest)
+  ```
+
+  **Explanation:** The largest absolute drop is not always the lowest conversion rate. Here signup loses 580 users, more than later steps, even though later conversion rates may also be weak. Use both the absolute loss and the rate when choosing where to investigate.
+
+### Sessionization
+
+<a id="pandas-p26"></a>
+
+- [ ] **P26** · [Split events into sessions in pandas](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/77-seekho-user-session-activity.md) · Medium · Sessionization · Sessionization, shift, cumulative sum
+
+  **Question:** `events(user_id, event_time)` contains user activity. A new session starts when the gap from the user's previous event is more than 30 minutes. Return one row per session with start, end, event count and duration in minutes.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  events = pd.DataFrame({
+      "user_id": [1, 1, 1, 1, 2, 2],
+      "event_time": pd.to_datetime([
+          "2026-01-05 09:00", "2026-01-05 09:30", "2026-01-05 10:01", "2026-01-05 10:15",
+          "2026-01-05 09:10", "2026-01-05 09:10",
+      ]),
+  })
+
+  e = events.sort_values(["user_id", "event_time"]).reset_index(drop=True)
+  gap = e.groupby("user_id")["event_time"].diff()
+  e["new_session"] = gap.isna() | (gap > pd.Timedelta(minutes=30))
+  e["session_no"] = e.groupby("user_id")["new_session"].cumsum()
+
+  result = (
+      e.groupby(["user_id", "session_no"], as_index=False)
+      .agg(started_at=("event_time", "min"), ended_at=("event_time", "max"), events=("event_time", "size"))
+  )
+  result["duration_min"] = (result["ended_at"] - result["started_at"]).dt.total_seconds().div(60).astype(int)
+
+  assert result[["user_id", "session_no", "events", "duration_min"]].values.tolist() == [
+      [1, 1, 2, 30], [1, 2, 2, 14], [2, 1, 2, 0]
+  ]
+  print(result)
+  ```
+
+  **Explanation:** A gap of exactly 30 minutes stays in the same session. The first event of each user starts a session because the previous time is missing. Tied timestamps for user 2 stay together and produce a zero-minute session. Sort before using `diff()`, otherwise the previous row may not be the previous event.
+
+<a id="pandas-p39"></a>
+
+- [ ] **P39** · [Summarise session length and bounce rate](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/77-seekho-user-session-activity.md) · Medium · Sessionization · Sessions, bounce rate, aggregation
+
+  **Question:** Using event data, build sessions with a 30-minute inactivity rule. A bounce is a session with exactly one event. Return the number of sessions, the bounce rate and the median session duration in minutes.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  events = pd.DataFrame({
+      "user_id": [1, 1, 1, 2, 2, 3],
+      "event_time": pd.to_datetime([
+          "2026-02-01 09:00", "2026-02-01 09:10", "2026-02-01 11:00",
+          "2026-02-01 09:00", "2026-02-01 09:05",
+          "2026-02-01 10:00",
+      ]),
+  })
+  e = events.sort_values(["user_id", "event_time"]).copy()
+  gap = e.groupby("user_id")["event_time"].diff()
+  e["session_no"] = (gap.isna() | (gap > pd.Timedelta(minutes=30))).groupby(e["user_id"]).cumsum()
+  sessions = e.groupby(["user_id", "session_no"]).agg(
+      events=("event_time", "size"),
+      start=("event_time", "min"),
+      end=("event_time", "max"),
+  )
+  sessions["duration_min"] = (sessions["end"] - sessions["start"]).dt.total_seconds() / 60
+  bounce_rate = round(100 * sessions["events"].eq(1).mean(), 1)
+  median_duration = float(sessions["duration_min"].median())
+
+  assert len(sessions) == 4
+  assert bounce_rate == 50.0
+  assert median_duration == 2.5
+  print(sessions)
+  print({"sessions": len(sessions), "bounce_rate": bounce_rate, "median_duration": median_duration})
+  ```
+
+  **Explanation:** User 1 has two sessions, one of 10 minutes and one single-event session. User 2 has one session of 5 minutes, and user 3 has a single-event session. Two of four sessions are bounces. Median duration is less sensitive to long sessions than the mean. Define whether a single-page visit is a bounce before reporting the metric.
+
+### A/B testing
+
+<a id="pandas-p27"></a>
+
+- [ ] **P27** · [Analyse an A/B test with scipy](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Hard · A/B testing · Two-proportion z-test, confidence interval, scipy
+
+  **Question:** `experiment(user_id, variant, converted)` has one row per user. Check that users are unique. Compute conversion rates, absolute lift, a two-sided two-proportion z-test p-value, and a 95% confidence interval for the difference in conversion rates (treatment minus control).
+
+  **Solution**
+
+  ```python
+  import numpy as np
+  import pandas as pd
+  from scipy import stats
+
+  experiment = pd.DataFrame({
+      "user_id": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "variant": ["control"] * 6 + ["treatment"] * 6,
+      "converted": [0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1],
+  })
+
+  assert experiment["user_id"].is_unique
+  summary = experiment.groupby("variant")["converted"].agg(users="count", conversions="sum", rate="mean")
+  c = summary.loc["control"]
+  t = summary.loc["treatment"]
+  lift = t["rate"] - c["rate"]
+
+  pooled = (c["conversions"] + t["conversions"]) / (c["users"] + t["users"])
+  se_null = np.sqrt(pooled * (1 - pooled) * (1 / c["users"] + 1 / t["users"]))
+  z = lift / se_null
+  p_value = 2 * stats.norm.sf(abs(z))
+
+  se_diff = np.sqrt(c["rate"] * (1 - c["rate"]) / c["users"] + t["rate"] * (1 - t["rate"]) / t["users"])
+  ci = (lift - 1.96 * se_diff, lift + 1.96 * se_diff)
+
+  assert round(float(c["rate"]), 3) == 0.333
+  assert round(float(t["rate"]), 3) == 0.667
+  assert p_value > 0.05
+  print(summary)
+  print({"lift": round(float(lift), 3), "p_value": round(float(p_value), 3),
+         "ci": (round(float(ci[0]), 3), round(float(ci[1]), 3))})
+  ```
+
+  **Explanation:** The z-test uses the pooled proportion under the null hypothesis. The confidence interval uses the unpooled standard error, which is the usual choice for an interval around the observed difference. With six users per arm, the interval is wide and the p-value is not below 0.05, so this sample does not support a confident decision. Check uniqueness before aggregating, because duplicate users would distort both the rate and the sample size.
+
+<a id="pandas-p28"></a>
+
+- [ ] **P28** · [Check sample ratio mismatch before reading results](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Medium · A/B testing · Sample ratio mismatch, chi-square test
+
+  **Question:** An experiment was designed to split users 50/50. `assignments(user_id, variant)` contains the observed assignments. Count users by variant and run a chi-square goodness-of-fit test against equal expected counts. Report whether the p-value is below 0.01, a common threshold for investigating assignment problems.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+  from scipy.stats import chisquare
+
+  assignments = pd.DataFrame({
+      "user_id": range(1, 21),
+      "variant": ["control"] * 14 + ["treatment"] * 6,
+  })
+  counts = assignments["variant"].value_counts().reindex(["control", "treatment"])
+  expected = [counts.sum() / 2, counts.sum() / 2]
+  stat, p_value = chisquare(counts, f_exp=expected)
+
+  assert counts.to_dict() == {"control": 14, "treatment": 6}
+  assert p_value < 0.1
+  print(counts)
+  print({"chi_square": round(float(stat), 3), "p_value": round(float(p_value), 4),
+         "investigate": bool(p_value < 0.01)})
+  ```
+
+  **Explanation:** A mismatch does not prove the treatment caused a problem, but it means the assignment or logging process may be broken. Investigate before interpreting conversion differences. The chi-square test compares observed counts with the planned split. Small samples can produce unstable p-values, so also look at the raw counts.
+
+<a id="pandas-p40"></a>
+
+- [ ] **P40** · [Estimate an experiment confidence interval with a bootstrap](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Hard · A/B testing · Bootstrap, confidence interval, scipy or numpy
+
+  **Question:** For the same kind of experiment data, estimate a 95% bootstrap confidence interval for the difference in conversion rates. Resample users with replacement within each variant 2,000 times using a fixed random seed.
+
+  **Solution**
+
+  ```python
+  import numpy as np
+  import pandas as pd
+
+  experiment = pd.DataFrame({
+      "variant": ["control"] * 8 + ["treatment"] * 8,
+      "converted": [0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1],
+  })
+  rng = np.random.default_rng(42)
+  control = experiment.loc[experiment["variant"].eq("control"), "converted"].to_numpy()
+  treatment = experiment.loc[experiment["variant"].eq("treatment"), "converted"].to_numpy()
+
+  diffs = []
+  for _ in range(2000):
+      c = rng.choice(control, size=len(control), replace=True).mean()
+      t = rng.choice(treatment, size=len(treatment), replace=True).mean()
+      diffs.append(t - c)
+  low, high = np.quantile(diffs, [0.025, 0.975])
+  observed = treatment.mean() - control.mean()
+
+  assert low < observed < high
+  assert low < 0 < high or observed > 0
+  print({"observed_lift": round(float(observed), 3),
+         "bootstrap_ci": (round(float(low), 3), round(float(high), 3))})
+  ```
+
+  **Explanation:** The bootstrap resamples the observed users to approximate the sampling distribution of the lift. A fixed seed makes the result reproducible. If the interval includes zero, the data are compatible with no difference, although the interval width also matters. Bootstrap results can vary slightly with the number of resamples.
+
+### Data validation
+
+<a id="pandas-p29"></a>
+
+- [ ] **P29** · [Validate a cleaned orders table with assertions](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/OPPE/15-12-2024/data_cleaning.ipynb) · Medium · Data validation · Data validation, assertions, reconciliation
+
+  **Question:** Write a validation function for an orders table. It should fail if `order_id` is missing or duplicated, if `amount` is missing or negative, if `status` contains an unexpected value, or if the total amount does not match an expected control total. Run it on a valid table and show that an invalid table raises an error.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  def validate_orders(df, expected_total):
+      assert df["order_id"].notna().all(), "missing order_id"
+      assert df["order_id"].is_unique, "duplicate order_id"
+      assert df["amount"].notna().all(), "missing amount"
+      assert df["amount"].ge(0).all(), "negative amount"
+      allowed = {"paid", "cancelled", "refunded"}
+      assert set(df["status"]).issubset(allowed), "unexpected status"
+      assert abs(df["amount"].sum() - expected_total) < 0.01, "total does not reconcile"
+      return True
+
+  good = pd.DataFrame({
+      "order_id": [1, 2, 3],
+      "amount": [100.0, 50.0, 25.0],
+      "status": ["paid", "cancelled", "paid"],
+  })
+  assert validate_orders(good, 175.0)
+
+  bad = good.copy()
+  bad.loc[2, "amount"] = -25.0
+  try:
+      validate_orders(bad, 125.0)
+      raise AssertionError("validation should have failed")
+  except AssertionError as err:
+      assert "negative amount" in str(err)
+
+  print("valid table passed; invalid table was rejected")
+  ```
+
+  **Explanation:** Assertions turn data-quality rules into checks that stop a pipeline. Put them after cleaning and before reporting. A control total catches dropped or duplicated rows even when individual values look plausible. Use a small tolerance for floating-point totals.
+
+<a id="pandas-p35"></a>
+
+- [ ] **P35** · [Reconcile row counts through a cleaning pipeline](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/OPPE/15-12-2024/data_cleaning.ipynb) · Medium · Data validation · Pipeline reconciliation, rejected rows
+
+  **Question:** A raw extract has duplicate order IDs and some cancelled orders. Remove exact duplicate rows, keep the latest record for each order ID, and exclude cancelled orders. Produce a reconciliation table showing row counts after each step and confirm that removed rows are accounted for.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  raw = pd.DataFrame({
+      "order_id": [1, 2, 2, 3, 3, 4],
+      "updated_at": pd.to_datetime(["2026-01-01", "2026-01-01", "2026-01-02", "2026-01-03", "2026-01-03", "2026-01-04"]),
+      "status": ["paid", "paid", "paid", "cancelled", "cancelled", "paid"],
+      "amount": [10, 20, 25, 30, 30, 40],
+  })
+
+  steps = [("raw", len(raw))]
+  deduped_exact = raw.drop_duplicates()
+  steps.append(("after exact duplicates", len(deduped_exact)))
+  latest = (deduped_exact.sort_values(["order_id", "updated_at"])
+            .drop_duplicates("order_id", keep="last"))
+  steps.append(("after latest per order", len(latest)))
+  final = latest.loc[latest["status"].ne("cancelled")]
+  steps.append(("after removing cancelled", len(final)))
+
+  recon = pd.DataFrame(steps, columns=["step", "rows"])
+  recon["rows_removed"] = recon["rows"].shift(1) - recon["rows"]
+
+  assert recon["rows"].tolist() == [6, 5, 4, 3]
+  assert final["amount"].sum() == 75
+  print(recon)
+  ```
+
+  **Explanation:** Each step should have a reason and a count. Exact duplicates are different from multiple versions of the same order. Reconciliation makes silent row loss visible. The final amount excludes the cancelled order and uses the later version of order 2.
+
+### Joining messy sources
+
+<a id="pandas-p30"></a>
+
+- [ ] **P30** · [Join customer exports with inconsistent keys](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/medium-complex-sql-questions-playlist/20-pwc-source-target-comparision.md) · Hard · Joining messy sources · Key normalization, merge validation, unmatched rows
+
+  **Question:** A CRM export stores customer IDs as text with spaces and different capitalization, while the orders extract stores them as strings with prefixes. Normalize both keys, join orders to customers, and report matched orders, unmatched orders and duplicate customer keys after normalization.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  customers = pd.DataFrame({
+      "customer_id": [" c-001 ", "C-002", "c-003", "C-003"],
+      "segment": ["retail", "business", "retail", "vip"],
+  })
+  orders = pd.DataFrame({
+      "order_id": [1, 2, 3, 4],
+      "customer_id": ["C-001", "c-002", "C-004", "C-003"],
+      "amount": [100, 80, 50, 70],
+  })
+
+  def normalize_id(s):
+      return s.astype("string").str.strip().str.upper()
+
+  c = customers.assign(customer_key=normalize_id(customers["customer_id"]))
+  o = orders.assign(customer_key=normalize_id(orders["customer_id"]))
+  duplicate_keys = int(c["customer_key"].duplicated().sum())
+
+  c_unique = c.sort_values("customer_id").drop_duplicates("customer_key", keep="last")
+  joined = o.merge(c_unique[["customer_key", "segment"]], on="customer_key", how="left",
+                   validate="many_to_one", indicator=True)
+
+  assert duplicate_keys == 1
+  assert joined["_merge"].eq("both").sum() == 3
+  assert joined.loc[joined["order_id"].eq(3), "_merge"].iloc[0] == "left_only"
+  print("duplicate customer keys:", duplicate_keys)
+  print(joined[["order_id", "customer_key", "segment", "_merge"]])
+  ```
+
+  **Explanation:** Normalize keys before joining, otherwise `" c-001 "` and `"C-001"` look different. Check duplicates after normalization, because two raw IDs can collapse to the same key. Here the duplicate is resolved by keeping one row, but in production you should inspect which segment is correct. `validate="many_to_one"` fails if the customer side still has duplicate keys.
+
+<a id="pandas-p36"></a>
+
+- [ ] **P36** · [Match company names approximately after cleaning](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment/blob/main/Faizan_Mulla_EDA.ipynb) · Hard · Joining messy sources · Text normalization, fuzzy matching, manual review
+
+  **Question:** Two sources list company names with punctuation, suffixes and spacing differences. Normalize names by lowercasing, removing punctuation and common suffixes such as `ltd` and `inc`, then match exact normalized names. For unmatched names, find the closest candidate using difflib and keep only matches with similarity of at least 0.8. Mark the rest for manual review.
+
+  **Solution**
+
+  ```python
+  import re
+  import difflib
+  import pandas as pd
+
+  left = pd.DataFrame({"company": ["Acme Ltd.", "Globex, Inc", "Initech", "Umbrella Co"]})
+  right = pd.DataFrame({"company": ["ACME", "Globex Inc.", "Initeck", "Wayne Enterprises"]})
+
+  def clean_name(s):
+      s = s.str.lower().str.replace(r"[^a-z0-9 ]", "", regex=True)
+      s = s.str.replace(r"\b(ltd|inc|co|company)\b", "", regex=True)
+      return s.str.replace(r"\s+", " ", regex=True).str.strip()
+
+  l = left.assign(key=clean_name(left["company"]))
+  r = right.assign(key=clean_name(right["company"]))
+  exact = l.merge(r, on="key", how="left", suffixes=("_left", "_right"))
+
+  candidates = r["key"].tolist()
+  def closest(key):
+      match = difflib.get_close_matches(key, candidates, n=1, cutoff=0.8)
+      return match[0] if match else pd.NA
+
+  exact["match_type"] = exact["company_right"].notna().map({True: "exact", False: "unmatched"})
+  missing = exact["company_right"].isna()
+  exact.loc[missing, "fuzzy_key"] = exact.loc[missing, "key"].map(closest)
+  exact.loc[missing & exact["fuzzy_key"].notna(), "match_type"] = "fuzzy"
+  exact.loc[exact["match_type"].eq("unmatched"), "match_type"] = "review"
+
+  assert exact.loc[exact["company_left"].eq("Acme Ltd."), "match_type"].iloc[0] == "exact"
+  assert exact.loc[exact["company_left"].eq("Initech"), "match_type"].iloc[0] == "fuzzy"
+  assert exact.loc[exact["company_left"].eq("Umbrella Co"), "match_type"].iloc[0] == "review"
+  print(exact[["company_left", "company_right", "fuzzy_key", "match_type"]])
+  ```
+
+  **Explanation:** Normalization solves predictable differences such as punctuation and suffixes. Fuzzy matching can suggest candidates, but it can also pair unrelated companies, so low-confidence or high-impact matches should be reviewed. Record the match type so users know which rows were automatic.
+
+### Excel export
+
+<a id="pandas-p31"></a>
+
+- [ ] **P31** · [Export a pivot report to Excel with formatting](https://github.com/faizanxmulla/power-bi-portfolio/blob/main/DVD%20-%20Flavor%20Fusion/DVD%20-%20Flavor%20Fusion.ipynb) · Medium · Excel export · pivot_table, ExcelWriter, openpyxl formatting
+
+  **Question:** Create a region-by-month revenue pivot, add row and column totals, and write it to an Excel workbook with a currency number format, bold headers and a frozen header row. Read the workbook back and check the totals.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+  from openpyxl import load_workbook
+
+  sales = pd.DataFrame({
+      "region": ["North", "North", "South", "South", "North"],
+      "month": ["Jan", "Feb", "Jan", "Feb", "Jan"],
+      "revenue": [100, 150, 80, 120, 50],
+  })
+
+  report = pd.pivot_table(
+      sales, index="region", columns="month", values="revenue",
+      aggfunc="sum", fill_value=0, margins=True, margins_name="Total",
+  )
+  report = report[["Jan", "Feb", "Total"]]
+
+  path = "/tmp/region_month_report.xlsx"
+  with pd.ExcelWriter(path, engine="openpyxl") as writer:
+      report.to_excel(writer, sheet_name="Revenue")
+      ws = writer.sheets["Revenue"]
+      ws.freeze_panes = "B2"
+      for cell in ws[1]:
+          cell.font = cell.font.copy(bold=True)
+      for row in ws.iter_rows(min_row=2, min_col=2):
+          for cell in row:
+              cell.number_format = '#,##0'
+
+  check = pd.read_excel(path, sheet_name="Revenue", index_col=0)
+  assert check.loc["Total", "Total"] == 500
+  assert check.loc["North", "Jan"] == 150
+  wb = load_workbook(path)
+  assert wb["Revenue"].freeze_panes == "B2"
+  assert wb["Revenue"]["B2"].number_format == '#,##0'
+  print(check)
+  ```
+
+  **Explanation:** `margins=True` adds totals, which stakeholders usually expect in a pivot report. Formatting belongs in the export step so the underlying numbers stay numeric. Reading the file back checks both values and formatting. Do not commit the generated workbook; it can be recreated from the script.
+
+<a id="pandas-p37"></a>
+
+- [ ] **P37** · [Write multiple analysis sheets to one workbook](https://github.com/faizanxmulla/power-bi-portfolio/blob/main/DVD%20-%20Flavor%20Fusion/DVD%20-%20Flavor%20Fusion.ipynb) · Medium · Excel export · ExcelWriter, multiple sheets, column widths
+
+  **Question:** Create a summary by region and a detail table, write them to separate sheets in one workbook, and set reasonable column widths. Read both sheets back and check their shapes.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  orders = pd.DataFrame({
+      "region": ["North", "South", "North", "East"],
+      "order_id": [1, 2, 3, 4],
+      "revenue": [100, 80, 50, 40],
+  })
+  summary = orders.groupby("region", as_index=False).agg(orders=("order_id", "nunique"), revenue=("revenue", "sum"))
+
+  path = "/tmp/analysis_sheets.xlsx"
+  with pd.ExcelWriter(path, engine="openpyxl") as writer:
+      summary.to_excel(writer, sheet_name="Summary", index=False)
+      orders.to_excel(writer, sheet_name="Detail", index=False)
+      for sheet, frame in [("Summary", summary), ("Detail", orders)]:
+          ws = writer.sheets[sheet]
+          for i, col in enumerate(frame.columns, start=1):
+              width = max(len(str(col)), *(len(str(v)) for v in frame[col])) + 2
+              ws.column_dimensions[chr(64 + i)].width = width
+
+  s = pd.read_excel(path, sheet_name="Summary")
+  d = pd.read_excel(path, sheet_name="Detail")
+  assert s.shape == (3, 3)
+  assert d.shape == (4, 3)
+  assert s["revenue"].sum() == 270
+  print(s)
+  ```
+
+  **Explanation:** Separate summary and detail sheets let stakeholders see both the result and the underlying rows. Column widths are presentation only. Check that exported totals still match the source after writing and reading the workbook.
+
+### Large files
+
+<a id="pandas-p32"></a>
+
+- [ ] **P32** · [Compare chunked pandas aggregation with pyarrow and polars](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/OPPE/15-12-2024/data_cleaning.ipynb) · Hard · Large files · chunksize, pyarrow, polars, reconciliation
+
+  **Question:** Write a small CSV to a temporary file. Compute revenue by region with chunked pandas, with a pyarrow table, and with polars. Confirm that all three results match. Then note when each approach is appropriate.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+  import pyarrow.csv as pacsv
+  import polars as pl
+
+  path = "/tmp/large_sales_sample.csv"
+  pd.DataFrame({
+      "region": ["North", "South", "North", "East", "South", "North"],
+      "revenue": [100, 80, 50, 40, 20, 30],
+      "note": ["a", "b", "c", "d", "e", "f"],
+  }).to_csv(path, index=False)
+
+  parts = []
+  for chunk in pd.read_csv(path, usecols=["region", "revenue"], chunksize=2):
+      parts.append(chunk.groupby("region", as_index=False)["revenue"].sum())
+  chunked = pd.concat(parts).groupby("region", as_index=False)["revenue"].sum().sort_values("region").reset_index(drop=True)
+
+  arrow = pacsv.read_csv(path, convert_options=pacsv.ConvertOptions(include_columns=["region", "revenue"]))
+  arrow_df = arrow.to_pandas().groupby("region", as_index=False)["revenue"].sum().sort_values("region").reset_index(drop=True)
+
+  polar = (
+      pl.scan_csv(path)
+      .select(["region", "revenue"])
+      .group_by("region")
+      .agg(pl.col("revenue").sum())
+      .sort("region")
+      .collect()
+      .to_pandas()
+  )
+
+  pd.testing.assert_frame_equal(chunked, arrow_df)
+  pd.testing.assert_frame_equal(chunked, polar)
+  assert chunked.set_index("region")["revenue"].to_dict() == {"East": 40, "North": 180, "South": 100}
+  print(chunked)
+  ```
+
+  **Explanation:** Chunked pandas is useful when the file does not fit comfortably in memory and the aggregation can be combined from partial sums. Pyarrow reads columnar data efficiently and can select columns before converting to pandas. Polars can scan a CSV lazily and optimize the query before reading everything. For files that fit in memory, ordinary pandas is simpler. Always reconcile totals across engines when switching tools.
+
+<a id="pandas-p38"></a>
+
+- [ ] **P38** · [Read only needed Parquet columns and compare file sizes](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/README.md) · Medium · Large files · Parquet, column pruning, pyarrow
+
+  **Question:** Write a sample table to Parquet and to CSV. Read only the region and revenue columns from Parquet, aggregate revenue by region, and compare the file sizes. Confirm the aggregate matches the full table.
+
+  **Solution**
+
+  ```python
+  import os
+  import pandas as pd
+
+  df = pd.DataFrame({
+      "region": ["North", "South", "North", "East"] * 50,
+      "revenue": list(range(200)),
+      "notes": ["long text field for size comparison"] * 200,
+  })
+  csv_path = "/tmp/sample_sales.csv"
+  pq_path = "/tmp/sample_sales.parquet"
+  df.to_csv(csv_path, index=False)
+  df.to_parquet(pq_path, index=False)
+
+  part = pd.read_parquet(pq_path, columns=["region", "revenue"])
+  result = part.groupby("region", as_index=False)["revenue"].sum()
+  expected = df.groupby("region", as_index=False)["revenue"].sum()
+  pd.testing.assert_frame_equal(result, expected)
+
+  assert list(part.columns) == ["region", "revenue"]
+  assert os.path.getsize(pq_path) < os.path.getsize(csv_path)
+  print(result)
+  print({"csv_bytes": os.path.getsize(csv_path), "parquet_bytes": os.path.getsize(pq_path)})
+  ```
+
+  **Explanation:** Parquet stores typed columns and can read only the columns requested, which reduces memory use. It is usually smaller than CSV, especially when text repeats, although the exact ratio depends on the data. CSV remains useful for sharing with tools that do not read Parquet.
+
+### Credits for Part 4
+
+- [faizanxmulla/sql-portfolio](https://github.com/faizanxmulla/sql-portfolio): MIT.
+- [faizanxmulla/data-science-portfolio](https://github.com/faizanxmulla/data-science-portfolio): MIT.
+- [faizanxmulla/BSCS4004-intro-to-big-data](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data): GPL-3.0.
+- [faizanxmulla/power-bi-portfolio](https://github.com/faizanxmulla/power-bi-portfolio): MIT.
 - [faizanxmulla/zeotap-data-science-intern-assignment](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment): no license declared; used only as a topic reference.
 
 The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the material that inspired it.
