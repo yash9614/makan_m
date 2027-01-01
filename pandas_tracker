@@ -19,6 +19,7 @@ Lines ending in *(from practice board)* come from the daily Kanban practice boar
 - [Part 2: Hard](#part-2-hard)
 - [Part 3: Solved Industry Pandas Practice](#part-3-solved-industry-pandas-practice)
 - [Part 4: Analyst Workflow Pandas Practice](#part-4-analyst-workflow-pandas-practice)
+- [Part 5: Dataset Practice from sql-portfolio Projects](#part-5-dataset-practice-from-sql-portfolio-projects)
 - [High-Yield Statistics Concepts for Pandas](#high-yield-statistics-concepts-for-pandas)
 - [Excel ↔ Pandas Overlaps](#excel--pandas-overlaps)
 - [When to Stay in Excel vs Move to Pandas, and How to Combine Both](#when-to-stay-in-excel-vs-move-to-pandas-and-how-to-combine-both)
@@ -79,7 +80,8 @@ All 15 were checked against this tracker: every ID is already listed in Part 1 o
 | Level 0–1 foundation exercises | 14 | – | – | – | – | – | – | 0 / 14 |
 | Part 3: Solved industry practice | 22 | – | – | 0 | 18 | 4 | – | 0 / 22 |
 | Part 4: Analyst workflow practice | 18 | – | – | 0 | 11 | 7 | – | 0 / 18 |
-| **All checkboxes** | **112** | **41** | **17** | **15** | **56** | **27** | **16** | **0 / 112** |
+| Part 5: Dataset practice and LeetCode pandas problems | 12 | – | 6 | 9 | 3 | 0 | – | 0 / 12 |
+| **All checkboxes** | **124** | **41** | **23** | **24** | **59** | **27** | **16** | **0 / 124** |
 
 Difficulty labels are the ones shown on each question's StrataScratch or LeetCode page (checked 24 Dec 2026).
 
@@ -2085,6 +2087,216 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 - [faizanxmulla/zeotap-data-science-intern-assignment](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment): no license declared; used only as a topic reference.
 
 The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the material that inspired it.
+
+## Part 5: Dataset Practice from sql-portfolio Projects
+
+Six exercises on three real CSV datasets from [faizanxmulla/sql-portfolio](https://github.com/faizanxmulla/sql-portfolio) (MIT). Like Part 3 but unlike the question lists, the data is not created in the code: each exercise reads the CSV straight from GitHub, so you practise loading a file you did not write. The datasets are small and linked, not copied into this repo. Try each exercise before reading the solution. Difficulties are estimates for this section. Solutions were run with pandas 3.0.6.
+
+| Dataset | File | What is in it |
+| --- | --- | --- |
+| Supermarket sales | [WalmartSalesData.csv](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/dataset/WalmartSalesData.csv) | 1,000 invoices from three branches, 1 Jan to 30 Mar 2019. The project README describes the Kaggle Walmart store-sales forecasting competition, but this file is the supermarket sales dataset, so the exercises treat it as supermarket invoices. |
+| Spotify 2023 | [spotify-2023.csv](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/spotify-data-2023-analysis/dataset/spotify-2023.csv) | 953 tracks with stream counts and audio features. Not UTF-8, one corrupt `streams` value, and repeated track and artist pairs. |
+| Restaurant ratings | [ratings.csv](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/restaurant-ratings-analysis/datasets/ratings.csv), [restaurant_cuisines.csv](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/restaurant-ratings-analysis/datasets/restaurant_cuisines.csv), [restaurants.csv](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/restaurant-ratings-analysis/datasets/restaurants.csv) | 1,161 ratings, a cuisine lookup where some restaurants have more than one cuisine, and 130 restaurants. |
+
+<a id="pandas-d1"></a>
+
+- [ ] **D1** · [Profile a sales extract before analysing it](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/README.md) · Easy · Data-quality checks · `read_csv(parse_dates=...)`, `isna()`, `duplicated()`
+
+  **Question:** Load the supermarket sales file with `Date` parsed as a date. Report the row and column counts, the number of missing values, the number of repeated invoice IDs, and the first and last dates. Then check that `Total` equals unit price × quantity × 1.05 (the 5% tax) on every row, allowing a cent for rounding.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  SALES = "https://raw.githubusercontent.com/faizanxmulla/sql-portfolio/main/projects/walmart-sales-analysis/dataset/WalmartSalesData.csv"
+  sales = pd.read_csv(SALES, parse_dates=["Date"])
+
+  checks = {
+      "rows": len(sales),
+      "columns": sales.shape[1],
+      "missing_values": int(sales.isna().sum().sum()),
+      "duplicate_invoice_ids": int(sales["Invoice ID"].duplicated().sum()),
+      "first_date": sales["Date"].min().date(),
+      "last_date": sales["Date"].max().date(),
+  }
+  total_matches = ((sales["Unit price"] * sales["Quantity"] * 1.05 - sales["Total"]).abs() < 0.01).all()
+  print(checks, "total = unit price x quantity x 1.05:", total_matches)
+
+  assert checks["rows"] == 1000 and checks["missing_values"] == 0
+  assert checks["duplicate_invoice_ids"] == 0 and total_matches
+  ```
+
+  **Expected:** 1,000 rows, 17 columns, 0 missing values, 0 repeated invoice IDs, dates from 2019-01-01 to 2019-03-30, and the total check passes.
+
+  **Explanation:** Profiling first tells you whether later totals can be trusted. A reconciliation check, recomputing a stored total from its inputs, catches files where a column was overwritten or loaded with the wrong type.
+
+<a id="pandas-d2"></a>
+
+- [ ] **D2** · [Build a monthly revenue trend and reconcile it](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/README.md) · Easy · Time series · `.dt.to_period("M")`, named aggregation, `pct_change()`
+
+  **Question:** Using the file from D1, count invoices and sum `Total` by month, then add the percentage change from the previous month. Check that the monthly revenues add up to the file total.
+
+  **Solution**
+
+  ```python
+  monthly = (
+      sales.assign(month=sales["Date"].dt.to_period("M"))
+      .groupby("month")
+      .agg(invoices=("Invoice ID", "nunique"), revenue=("Total", "sum"))
+      .round(2)
+  )
+  monthly["change_pct"] = (monthly["revenue"].pct_change() * 100).round(1)
+  print(monthly)
+
+  assert monthly["revenue"].tolist() == [116291.87, 97219.37, 109455.51]
+  assert monthly["change_pct"].tolist()[1:] == [-16.4, 12.6]
+  assert round(monthly["revenue"].sum(), 2) == round(sales["Total"].sum(), 2) == 322966.75
+  ```
+
+  **Expected:** January 2019: 352 invoices, 116,291.87. February: 303 invoices, 97,219.37, down 16.4%. March: 345 invoices, 109,455.51, up 12.6%. The months sum to 322,966.75.
+
+  **Explanation:** `to_period("M")` gives sortable month labels. Reconciling the grouped total to the source total is the quickest way to notice rows dropped by a filter or a bad date parse. With only three months, describe the dip without calling it seasonality.
+
+<a id="pandas-d3"></a>
+
+- [ ] **D3** · [Reshape branch sales into a product-line matrix and back](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/README.md) · Easy · Reshaping · `pivot_table()`, `margins`, `melt()`
+
+  **Question:** Build a table of total sales with product line as rows and branch as columns, including row and column totals. Then turn the matrix without its totals back into a long table with one row per product line and branch.
+
+  **Solution**
+
+  ```python
+  by_branch = sales.pivot_table(
+      index="Product line", columns="Branch", values="Total", aggfunc="sum",
+      fill_value=0, margins=True, margins_name="All",
+  ).round(2)
+  print(by_branch)
+
+  assert by_branch.loc["All", "All"] == 322966.75
+  assert by_branch.loc["Food and beverages", "C"] == 23766.86
+
+  long = (
+      by_branch.drop(index="All").drop(columns="All")
+      .reset_index()
+      .melt(id_vars="Product line", var_name="Branch", value_name="revenue")
+  )
+  assert len(long) == 18
+  ```
+
+  **Expected:** the grand total is 322,966.75. Branch totals are A 106,200.37, B 106,197.67 and C 110,568.71. Food and beverages in branch C is 23,766.86. The long table has 6 product lines × 3 branches = 18 rows.
+
+  **Explanation:** A matrix is easy to read in a report, while the long form is easier to filter, join or load into a BI tool. Drop the margin row and column before melting, or the totals become ordinary rows.
+
+<a id="pandas-d4"></a>
+
+- [ ] **D4** · [Find a corrupt value and conflicting duplicates](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/spotify-data-2023-analysis/README.md) · Medium · Data cleaning and deduplication · `encoding`, `to_numeric(errors="coerce")`, `duplicated()`
+
+  **Question:** Load the Spotify file, which fails with the default UTF-8 encoding. Find rows whose `streams` value is not a number and set them aside. Then find track and artist pairs that appear more than once, and separate exact repeats from pairs whose stream counts disagree. Do not drop conflicting rows silently.
+
+  **Solution**
+
+  ```python
+  SPOTIFY = "https://raw.githubusercontent.com/faizanxmulla/sql-portfolio/main/projects/spotify-data-2023-analysis/dataset/spotify-2023.csv"
+  raw = pd.read_csv(SPOTIFY, encoding="latin-1")
+
+  streams = pd.to_numeric(raw["streams"], errors="coerce")
+  rejected = raw[streams.isna()]
+  clean = raw[streams.notna()].assign(streams=streams[streams.notna()].astype("int64"))
+
+  key = ["track_name", "artist(s)_name"]
+  repeated = clean[clean.duplicated(key, keep=False)].sort_values(key)
+  distinct_counts = repeated.groupby(key)["streams"].nunique()
+  conflicts = distinct_counts[distinct_counts > 1]
+
+  print(len(raw), len(rejected), rejected["track_name"].tolist())
+  print(repeated[key + ["streams"]])
+  print(conflicts)
+
+  assert len(raw) == 953 and len(rejected) == 1
+  assert len(repeated) == 8 and len(conflicts) == 3
+  ```
+
+  **Expected:** 953 rows. One row is rejected: "Love Grows (Where My Rosemary Goes)" by Edison Lighthouse, whose `streams` cell contains audio-feature text. Four track and artist pairs appear twice. "About Damn Time" by Lizzo has the same stream count both times; "SNAP" by Rosa Linn, "SPIT IN MY FACE!" by ThxSoMch and "Take My Breath" by The Weeknd have different counts.
+
+  **Explanation:** `errors="coerce"` turns bad text into a missing value so you can find it, but keep the rejected rows so the source can be checked. An exact repeat can be dropped; a conflicting repeat needs a rule from the data owner, such as keeping the larger count or the latest extract. Record which rule you used.
+
+<a id="pandas-d5"></a>
+
+- [ ] **D5** · [Catch a join that multiplies rating rows](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/restaurant-ratings-analysis/README.md) · Medium · Merge validation · `merge(validate=...)`, `indicator=True`, pre-aggregation
+
+  **Question:** Add each restaurant's cuisine to the ratings table. Check the row count before and after a left merge, and use `validate="many_to_one"` to see whether the cuisine table is unique on `Restaurant_ID`. Count restaurants with no cuisine. Then attach cuisines without changing the number of rating rows.
+
+  **Solution**
+
+  ```python
+  BASE = "https://raw.githubusercontent.com/faizanxmulla/sql-portfolio/main/projects/restaurant-ratings-analysis/datasets/"
+  ratings = pd.read_csv(BASE + "ratings.csv")
+  cuisines = pd.read_csv(BASE + "restaurant_cuisines.csv")
+  restaurants = pd.read_csv(BASE + "restaurants.csv")
+
+  try:
+      ratings.merge(cuisines, on="Restaurant_ID", how="left", validate="many_to_one")
+  except pd.errors.MergeError as err:
+      print("not many-to-one:", str(err).splitlines()[0])
+
+  merged = ratings.merge(cuisines, on="Restaurant_ID", how="left", indicator=True)
+  print(len(ratings), len(merged), merged["_merge"].value_counts().to_dict())
+
+  no_cuisine = restaurants.loc[~restaurants["Restaurant_ID"].isin(cuisines["Restaurant_ID"])]
+
+  cuisine_list = (
+      cuisines.groupby("Restaurant_ID")["Cuisine"]
+      .agg(lambda s: ", ".join(sorted(s)))
+      .rename("cuisines")
+  )
+  safe = ratings.merge(cuisine_list, on="Restaurant_ID", how="left", validate="many_to_one")
+
+  assert len(ratings) == 1161 and len(merged) == 1331
+  assert len(no_cuisine) == 35
+  assert len(safe) == 1161 and safe["cuisines"].isna().sum() == 288
+  ```
+
+  **Expected:** the left merge grows from 1,161 to 1,331 rows, and `validate="many_to_one"` raises `MergeError` because some restaurants have several cuisines. 35 of the 130 restaurants have no cuisine. Combining cuisines into one text value per restaurant keeps all 1,161 rating rows, 288 of which have no cuisine.
+
+  **Explanation:** A lookup that is not unique on the key repeats fact rows, so sums and averages computed afterwards are weighted toward restaurants with several cuisines. Check the key with `validate` or by comparing row counts, and collapse the lookup to one row per key when the analysis is at rating level.
+
+<a id="pandas-d6"></a>
+
+- [ ] **D6** · [Store repeated text columns as categories](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/README.md) · Easy · Memory and performance · `astype("category")`, `memory_usage(deep=True)`
+
+  **Question:** Measure the memory used by the supermarket sales table, convert the six text columns with few distinct values (`Branch`, `City`, `Customer type`, `Gender`, `Product line`, `Payment`) to `category`, and measure again. Confirm that sales by branch are unchanged.
+
+  **Solution**
+
+  ```python
+  cols = ["Branch", "City", "Customer type", "Gender", "Product line", "Payment"]
+  before = sales.memory_usage(deep=True).sum()
+  smaller = sales.astype({c: "category" for c in cols})
+  after = smaller.memory_usage(deep=True).sum()
+  print(before, after, round(after / before, 2))
+
+  by_branch_before = sales.groupby("Branch")["Total"].sum().round(2)
+  by_branch_after = smaller.groupby("Branch", observed=True)["Total"].sum().round(2)
+  assert by_branch_before.equals(by_branch_after)
+  ```
+
+  **Expected:** on pandas 3.0.6 the table uses 528,534 bytes before and 196,244 bytes after, about 0.37 of the original. The exact byte counts depend on the pandas version; the reduction should not.
+
+  **Explanation:** A category column stores each distinct value once and keeps small integer codes per row, which helps when a text column repeats a few labels across many rows. Use `deep=True`, because the default does not count the text itself. Pass `observed=True` when grouping by a category so unused categories do not create empty groups.
+
+### LeetCode pandas problems from python-portfolio
+
+Six more LeetCode problems whose pandas solutions are in [faizanxmulla/python-portfolio](https://github.com/faizanxmulla/python-portfolio/tree/main/leetcode-pandas) (no license, so only the problems are linked). None of them is already in this tracker. Solve them in the Pandas language on LeetCode. Difficulties are the labels on the LeetCode pages, checked 2 Jan 2027.
+
+- [ ] **LeetCode #511** · [Game Play Analysis I](https://leetcode.com/problems/game-play-analysis-i/) · Easy · First event per key · `groupby().min()` on the event date
+- [ ] **LeetCode #1280** · [Students and Examinations](https://leetcode.com/problems/students-and-examinations/) · Easy · Every combination, including zero counts · cross merge of students and subjects, left merge of counts, `fillna(0)`
+- [ ] **LeetCode #1693** · [Daily Leads and Partners](https://leetcode.com/problems/daily-leads-and-partners/) · Easy · Distinct counts per group · `groupby().agg()` with `nunique`
+- [ ] **LeetCode #1741** · [Find Total Time Spent by Each Employee](https://leetcode.com/problems/find-total-time-spent-by-each-employee/) · Easy · Duration per key and day · subtract in and out times, `groupby().sum()`
+- [ ] **LeetCode #196** · [Delete Duplicate Emails](https://leetcode.com/problems/delete-duplicate-emails/) · Easy · Deduplication keeping one row per key · `sort_values` by id, `drop_duplicates(subset='email', keep='first')`
+- [ ] **LeetCode #178** · [Rank Scores](https://leetcode.com/problems/rank-scores/) · Medium · Ranking with ties · `rank(method='dense', ascending=False)`
+
+**Industry priorities:** see the [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md).
 
 ## High-Yield Statistics Concepts for Pandas
 
