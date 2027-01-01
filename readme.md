@@ -4,6 +4,7 @@
 - [Pandas Question Tracker](https://github.com/yash9614/makan_m/blob/main/pandas_tracker): pandas practice by pattern, production foundations and solved industry exercises.
 - [Industry Upskilling Roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md): priorities, a 12-week plan, portfolio projects and interview preparation for data analysts.
 - [Excel Learning Path](https://github.com/yash9614/xlr__): Excel, Power Query and Power BI case studies.
+- [Sentiment Method Comparison Practice](sentiment_method_comparison.md): compare VADER and TextBlob against hand labels on 45 original sentences.
 
 ## Configuration
 
@@ -42,6 +43,36 @@ cp .env.example .env
 ```
 
 The scripts load `.env` with python-dotenv, looking in their own folder and its parent folders. Variables already set in your terminal take precedence. Git ignores `.env`; do not commit real keys. A missing required key raises an error naming the variable to set.
+
+### Secrets hygiene practice
+
+**Time:** half a day.
+
+- [ ] **S-1.** Make sure a key can only reach the code through the environment, and that a commit is stopped if a credential is staged.
+
+  **Reference solution:** this repository already reads keys from environment variables or an ignored `.env` file, as described above. Add a local check before committing. One option is a pre-commit hook that runs a secret scanner:
+
+  ```yaml
+  # .pre-commit-config.yaml
+  repos:
+    - repo: https://github.com/gitleaks/gitleaks
+      rev: v8.21.2
+      hooks:
+        - id: gitleaks
+  ```
+
+  ```bash
+  pip install pre-commit
+  pre-commit install
+  pre-commit run --all-files
+  gitleaks detect --source . --redact
+  ```
+
+  **Explanation:** A scanner looks for patterns such as API keys, tokens and private keys in staged changes and in history. `--redact` keeps the secret itself out of the scanner output. If a real key was ever committed, removing it from the latest file is not enough: revoke or rotate it, because it remains in Git history.
+
+  **Definition of Done:** `.env` is ignored, code reads keys from the environment, the hook runs before each commit, and a scan of the repository reports no findings.
+
+  **Safety check:** stage a file containing an obviously fake key, confirm the hook blocks the commit, then remove the fake key. Never test with a real credential.
 
 ---
 
