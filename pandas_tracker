@@ -80,8 +80,8 @@ All 15 were checked against this tracker: every ID is already listed in Part 1 o
 | Level 0–1 foundation exercises | 14 | – | – | – | – | – | – | 0 / 14 |
 | Part 3: Solved industry practice | 22 | – | – | 0 | 18 | 4 | – | 0 / 22 |
 | Part 4: Analyst workflow practice | 18 | – | – | 0 | 11 | 7 | – | 0 / 18 |
-| Part 5: Dataset practice and LeetCode pandas problems | 12 | – | 6 | 9 | 3 | 0 | – | 0 / 12 |
-| **All checkboxes** | **124** | **41** | **23** | **24** | **59** | **27** | **16** | **0 / 124** |
+| Part 5: Dataset practice, LeetCode pandas problems and pandas puzzles | 30 | – | 17 | 24 | 6 | 0 | – | 0 / 30 |
+| **All checkboxes** | **142** | **41** | **34** | **39** | **62** | **20** | **16** | **0 / 142** |
 
 Difficulty labels are the ones shown on each question's StrataScratch or LeetCode page (checked 24 Dec 2026).
 
@@ -417,6 +417,8 @@ Nothing below is removed. These are simply better done after the patterns above:
 
 22 self-contained exercises on topics that are missing or only briefly covered above. Each code block creates its own data, prints the result and checks it with `assert` statements. Try each exercise before reading its solution. Difficulties are estimates for this section. Tested with pandas 2.3 and pandas 3.1.
 
+**Core path and stretch:** the 18 Medium exercises come first. The 4 Hard exercises are grouped at the end of this part under Stretch (optional, hard).
+
 Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md) · [SQL industry patterns](https://github.com/yash9614/makan_m/blob/main/question_tracker.md#8-solved-industry-sql-patterns)
 
 ### Groupby and aggregation
@@ -540,83 +542,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 
   **Explanation:** An outer merge retains keys that exist on only one side, and `indicator=True` records which side they came from. Check side membership before comparing amounts. For floating-point money, compare rounded values or use integer minor units such as paise.
 
-<a id="pandas-p4"></a>
-
-- [ ] **P4** · [Attach the price that was valid on each sale date](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/18-billing-charges.md) · Hard · Merges · `merge_asof()`, point-in-time join
-
-  **Question:** Prices change irregularly for each SKU. Attach to every sale the latest price for the same SKU on or before the sale date. Leave the price missing if the sale happened before that SKU's first price, and preserve the original sale order in the output.
-
-  **Solution**
-
-  ```python
-  import pandas as pd
-
-  sales = pd.DataFrame({
-      "sale_id": [1, 2, 3, 4],
-      "sku": ["B", "A", "A", "A"],
-      "date": pd.to_datetime(["2026-01-05", "2026-01-10", "2026-01-01", "2026-01-20"]),
-      "units": [2, 1, 3, 2],
-  })
-  prices = pd.DataFrame({
-      "sku": ["A", "B", "A", "A"],
-      "date": pd.to_datetime(["2026-01-10", "2026-01-02", "2026-01-03", "2026-01-15"]),
-      "price": [12.0, 20.0, 10.0, 15.0],
-  })
-
-  matched = pd.merge_asof(
-      sales.sort_values("date"),
-      prices.sort_values("date"),
-      on="date", by="sku", direction="backward",
-  )
-  result = (
-      matched.sort_values("sale_id")
-      .assign(revenue=lambda d: d["units"] * d["price"])
-      .reset_index(drop=True)
-  )
-
-  assert result["price"].fillna(-1).tolist() == [20.0, 12.0, -1.0, 15.0]
-  assert result["revenue"].sum() == 82.0
-  print(result)
-  ```
-
-  **Explanation:** `merge_asof()` finds the nearest earlier match and includes exact matches by default with `direction="backward"`. Both inputs must be sorted by the time key. Use `allow_exact_matches=False` if a new price only applies after its timestamp, or `tolerance=` to reject stale matches.
-
-<a id="pandas-p5"></a>
-
-- [ ] **P5** · [Combine orders, refunds and targets without inflating totals](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/README.md) · Hard · Merges · Pre-aggregation, left merge, many-to-one validation
-
-  **Question:** A store can have many orders and many refunds, and targets are monthly by store. The sample below is already limited to one month. Build one row per store with gross sales, refunds, net sales and the target. Keep stores that have no activity, and confirm that gross sales and refunds still equal the source totals.
-
-  **Solution**
-
-  ```python
-  import pandas as pd
-
-  targets = pd.DataFrame({"store": ["S1", "S2", "S3"], "target": [500, 300, 200]})
-  orders = pd.DataFrame({"store": ["S1", "S1", "S2"], "gross": [200, 350, 100]})
-  refunds = pd.DataFrame({"store": ["S1", "S1", "S1"], "refund": [10, 20, 30]})
-
-  gross = orders.groupby("store", as_index=False)["gross"].sum()
-  refund = refunds.groupby("store", as_index=False)["refund"].sum()
-
-  result = (
-      targets.merge(gross, on="store", how="left", validate="one_to_one")
-      .merge(refund, on="store", how="left", validate="one_to_one")
-      .fillna({"gross": 0, "refund": 0})
-      .assign(net=lambda d: d["gross"] - d["refund"])
-  )
-  naive = orders.merge(refunds, on="store", how="left")
-
-  assert result["gross"].tolist() == [550, 100, 0]
-  assert result["refund"].tolist() == [60, 0, 0]
-  assert result["net"].tolist() == [490, 100, 0]
-  assert result["gross"].sum() == orders["gross"].sum()
-  assert naive["gross"].sum() > orders["gross"].sum()
-  print(result)
-  ```
-
-  **Explanation:** Joining the two detail tables directly pairs every S1 order with every S1 refund. Aggregating each fact table to the store grain first makes the joins one-to-one. Filling with zero is appropriate here because no recorded order or refund means zero activity.
-
 ### Reshaping
 
 <a id="pandas-p6"></a>
@@ -729,45 +654,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
   ```
 
   **Explanation:** An expanding window uses all earlier rows in the group; `cummax()` gives the same peak and is shorter. Sorting within each stock prevents the first price of B being compared with the last price of A. Dropping the group level from the expanded result realigns it with the original index.
-
-<a id="pandas-p9"></a>
-
-- [ ] **P9** · [Compute a trailing seven-day average on irregular events](https://github.com/faizanxmulla/100-pandas-puzzles/blob/master/100-pandas-puzzles-with-solutions.ipynb) · Hard · Window-like operations · Time-based `rolling()`, `groupby`
-
-  **Question:** Support tickets arrive on irregular dates. For each team and ticket, calculate the total number of tickets and the mean handling time over that team during the current timestamp and the preceding days, using a seven-day window. If several tickets share a timestamp, include all of them.
-
-  **Solution**
-
-  ```python
-  import pandas as pd
-
-  tickets = pd.DataFrame({
-      "ticket": [1, 2, 3, 4, 5, 6],
-      "team": ["A", "A", "B", "A", "A", "A"],
-      "time": pd.to_datetime(["2026-02-01", "2026-02-03", "2026-02-03",
-                              "2026-02-07", "2026-02-07", "2026-02-08"]),
-      "minutes": [10, 20, 100, 30, 50, 40],
-  })
-  t = tickets.sort_values(["team", "time", "ticket"]).reset_index(drop=True)
-
-  rolled = (
-      t.groupby("team")[["time", "minutes"]]
-      .rolling("7D", on="time")["minutes"]
-      .agg(["count", "mean"])
-      .reset_index(drop=True)
-  )
-  # Rows within a tied timestamp can show partial windows; take the last value for that timestamp.
-  rolled["team"] = t["team"]
-  rolled["time"] = t["time"]
-  complete = rolled.groupby(["team", "time"], sort=False)[["count", "mean"]].transform("last")
-  t["tickets_7d"] = complete["count"].astype(int)
-  t["avg_minutes_7d"] = complete["mean"].round(2)
-
-  assert t["tickets_7d"].tolist() == [1, 2, 4, 4, 4, 1]
-  print(t)
-  ```
-
-  **Explanation:** A `"7D"` window depends on elapsed time rather than a fixed number of rows: the window is `(current - 7 days, current]`. Duplicate timestamps need care because each row sees only the rows up to itself, so the last row of each timestamp group holds the complete window.
 
 <a id="pandas-p22"></a>
 
@@ -936,6 +822,7 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
   )
   cleaned = tags.map("|".join)
   dummies = cleaned.str.get_dummies(sep="|")
+  dummies = dummies.drop(columns=[""], errors="ignore")  # pandas 3.1 adds an empty-name column for rows with no tags
   counts = dummies.sum().sort_index()
 
   assert dummies.columns.tolist() == ["eco", "new", "sale"]
@@ -1224,6 +1111,166 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 
 ### Data cleaning
 
+<a id="pandas-p21"></a>
+
+- [ ] **P21** · [Flag outliers within each group using IQR](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment/blob/main/Faizan_Mulla_EDA.ipynb) · Medium · Data cleaning · `groupby().transform()`, quantiles, capping
+
+  **Question:** Delivery costs differ between local and international shipments. Within each shipment type, flag values outside 1.5 times the interquartile range below Q1 or above Q3. Create a capped copy of the cost column for analysis, but preserve the original values and leave missing costs missing.
+
+  **Solution**
+
+  ```python
+  import numpy as np
+  import pandas as pd
+
+  shipments = pd.DataFrame({
+      "type": ["local"] * 6 + ["international"] * 5,
+      "cost": [10, 11, 12, 13, 100, np.nan, 200, 210, 220, 230, 240],
+  })
+
+  g = shipments.groupby("type")["cost"]
+  q1 = g.transform(lambda s: s.quantile(0.25))
+  q3 = g.transform(lambda s: s.quantile(0.75))
+  iqr = q3 - q1
+  lower = q1 - 1.5 * iqr
+  upper = q3 + 1.5 * iqr
+
+  result = shipments.assign(
+      lower=lower,
+      upper=upper,
+      is_outlier=shipments["cost"].lt(lower) | shipments["cost"].gt(upper),
+      cost_capped=shipments["cost"].clip(lower=lower, upper=upper),
+  )
+
+  assert result.index[result["is_outlier"]].tolist() == [4]
+  assert result.loc[4, "cost"] == 100
+  assert result.loc[4, "cost_capped"] == upper.loc[4]
+  assert pd.isna(result.loc[5, "cost_capped"])
+  print(result)
+  ```
+
+  **Explanation:** A global threshold could flag every international shipment or miss local anomalies, so calculate thresholds per group. Flagging first lets you investigate whether an extreme value is an error or a real event before deleting or capping it.
+
+### Stretch (optional, hard)
+
+These questions are labelled Hard. They stay available for later practice and are not part of the Easy/Medium core path. Each keeps its sample data, solution and explanation.
+
+<a id="pandas-p4"></a>
+
+- [ ] **P4** · [Attach the price that was valid on each sale date](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/18-billing-charges.md) · Hard · Merges · `merge_asof()`, point-in-time join
+
+  **Question:** Prices change irregularly for each SKU. Attach to every sale the latest price for the same SKU on or before the sale date. Leave the price missing if the sale happened before that SKU's first price, and preserve the original sale order in the output.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  sales = pd.DataFrame({
+      "sale_id": [1, 2, 3, 4],
+      "sku": ["B", "A", "A", "A"],
+      "date": pd.to_datetime(["2026-01-05", "2026-01-10", "2026-01-01", "2026-01-20"]),
+      "units": [2, 1, 3, 2],
+  })
+  prices = pd.DataFrame({
+      "sku": ["A", "B", "A", "A"],
+      "date": pd.to_datetime(["2026-01-10", "2026-01-02", "2026-01-03", "2026-01-15"]),
+      "price": [12.0, 20.0, 10.0, 15.0],
+  })
+
+  matched = pd.merge_asof(
+      sales.sort_values("date"),
+      prices.sort_values("date"),
+      on="date", by="sku", direction="backward",
+  )
+  result = (
+      matched.sort_values("sale_id")
+      .assign(revenue=lambda d: d["units"] * d["price"])
+      .reset_index(drop=True)
+  )
+
+  assert result["price"].fillna(-1).tolist() == [20.0, 12.0, -1.0, 15.0]
+  assert result["revenue"].sum() == 82.0
+  print(result)
+  ```
+
+  **Explanation:** `merge_asof()` finds the nearest earlier match and includes exact matches by default with `direction="backward"`. Both inputs must be sorted by the time key. Use `allow_exact_matches=False` if a new price only applies after its timestamp, or `tolerance=` to reject stale matches.
+
+<a id="pandas-p5"></a>
+
+- [ ] **P5** · [Combine orders, refunds and targets without inflating totals](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/README.md) · Hard · Merges · Pre-aggregation, left merge, many-to-one validation
+
+  **Question:** A store can have many orders and many refunds, and targets are monthly by store. The sample below is already limited to one month. Build one row per store with gross sales, refunds, net sales and the target. Keep stores that have no activity, and confirm that gross sales and refunds still equal the source totals.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  targets = pd.DataFrame({"store": ["S1", "S2", "S3"], "target": [500, 300, 200]})
+  orders = pd.DataFrame({"store": ["S1", "S1", "S2"], "gross": [200, 350, 100]})
+  refunds = pd.DataFrame({"store": ["S1", "S1", "S1"], "refund": [10, 20, 30]})
+
+  gross = orders.groupby("store", as_index=False)["gross"].sum()
+  refund = refunds.groupby("store", as_index=False)["refund"].sum()
+
+  result = (
+      targets.merge(gross, on="store", how="left", validate="one_to_one")
+      .merge(refund, on="store", how="left", validate="one_to_one")
+      .fillna({"gross": 0, "refund": 0})
+      .assign(net=lambda d: d["gross"] - d["refund"])
+  )
+  naive = orders.merge(refunds, on="store", how="left")
+
+  assert result["gross"].tolist() == [550, 100, 0]
+  assert result["refund"].tolist() == [60, 0, 0]
+  assert result["net"].tolist() == [490, 100, 0]
+  assert result["gross"].sum() == orders["gross"].sum()
+  assert naive["gross"].sum() > orders["gross"].sum()
+  print(result)
+  ```
+
+  **Explanation:** Joining the two detail tables directly pairs every S1 order with every S1 refund. Aggregating each fact table to the store grain first makes the joins one-to-one. Filling with zero is appropriate here because no recorded order or refund means zero activity.
+
+<a id="pandas-p9"></a>
+
+- [ ] **P9** · [Compute a trailing seven-day average on irregular events](https://github.com/faizanxmulla/100-pandas-puzzles/blob/master/100-pandas-puzzles-with-solutions.ipynb) · Hard · Window-like operations · Time-based `rolling()`, `groupby`
+
+  **Question:** Support tickets arrive on irregular dates. For each team and ticket, calculate the total number of tickets and the mean handling time over that team during the current timestamp and the preceding days, using a seven-day window. If several tickets share a timestamp, include all of them.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  tickets = pd.DataFrame({
+      "ticket": [1, 2, 3, 4, 5, 6],
+      "team": ["A", "A", "B", "A", "A", "A"],
+      "time": pd.to_datetime(["2026-02-01", "2026-02-03", "2026-02-03",
+                              "2026-02-07", "2026-02-07", "2026-02-08"]),
+      "minutes": [10, 20, 100, 30, 50, 40],
+  })
+  t = tickets.sort_values(["team", "time", "ticket"]).reset_index(drop=True)
+
+  rolled = (
+      t.groupby("team")[["time", "minutes"]]
+      .rolling("7D", on="time")["minutes"]
+      .agg(["count", "mean"])
+      .reset_index(drop=True)
+  )
+  # Rows within a tied timestamp can show partial windows; take the last value for that timestamp.
+  rolled["team"] = t["team"]
+  rolled["time"] = t["time"]
+  complete = rolled.groupby(["team", "time"], sort=False)[["count", "mean"]].transform("last")
+  t["tickets_7d"] = complete["count"].astype(int)
+  t["avg_minutes_7d"] = complete["mean"].round(2)
+
+  assert t["tickets_7d"].tolist() == [1, 2, 4, 4, 4, 1]
+  print(t)
+  ```
+
+  **Explanation:** A `"7D"` window depends on elapsed time rather than a fixed number of rows: the window is `(current - 7 days, current]`. Duplicate timestamps need care because each row sees only the rows up to itself, so the last row of each timestamp group holds the complete window.
+
 <a id="pandas-p20"></a>
 
 - [ ] **P20** · [Quarantine rows with invalid dates and amounts](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/OPPE/15-12-2024/data_cleaning.ipynb) · Hard · Data cleaning · `to_datetime()`, `to_numeric()`, data-quality quarantine
@@ -1271,46 +1318,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 
   **Explanation:** An explicit date format avoids guessing whether `03/02/2026` is 3 February or 2 March. Keeping rejected rows with their original values lets someone correct and resubmit them, and comparing row counts confirms nothing disappeared silently.
 
-<a id="pandas-p21"></a>
-
-- [ ] **P21** · [Flag outliers within each group using IQR](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment/blob/main/Faizan_Mulla_EDA.ipynb) · Medium · Data cleaning · `groupby().transform()`, quantiles, capping
-
-  **Question:** Delivery costs differ between local and international shipments. Within each shipment type, flag values outside 1.5 times the interquartile range below Q1 or above Q3. Create a capped copy of the cost column for analysis, but preserve the original values and leave missing costs missing.
-
-  **Solution**
-
-  ```python
-  import numpy as np
-  import pandas as pd
-
-  shipments = pd.DataFrame({
-      "type": ["local"] * 6 + ["international"] * 5,
-      "cost": [10, 11, 12, 13, 100, np.nan, 200, 210, 220, 230, 240],
-  })
-
-  g = shipments.groupby("type")["cost"]
-  q1 = g.transform(lambda s: s.quantile(0.25))
-  q3 = g.transform(lambda s: s.quantile(0.75))
-  iqr = q3 - q1
-  lower = q1 - 1.5 * iqr
-  upper = q3 + 1.5 * iqr
-
-  result = shipments.assign(
-      lower=lower,
-      upper=upper,
-      is_outlier=shipments["cost"].lt(lower) | shipments["cost"].gt(upper),
-      cost_capped=shipments["cost"].clip(lower=lower, upper=upper),
-  )
-
-  assert result.index[result["is_outlier"]].tolist() == [4]
-  assert result.loc[4, "cost"] == 100
-  assert result.loc[4, "cost_capped"] == upper.loc[4]
-  assert pd.isna(result.loc[5, "cost_capped"])
-  print(result)
-  ```
-
-  **Explanation:** A global threshold could flag every international shipment or miss local anomalies, so calculate thresholds per group. Flagging first lets you investigate whether an extreme value is an error or a real event before deleting or capping it.
-
 ### Credits
 
 - [faizanxmulla/sql-portfolio](https://github.com/faizanxmulla/sql-portfolio): MIT.
@@ -1329,6 +1336,8 @@ The questions, sample data, solutions and explanations in this section were writ
 
 18 more self-contained exercises on analyst workflows that Part 3 does not cover: cohort and retention tables, funnels, sessionization, A/B test analysis with scipy, validation with assertions, joining messy sources, formatted Excel exports, and large-file handling with chunks, pyarrow and polars. Each code block creates its own data, prints the result and checks it with `assert` statements. The solution is directly below its question. Difficulties are estimates for this section. Tested with pandas 2.3.3 and pandas 3.1.2, with scipy, openpyxl, pyarrow and polars.
 
+**Core path and stretch:** the 11 Medium exercises come first. The 7 Hard exercises are grouped at the end of this part under Stretch (optional, hard).
+
 Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md) · [Part 3 solved practice](#part-3-solved-industry-pandas-practice)
 
 | Workflow | Questions |
@@ -1343,59 +1352,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 | Large files | [P32](#pandas-p32), [P38](#pandas-p38) |
 
 ### Cohorts and retention
-
-<a id="pandas-p23"></a>
-
-- [ ] **P23** · [Build a cohort retention table](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%233%20-%20Foodie%20Fi/2.%20Data-Analysis.md) · Hard · Cohorts and retention · Cohorts, retention matrix, incomplete months
-
-  **Question:** `activity(customer_id, activity_date)` records purchases. Define each customer's cohort as the month of their first purchase. Build a table with one row per cohort and columns for months 0, 1 and 2, showing the percentage of the cohort that purchased in that month. Data is complete through March 2026. Leave future cohort-month combinations missing rather than showing zero. Include a cohort size column.
-
-  **Solution**
-
-  ```python
-  import pandas as pd
-
-  activity = pd.DataFrame({
-      "customer_id": [1, 1, 1, 2, 2, 3, 3, 4],
-      "activity_date": pd.to_datetime([
-          "2026-01-03", "2026-02-02", "2026-03-04",
-          "2026-01-15", "2026-03-10",
-          "2026-02-01", "2026-02-05",
-          "2026-03-07",
-      ]),
-  })
-  cutoff = pd.Period("2026-03", freq="M")
-
-  a = activity.assign(month=activity["activity_date"].dt.to_period("M"))
-  cohort = a.groupby("customer_id")["month"].transform("min")
-  a = a.assign(cohort=cohort, age=(a["month"] - cohort).apply(lambda x: x.n))
-  sizes = a.groupby("cohort")["customer_id"].nunique().rename("cohort_size")
-
-  active = a.groupby(["cohort", "age"])["customer_id"].nunique().unstack()
-  active = active.reindex(columns=[0, 1, 2])
-  rates = active.div(sizes, axis=0).mul(100).round(1)
-
-  for cohort_month in rates.index:
-      for age in rates.columns:
-          if cohort_month + int(age) <= cutoff and pd.isna(rates.loc[cohort_month, age]):
-              rates.loc[cohort_month, age] = 0.0
-
-  for cohort_month in rates.index:
-      for age in rates.columns:
-          if cohort_month + int(age) > cutoff:
-              rates.loc[cohort_month, age] = pd.NA
-
-  result = rates.join(sizes)
-  result.index = result.index.astype(str)
-  assert result.loc["2026-01", 0] == 100.0
-  assert result.loc["2026-01", 1] == 50.0
-  assert result.loc["2026-02", 1] == 0.0
-  assert pd.isna(result.loc["2026-02", 2])
-  assert pd.isna(result.loc["2026-03", 1])
-  print(result)
-  ```
-
-  **Explanation:** Age is the number of months between the activity month and the cohort month. A customer can return in month 2 without being active in month 1. Missing future cells are different from observed zeros: the February cohort has no returning customers in March, which is 0%, but April has not happened yet. Use customer counts rather than row counts so repeat purchases in the same month do not inflate retention.
 
 <a id="pandas-p24"></a>
 
@@ -1434,41 +1390,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
   ```
 
   **Explanation:** All three January signups have a complete day-7 to day-13 window by 10 February. Customer 1 visited on day 7 and customer 3 visited on day 12, so both count as retained. Customer 2 visited on day 5, which is before the window, so that visit does not count. Customer 4 signed up in February and is outside this cohort. The rate is 2 / 3 = 66.7%. Customers whose follow-up window is incomplete should be excluded rather than counted as not retained.
-
-<a id="pandas-p33"></a>
-
-- [ ] **P33** · [Calculate revenue retention by cohort](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%234%20-%20Data%20Bank/README.md) · Hard · Cohorts and retention · Revenue retention, cohort revenue
-
-  **Question:** `orders(customer_id, order_date, revenue)` is given. Assign cohorts by first purchase month. For cohort month 0 and month 1, calculate revenue from that cohort and express it as a percentage of the cohort's month-0 revenue. Return the cohort, age, revenue and revenue retention percentage.
-
-  **Solution**
-
-  ```python
-  import pandas as pd
-
-  orders = pd.DataFrame({
-      "customer_id": [1, 1, 2, 2, 3],
-      "order_date": pd.to_datetime(["2026-01-05", "2026-02-05", "2026-01-10", "2026-02-15", "2026-02-01"]),
-      "revenue": [100, 40, 50, 80, 70],
-  })
-
-  o = orders.assign(month=orders["order_date"].dt.to_period("M"))
-  first = o.groupby("customer_id")["month"].transform("min")
-  o = o.assign(cohort=first, age=(o["month"] - first).apply(lambda x: x.n))
-  rev = o.groupby(["cohort", "age"], as_index=False)["revenue"].sum()
-  base = rev.loc[rev["age"].eq(0), ["cohort", "revenue"]].rename(columns={"revenue": "base_revenue"})
-  result = rev.merge(base, on="cohort", how="left")
-  result["revenue_retention_pct"] = (100 * result["revenue"] / result["base_revenue"]).round(1)
-  result["cohort"] = result["cohort"].astype(str)
-
-  jan = result.loc[result["cohort"].eq("2026-01")].set_index("age")
-  assert jan.loc[0, "revenue"] == 150
-  assert jan.loc[1, "revenue"] == 120
-  assert jan.loc[1, "revenue_retention_pct"] == 80.0
-  print(result)
-  ```
-
-  **Explanation:** Revenue retention can exceed 100% if retained customers spend more later, and it can differ from customer retention because a few large customers dominate revenue. Month 0 is the baseline, so its retention is 100%. Define whether refunds reduce revenue before using this metric.
 
 ### Funnels
 
@@ -1634,49 +1555,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 
 ### A/B testing
 
-<a id="pandas-p27"></a>
-
-- [ ] **P27** · [Analyse an A/B test with scipy](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Hard · A/B testing · Two-proportion z-test, confidence interval, scipy
-
-  **Question:** `experiment(user_id, variant, converted)` has one row per user. Check that users are unique. Compute conversion rates, absolute lift, a two-sided two-proportion z-test p-value, and a 95% confidence interval for the difference in conversion rates (treatment minus control).
-
-  **Solution**
-
-  ```python
-  import numpy as np
-  import pandas as pd
-  from scipy import stats
-
-  experiment = pd.DataFrame({
-      "user_id": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "variant": ["control"] * 6 + ["treatment"] * 6,
-      "converted": [0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1],
-  })
-
-  assert experiment["user_id"].is_unique
-  summary = experiment.groupby("variant")["converted"].agg(users="count", conversions="sum", rate="mean")
-  c = summary.loc["control"]
-  t = summary.loc["treatment"]
-  lift = t["rate"] - c["rate"]
-
-  pooled = (c["conversions"] + t["conversions"]) / (c["users"] + t["users"])
-  se_null = np.sqrt(pooled * (1 - pooled) * (1 / c["users"] + 1 / t["users"]))
-  z = lift / se_null
-  p_value = 2 * stats.norm.sf(abs(z))
-
-  se_diff = np.sqrt(c["rate"] * (1 - c["rate"]) / c["users"] + t["rate"] * (1 - t["rate"]) / t["users"])
-  ci = (lift - 1.96 * se_diff, lift + 1.96 * se_diff)
-
-  assert round(float(c["rate"]), 3) == 0.333
-  assert round(float(t["rate"]), 3) == 0.667
-  assert p_value > 0.05
-  print(summary)
-  print({"lift": round(float(lift), 3), "p_value": round(float(p_value), 3),
-         "ci": (round(float(ci[0]), 3), round(float(ci[1]), 3))})
-  ```
-
-  **Explanation:** The z-test uses the pooled proportion under the null hypothesis. The confidence interval uses the unpooled standard error, which is the usual choice for an interval around the observed difference. With six users per arm, the interval is wide and the p-value is not below 0.05, so this sample does not support a confident decision. Check uniqueness before aggregating, because duplicate users would distort both the rate and the sample size.
-
 <a id="pandas-p28"></a>
 
 - [ ] **P28** · [Check sample ratio mismatch before reading results](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Medium · A/B testing · Sample ratio mismatch, chi-square test
@@ -1705,42 +1583,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
   ```
 
   **Explanation:** A mismatch does not prove the treatment caused a problem, but it means the assignment or logging process may be broken. Investigate before interpreting conversion differences. The chi-square test compares observed counts with the planned split. Small samples can produce unstable p-values, so also look at the raw counts.
-
-<a id="pandas-p40"></a>
-
-- [ ] **P40** · [Estimate an experiment confidence interval with a bootstrap](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Hard · A/B testing · Bootstrap, confidence interval, scipy or numpy
-
-  **Question:** For the same kind of experiment data, estimate a 95% bootstrap confidence interval for the difference in conversion rates. Resample users with replacement within each variant 2,000 times using a fixed random seed.
-
-  **Solution**
-
-  ```python
-  import numpy as np
-  import pandas as pd
-
-  experiment = pd.DataFrame({
-      "variant": ["control"] * 8 + ["treatment"] * 8,
-      "converted": [0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1],
-  })
-  rng = np.random.default_rng(42)
-  control = experiment.loc[experiment["variant"].eq("control"), "converted"].to_numpy()
-  treatment = experiment.loc[experiment["variant"].eq("treatment"), "converted"].to_numpy()
-
-  diffs = []
-  for _ in range(2000):
-      c = rng.choice(control, size=len(control), replace=True).mean()
-      t = rng.choice(treatment, size=len(treatment), replace=True).mean()
-      diffs.append(t - c)
-  low, high = np.quantile(diffs, [0.025, 0.975])
-  observed = treatment.mean() - control.mean()
-
-  assert low < observed < high
-  assert low < 0 < high or observed > 0
-  print({"observed_lift": round(float(observed), 3),
-         "bootstrap_ci": (round(float(low), 3), round(float(high), 3))})
-  ```
-
-  **Explanation:** The bootstrap resamples the observed users to approximate the sampling distribution of the lift. A fixed seed makes the result reproducible. If the interval includes zero, the data are compatible with no difference, although the interval width also matters. Bootstrap results can vary slightly with the number of resamples.
 
 ### Data validation
 
@@ -1821,93 +1663,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
   ```
 
   **Explanation:** Each step should have a reason and a count. Exact duplicates are different from multiple versions of the same order. Reconciliation makes silent row loss visible. The final amount excludes the cancelled order and uses the later version of order 2.
-
-### Joining messy sources
-
-<a id="pandas-p30"></a>
-
-- [ ] **P30** · [Join customer exports with inconsistent keys](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/medium-complex-sql-questions-playlist/20-pwc-source-target-comparision.md) · Hard · Joining messy sources · Key normalization, merge validation, unmatched rows
-
-  **Question:** A CRM export stores customer IDs as text with spaces and different capitalization, while the orders extract stores them as strings with prefixes. Normalize both keys, join orders to customers, and report matched orders, unmatched orders and duplicate customer keys after normalization.
-
-  **Solution**
-
-  ```python
-  import pandas as pd
-
-  customers = pd.DataFrame({
-      "customer_id": [" c-001 ", "C-002", "c-003", "C-003"],
-      "segment": ["retail", "business", "retail", "vip"],
-  })
-  orders = pd.DataFrame({
-      "order_id": [1, 2, 3, 4],
-      "customer_id": ["C-001", "c-002", "C-004", "C-003"],
-      "amount": [100, 80, 50, 70],
-  })
-
-  def normalize_id(s):
-      return s.astype("string").str.strip().str.upper()
-
-  c = customers.assign(customer_key=normalize_id(customers["customer_id"]))
-  o = orders.assign(customer_key=normalize_id(orders["customer_id"]))
-  duplicate_keys = int(c["customer_key"].duplicated().sum())
-
-  c_unique = c.sort_values("customer_id").drop_duplicates("customer_key", keep="last")
-  joined = o.merge(c_unique[["customer_key", "segment"]], on="customer_key", how="left",
-                   validate="many_to_one", indicator=True)
-
-  assert duplicate_keys == 1
-  assert joined["_merge"].eq("both").sum() == 3
-  assert joined.loc[joined["order_id"].eq(3), "_merge"].iloc[0] == "left_only"
-  print("duplicate customer keys:", duplicate_keys)
-  print(joined[["order_id", "customer_key", "segment", "_merge"]])
-  ```
-
-  **Explanation:** Normalize keys before joining, otherwise `" c-001 "` and `"C-001"` look different. Check duplicates after normalization, because two raw IDs can collapse to the same key. Here the duplicate is resolved by keeping one row, but in production you should inspect which segment is correct. `validate="many_to_one"` fails if the customer side still has duplicate keys.
-
-<a id="pandas-p36"></a>
-
-- [ ] **P36** · [Match company names approximately after cleaning](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment/blob/main/Faizan_Mulla_EDA.ipynb) · Hard · Joining messy sources · Text normalization, fuzzy matching, manual review
-
-  **Question:** Two sources list company names with punctuation, suffixes and spacing differences. Normalize names by lowercasing, removing punctuation and common suffixes such as `ltd` and `inc`, then match exact normalized names. For unmatched names, find the closest candidate using difflib and keep only matches with similarity of at least 0.8. Mark the rest for manual review.
-
-  **Solution**
-
-  ```python
-  import re
-  import difflib
-  import pandas as pd
-
-  left = pd.DataFrame({"company": ["Acme Ltd.", "Globex, Inc", "Initech", "Umbrella Co"]})
-  right = pd.DataFrame({"company": ["ACME", "Globex Inc.", "Initeck", "Wayne Enterprises"]})
-
-  def clean_name(s):
-      s = s.str.lower().str.replace(r"[^a-z0-9 ]", "", regex=True)
-      s = s.str.replace(r"\b(ltd|inc|co|company)\b", "", regex=True)
-      return s.str.replace(r"\s+", " ", regex=True).str.strip()
-
-  l = left.assign(key=clean_name(left["company"]))
-  r = right.assign(key=clean_name(right["company"]))
-  exact = l.merge(r, on="key", how="left", suffixes=("_left", "_right"))
-
-  candidates = r["key"].tolist()
-  def closest(key):
-      match = difflib.get_close_matches(key, candidates, n=1, cutoff=0.8)
-      return match[0] if match else pd.NA
-
-  exact["match_type"] = exact["company_right"].notna().map({True: "exact", False: "unmatched"})
-  missing = exact["company_right"].isna()
-  exact.loc[missing, "fuzzy_key"] = exact.loc[missing, "key"].map(closest)
-  exact.loc[missing & exact["fuzzy_key"].notna(), "match_type"] = "fuzzy"
-  exact.loc[exact["match_type"].eq("unmatched"), "match_type"] = "review"
-
-  assert exact.loc[exact["company_left"].eq("Acme Ltd."), "match_type"].iloc[0] == "exact"
-  assert exact.loc[exact["company_left"].eq("Initech"), "match_type"].iloc[0] == "fuzzy"
-  assert exact.loc[exact["company_left"].eq("Umbrella Co"), "match_type"].iloc[0] == "review"
-  print(exact[["company_left", "company_right", "fuzzy_key", "match_type"]])
-  ```
-
-  **Explanation:** Normalization solves predictable differences such as punctuation and suffixes. Fuzzy matching can suggest candidates, but it can also pair unrelated companies, so low-confidence or high-impact matches should be reviewed. Record the match type so users know which rows were automatic.
 
 ### Excel export
 
@@ -1997,6 +1752,297 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 
 ### Large files
 
+<a id="pandas-p38"></a>
+
+- [ ] **P38** · [Read only needed Parquet columns and compare file sizes](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/README.md) · Medium · Large files · Parquet, column pruning, pyarrow
+
+  **Question:** Write a sample table to Parquet and to CSV. Read only the region and revenue columns from Parquet, aggregate revenue by region, and compare the file sizes. Confirm the aggregate matches the full table.
+
+  **Solution**
+
+  ```python
+  import os
+  import pandas as pd
+
+  df = pd.DataFrame({
+      "region": ["North", "South", "North", "East"] * 50,
+      "revenue": list(range(200)),
+      "notes": ["long text field for size comparison"] * 200,
+  })
+  csv_path = "/tmp/sample_sales.csv"
+  pq_path = "/tmp/sample_sales.parquet"
+  df.to_csv(csv_path, index=False)
+  df.to_parquet(pq_path, index=False)
+
+  part = pd.read_parquet(pq_path, columns=["region", "revenue"])
+  result = part.groupby("region", as_index=False)["revenue"].sum()
+  expected = df.groupby("region", as_index=False)["revenue"].sum()
+  pd.testing.assert_frame_equal(result, expected)
+
+  assert list(part.columns) == ["region", "revenue"]
+  assert os.path.getsize(pq_path) < os.path.getsize(csv_path)
+  print(result)
+  print({"csv_bytes": os.path.getsize(csv_path), "parquet_bytes": os.path.getsize(pq_path)})
+  ```
+
+  **Explanation:** Parquet stores typed columns and can read only the columns requested, which reduces memory use. It is usually smaller than CSV, especially when text repeats, although the exact ratio depends on the data. CSV remains useful for sharing with tools that do not read Parquet.
+
+### Stretch (optional, hard)
+
+These questions are labelled Hard. They stay available for later practice and are not part of the Easy/Medium core path. Each keeps its sample data, solution and explanation.
+
+<a id="pandas-p23"></a>
+
+- [ ] **P23** · [Build a cohort retention table](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%233%20-%20Foodie%20Fi/2.%20Data-Analysis.md) · Hard · Cohorts and retention · Cohorts, retention matrix, incomplete months
+
+  **Question:** `activity(customer_id, activity_date)` records purchases. Define each customer's cohort as the month of their first purchase. Build a table with one row per cohort and columns for months 0, 1 and 2, showing the percentage of the cohort that purchased in that month. Data is complete through March 2026. Leave future cohort-month combinations missing rather than showing zero. Include a cohort size column.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  activity = pd.DataFrame({
+      "customer_id": [1, 1, 1, 2, 2, 3, 3, 4],
+      "activity_date": pd.to_datetime([
+          "2026-01-03", "2026-02-02", "2026-03-04",
+          "2026-01-15", "2026-03-10",
+          "2026-02-01", "2026-02-05",
+          "2026-03-07",
+      ]),
+  })
+  cutoff = pd.Period("2026-03", freq="M")
+
+  a = activity.assign(month=activity["activity_date"].dt.to_period("M"))
+  cohort = a.groupby("customer_id")["month"].transform("min")
+  a = a.assign(cohort=cohort, age=(a["month"] - cohort).apply(lambda x: x.n))
+  sizes = a.groupby("cohort")["customer_id"].nunique().rename("cohort_size")
+
+  active = a.groupby(["cohort", "age"])["customer_id"].nunique().unstack()
+  active = active.reindex(columns=[0, 1, 2])
+  rates = active.div(sizes, axis=0).mul(100).round(1)
+
+  for cohort_month in rates.index:
+      for age in rates.columns:
+          if cohort_month + int(age) <= cutoff and pd.isna(rates.loc[cohort_month, age]):
+              rates.loc[cohort_month, age] = 0.0
+
+  for cohort_month in rates.index:
+      for age in rates.columns:
+          if cohort_month + int(age) > cutoff:
+              rates.loc[cohort_month, age] = pd.NA
+
+  result = rates.join(sizes)
+  result.index = result.index.astype(str)
+  assert result.loc["2026-01", 0] == 100.0
+  assert result.loc["2026-01", 1] == 50.0
+  assert result.loc["2026-02", 1] == 0.0
+  assert pd.isna(result.loc["2026-02", 2])
+  assert pd.isna(result.loc["2026-03", 1])
+  print(result)
+  ```
+
+  **Explanation:** Age is the number of months between the activity month and the cohort month. A customer can return in month 2 without being active in month 1. Missing future cells are different from observed zeros: the February cohort has no returning customers in March, which is 0%, but April has not happened yet. Use customer counts rather than row counts so repeat purchases in the same month do not inflate retention.
+
+<a id="pandas-p33"></a>
+
+- [ ] **P33** · [Calculate revenue retention by cohort](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%234%20-%20Data%20Bank/README.md) · Hard · Cohorts and retention · Revenue retention, cohort revenue
+
+  **Question:** `orders(customer_id, order_date, revenue)` is given. Assign cohorts by first purchase month. For cohort month 0 and month 1, calculate revenue from that cohort and express it as a percentage of the cohort's month-0 revenue. Return the cohort, age, revenue and revenue retention percentage.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  orders = pd.DataFrame({
+      "customer_id": [1, 1, 2, 2, 3],
+      "order_date": pd.to_datetime(["2026-01-05", "2026-02-05", "2026-01-10", "2026-02-15", "2026-02-01"]),
+      "revenue": [100, 40, 50, 80, 70],
+  })
+
+  o = orders.assign(month=orders["order_date"].dt.to_period("M"))
+  first = o.groupby("customer_id")["month"].transform("min")
+  o = o.assign(cohort=first, age=(o["month"] - first).apply(lambda x: x.n))
+  rev = o.groupby(["cohort", "age"], as_index=False)["revenue"].sum()
+  base = rev.loc[rev["age"].eq(0), ["cohort", "revenue"]].rename(columns={"revenue": "base_revenue"})
+  result = rev.merge(base, on="cohort", how="left")
+  result["revenue_retention_pct"] = (100 * result["revenue"] / result["base_revenue"]).round(1)
+  result["cohort"] = result["cohort"].astype(str)
+
+  jan = result.loc[result["cohort"].eq("2026-01")].set_index("age")
+  assert jan.loc[0, "revenue"] == 150
+  assert jan.loc[1, "revenue"] == 120
+  assert jan.loc[1, "revenue_retention_pct"] == 80.0
+  print(result)
+  ```
+
+  **Explanation:** Revenue retention can exceed 100% if retained customers spend more later, and it can differ from customer retention because a few large customers dominate revenue. Month 0 is the baseline, so its retention is 100%. Define whether refunds reduce revenue before using this metric.
+
+<a id="pandas-p27"></a>
+
+- [ ] **P27** · [Analyse an A/B test with scipy](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Hard · A/B testing · Two-proportion z-test, confidence interval, scipy
+
+  **Question:** `experiment(user_id, variant, converted)` has one row per user. Check that users are unique. Compute conversion rates, absolute lift, a two-sided two-proportion z-test p-value, and a 95% confidence interval for the difference in conversion rates (treatment minus control).
+
+  **Solution**
+
+  ```python
+  import numpy as np
+  import pandas as pd
+  from scipy import stats
+
+  experiment = pd.DataFrame({
+      "user_id": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "variant": ["control"] * 6 + ["treatment"] * 6,
+      "converted": [0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1],
+  })
+
+  assert experiment["user_id"].is_unique
+  summary = experiment.groupby("variant")["converted"].agg(users="count", conversions="sum", rate="mean")
+  c = summary.loc["control"]
+  t = summary.loc["treatment"]
+  lift = t["rate"] - c["rate"]
+
+  pooled = (c["conversions"] + t["conversions"]) / (c["users"] + t["users"])
+  se_null = np.sqrt(pooled * (1 - pooled) * (1 / c["users"] + 1 / t["users"]))
+  z = lift / se_null
+  p_value = 2 * stats.norm.sf(abs(z))
+
+  se_diff = np.sqrt(c["rate"] * (1 - c["rate"]) / c["users"] + t["rate"] * (1 - t["rate"]) / t["users"])
+  ci = (lift - 1.96 * se_diff, lift + 1.96 * se_diff)
+
+  assert round(float(c["rate"]), 3) == 0.333
+  assert round(float(t["rate"]), 3) == 0.667
+  assert p_value > 0.05
+  print(summary)
+  print({"lift": round(float(lift), 3), "p_value": round(float(p_value), 3),
+         "ci": (round(float(ci[0]), 3), round(float(ci[1]), 3))})
+  ```
+
+  **Explanation:** The z-test uses the pooled proportion under the null hypothesis. The confidence interval uses the unpooled standard error, which is the usual choice for an interval around the observed difference. With six users per arm, the interval is wide and the p-value is not below 0.05, so this sample does not support a confident decision. Check uniqueness before aggregating, because duplicate users would distort both the rate and the sample size.
+
+<a id="pandas-p40"></a>
+
+- [ ] **P40** · [Estimate an experiment confidence interval with a bootstrap](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Hard · A/B testing · Bootstrap, confidence interval, scipy or numpy
+
+  **Question:** For the same kind of experiment data, estimate a 95% bootstrap confidence interval for the difference in conversion rates. Resample users with replacement within each variant 2,000 times using a fixed random seed.
+
+  **Solution**
+
+  ```python
+  import numpy as np
+  import pandas as pd
+
+  experiment = pd.DataFrame({
+      "variant": ["control"] * 8 + ["treatment"] * 8,
+      "converted": [0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1],
+  })
+  rng = np.random.default_rng(42)
+  control = experiment.loc[experiment["variant"].eq("control"), "converted"].to_numpy()
+  treatment = experiment.loc[experiment["variant"].eq("treatment"), "converted"].to_numpy()
+
+  diffs = []
+  for _ in range(2000):
+      c = rng.choice(control, size=len(control), replace=True).mean()
+      t = rng.choice(treatment, size=len(treatment), replace=True).mean()
+      diffs.append(t - c)
+  low, high = np.quantile(diffs, [0.025, 0.975])
+  observed = treatment.mean() - control.mean()
+
+  assert low < observed < high
+  assert low < 0 < high or observed > 0
+  print({"observed_lift": round(float(observed), 3),
+         "bootstrap_ci": (round(float(low), 3), round(float(high), 3))})
+  ```
+
+  **Explanation:** The bootstrap resamples the observed users to approximate the sampling distribution of the lift. A fixed seed makes the result reproducible. If the interval includes zero, the data are compatible with no difference, although the interval width also matters. Bootstrap results can vary slightly with the number of resamples.
+
+<a id="pandas-p30"></a>
+
+- [ ] **P30** · [Join customer exports with inconsistent keys](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/medium-complex-sql-questions-playlist/20-pwc-source-target-comparision.md) · Hard · Joining messy sources · Key normalization, merge validation, unmatched rows
+
+  **Question:** A CRM export stores customer IDs as text with spaces and different capitalization, while the orders extract stores them as strings with prefixes. Normalize both keys, join orders to customers, and report matched orders, unmatched orders and duplicate customer keys after normalization.
+
+  **Solution**
+
+  ```python
+  import pandas as pd
+
+  customers = pd.DataFrame({
+      "customer_id": [" c-001 ", "C-002", "c-003", "C-003"],
+      "segment": ["retail", "business", "retail", "vip"],
+  })
+  orders = pd.DataFrame({
+      "order_id": [1, 2, 3, 4],
+      "customer_id": ["C-001", "c-002", "C-004", "C-003"],
+      "amount": [100, 80, 50, 70],
+  })
+
+  def normalize_id(s):
+      return s.astype("string").str.strip().str.upper()
+
+  c = customers.assign(customer_key=normalize_id(customers["customer_id"]))
+  o = orders.assign(customer_key=normalize_id(orders["customer_id"]))
+  duplicate_keys = int(c["customer_key"].duplicated().sum())
+
+  c_unique = c.sort_values("customer_id").drop_duplicates("customer_key", keep="last")
+  joined = o.merge(c_unique[["customer_key", "segment"]], on="customer_key", how="left",
+                   validate="many_to_one", indicator=True)
+
+  assert duplicate_keys == 1
+  assert joined["_merge"].eq("both").sum() == 3
+  assert joined.loc[joined["order_id"].eq(3), "_merge"].iloc[0] == "left_only"
+  print("duplicate customer keys:", duplicate_keys)
+  print(joined[["order_id", "customer_key", "segment", "_merge"]])
+  ```
+
+  **Explanation:** Normalize keys before joining, otherwise `" c-001 "` and `"C-001"` look different. Check duplicates after normalization, because two raw IDs can collapse to the same key. Here the duplicate is resolved by keeping one row, but in production you should inspect which segment is correct. `validate="many_to_one"` fails if the customer side still has duplicate keys.
+
+<a id="pandas-p36"></a>
+
+- [ ] **P36** · [Match company names approximately after cleaning](https://github.com/faizanxmulla/zeotap-data-science-intern-assignment/blob/main/Faizan_Mulla_EDA.ipynb) · Hard · Joining messy sources · Text normalization, fuzzy matching, manual review
+
+  **Question:** Two sources list company names with punctuation, suffixes and spacing differences. Normalize names by lowercasing, removing punctuation and common suffixes such as `ltd` and `inc`, then match exact normalized names. For unmatched names, find the closest candidate using difflib and keep only matches with similarity of at least 0.8. Mark the rest for manual review.
+
+  **Solution**
+
+  ```python
+  import re
+  import difflib
+  import pandas as pd
+
+  left = pd.DataFrame({"company": ["Acme Ltd.", "Globex, Inc", "Initech", "Umbrella Co"]})
+  right = pd.DataFrame({"company": ["ACME", "Globex Inc.", "Initeck", "Wayne Enterprises"]})
+
+  def clean_name(s):
+      s = s.str.lower().str.replace(r"[^a-z0-9 ]", "", regex=True)
+      s = s.str.replace(r"\b(ltd|inc|co|company)\b", "", regex=True)
+      return s.str.replace(r"\s+", " ", regex=True).str.strip()
+
+  l = left.assign(key=clean_name(left["company"]))
+  r = right.assign(key=clean_name(right["company"]))
+  exact = l.merge(r, on="key", how="left", suffixes=("_left", "_right"))
+
+  candidates = r["key"].tolist()
+  def closest(key):
+      match = difflib.get_close_matches(key, candidates, n=1, cutoff=0.8)
+      return match[0] if match else pd.NA
+
+  exact["match_type"] = exact["company_right"].notna().map({True: "exact", False: "unmatched"})
+  missing = exact["company_right"].isna()
+  exact.loc[missing, "fuzzy_key"] = exact.loc[missing, "key"].map(closest)
+  exact.loc[missing & exact["fuzzy_key"].notna(), "match_type"] = "fuzzy"
+  exact.loc[exact["match_type"].eq("unmatched"), "match_type"] = "review"
+
+  assert exact.loc[exact["company_left"].eq("Acme Ltd."), "match_type"].iloc[0] == "exact"
+  assert exact.loc[exact["company_left"].eq("Initech"), "match_type"].iloc[0] == "fuzzy"
+  assert exact.loc[exact["company_left"].eq("Umbrella Co"), "match_type"].iloc[0] == "review"
+  print(exact[["company_left", "company_right", "fuzzy_key", "match_type"]])
+  ```
+
+  **Explanation:** Normalization solves predictable differences such as punctuation and suffixes. Fuzzy matching can suggest candidates, but it can also pair unrelated companies, so low-confidence or high-impact matches should be reviewed. Record the match type so users know which rows were automatic.
+
 <a id="pandas-p32"></a>
 
 - [ ] **P32** · [Compare chunked pandas aggregation with pyarrow and polars](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/OPPE/15-12-2024/data_cleaning.ipynb) · Hard · Large files · chunksize, pyarrow, polars, reconciliation
@@ -2042,41 +2088,6 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
   ```
 
   **Explanation:** Chunked pandas is useful when the file does not fit comfortably in memory and the aggregation can be combined from partial sums. Pyarrow reads columnar data efficiently and can select columns before converting to pandas. Polars can scan a CSV lazily and optimize the query before reading everything. For files that fit in memory, ordinary pandas is simpler. Always reconcile totals across engines when switching tools.
-
-<a id="pandas-p38"></a>
-
-- [ ] **P38** · [Read only needed Parquet columns and compare file sizes](https://github.com/faizanxmulla/BSCS4004-intro-to-big-data/blob/main/README.md) · Medium · Large files · Parquet, column pruning, pyarrow
-
-  **Question:** Write a sample table to Parquet and to CSV. Read only the region and revenue columns from Parquet, aggregate revenue by region, and compare the file sizes. Confirm the aggregate matches the full table.
-
-  **Solution**
-
-  ```python
-  import os
-  import pandas as pd
-
-  df = pd.DataFrame({
-      "region": ["North", "South", "North", "East"] * 50,
-      "revenue": list(range(200)),
-      "notes": ["long text field for size comparison"] * 200,
-  })
-  csv_path = "/tmp/sample_sales.csv"
-  pq_path = "/tmp/sample_sales.parquet"
-  df.to_csv(csv_path, index=False)
-  df.to_parquet(pq_path, index=False)
-
-  part = pd.read_parquet(pq_path, columns=["region", "revenue"])
-  result = part.groupby("region", as_index=False)["revenue"].sum()
-  expected = df.groupby("region", as_index=False)["revenue"].sum()
-  pd.testing.assert_frame_equal(result, expected)
-
-  assert list(part.columns) == ["region", "revenue"]
-  assert os.path.getsize(pq_path) < os.path.getsize(csv_path)
-  print(result)
-  print({"csv_bytes": os.path.getsize(csv_path), "parquet_bytes": os.path.getsize(pq_path)})
-  ```
-
-  **Explanation:** Parquet stores typed columns and can read only the columns requested, which reduces memory use. It is usually smaller than CSV, especially when text repeats, although the exact ratio depends on the data. CSV remains useful for sharing with tools that do not read Parquet.
 
 ### Credits for Part 4
 
@@ -2287,7 +2298,7 @@ Six exercises on three real CSV datasets from [faizanxmulla/sql-portfolio](https
 
 ### LeetCode pandas problems from python-portfolio
 
-Six more LeetCode problems whose pandas solutions are in [faizanxmulla/python-portfolio](https://github.com/faizanxmulla/python-portfolio/tree/main/leetcode-pandas) (no license, so only the problems are linked). None of them is already in this tracker. Solve them in the Pandas language on LeetCode. Difficulties are the labels on the LeetCode pages, checked 2 Jan 2027.
+Seventeen LeetCode problems whose pandas solutions are in [faizanxmulla/python-portfolio](https://github.com/faizanxmulla/python-portfolio/tree/main/leetcode-pandas) (no license, so only the problems are linked). None of them is already in this tracker. Solve them in the Pandas language on LeetCode. Difficulties are the labels on the LeetCode pages, checked 2 Jan 2027.
 
 - [ ] **LeetCode #511** · [Game Play Analysis I](https://leetcode.com/problems/game-play-analysis-i/) · Easy · First event per key · `groupby().min()` on the event date
 - [ ] **LeetCode #1280** · [Students and Examinations](https://leetcode.com/problems/students-and-examinations/) · Easy · Every combination, including zero counts · cross merge of students and subjects, left merge of counts, `fillna(0)`
@@ -2296,7 +2307,33 @@ Six more LeetCode problems whose pandas solutions are in [faizanxmulla/python-po
 - [ ] **LeetCode #196** · [Delete Duplicate Emails](https://leetcode.com/problems/delete-duplicate-emails/) · Easy · Deduplication keeping one row per key · `sort_values` by id, `drop_duplicates(subset='email', keep='first')`
 - [ ] **LeetCode #178** · [Rank Scores](https://leetcode.com/problems/rank-scores/) · Medium · Ranking with ties · `rank(method='dense', ascending=False)`
 
+- [ ] **LeetCode #1378** · [Replace Employee ID With The Unique Identifier](https://leetcode.com/problems/replace-employee-id-with-the-unique-identifier/) · Easy · Left merge that keeps unmatched rows · `merge(..., how='left')`
+- [ ] **LeetCode #586** · [Customer Placing the Largest Number of Orders](https://leetcode.com/problems/customer-placing-the-largest-number-of-orders/) · Easy · Most frequent key · `value_counts()` or `groupby().size()`, take the top row
+- [ ] **LeetCode #596** · [Classes With at Least 5 Students](https://leetcode.com/problems/classes-with-at-least-5-students/) · Easy · Distinct count per group, then filter · `groupby().nunique()`, keep counts of 5 or more
+- [ ] **LeetCode #1050** · [Actors and Directors Who Cooperated At Least Three Times](https://leetcode.com/problems/actors-and-directors-who-cooperated-at-least-three-times/) · Easy · Count per pair of keys · `groupby(['actor_id','director_id']).size()`, filter
+- [ ] **LeetCode #2356** · [Number of Unique Subjects Taught by Each Teacher](https://leetcode.com/problems/number-of-unique-subjects-taught-by-each-teacher/) · Easy · Distinct counts per group · `groupby('teacher_id')['subject_id'].nunique()`
+- [ ] **LeetCode #1484** · [Group Sold Products By The Date](https://leetcode.com/problems/group-sold-products-by-the-date/) · Easy · Distinct count and sorted list per group · `groupby('sell_date')['product'].agg(['nunique', ...])` with sorted unique values joined by commas
+- [ ] **LeetCode #1667** · [Fix Names in a Table](https://leetcode.com/problems/fix-names-in-a-table/) · Easy · Standardise capitalisation · `.str.capitalize()`, `sort_values`
+- [ ] **LeetCode #1517** · [Find Users With Valid E-Mails](https://leetcode.com/problems/find-users-with-valid-e-mails/) · Easy · Regex validation · `.str.match()` or `.str.contains()` with a full pattern
+- [ ] **LeetCode #1527** · [Patients With a Condition](https://leetcode.com/problems/patients-with-a-condition/) · Easy · Prefix match inside a multi-code field · `.str.contains()` with a word-start pattern
+- [ ] **LeetCode #176** · [Second Highest Salary](https://leetcode.com/problems/second-highest-salary/) · Medium · Nth distinct value, null when missing · `drop_duplicates()`, `nlargest(2)`, return null if fewer than two
+- [ ] **LeetCode #177** · [Nth Highest Salary](https://leetcode.com/problems/nth-highest-salary/) · Medium · Nth distinct value as a function · distinct salaries sorted descending, index N-1, null if missing · (also in SQL tracker)
+
 **Industry priorities:** see the [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md).
+
+### Puzzle collections (forks, linked to the originals)
+
+Two of faizanxmulla's repositories are forks of other authors' puzzle sets. Use the upstream originals below. Pick only the items listed; the rest of each collection is either basic setup or harder than this tracker's Easy/Medium range.
+
+**100 pandas puzzles** by Alex Riley, [ajcr/100-pandas-puzzles](https://github.com/ajcr/100-pandas-puzzles) (MIT). The fork is [faizanxmulla/100-pandas-puzzles](https://github.com/faizanxmulla/100-pandas-puzzles). Puzzle numbers are the ones in the notebook.
+
+- [ ] **Puzzle 21** · Mean age by animal type and number of visits, as a matrix · Easy · Reshaping · `pivot_table()`
+- [ ] **Puzzle 25** · Count unique rows, ignoring duplicates · Easy · Deduplication · `drop_duplicates()`, `shape`
+- [ ] **Puzzle 27** · Sum of the three largest values in each group · Medium · Top-N within groups · `groupby()`, `nlargest()`
+- [ ] **Puzzle 35** · Mean of a daily series for each calendar month · Easy · Time series · `resample('ME')`. The notebook may show the older `M` alias; use `ME`.
+- [ ] **Puzzle 38** · Fill missing flight numbers that increase by 10 each row · Easy · Missing data · `interpolate()` or `ffill()` plus an offset
+- [ ] **Puzzle 39** · Split a route column into origin and destination · Easy · Strings · `.str.split('_', expand=True)`
+- [ ] **Puzzle 40** · Standardise mixed capitalisation of city names · Easy · Strings · `.str.title()` or `.str.capitalize()`
 
 ## High-Yield Statistics Concepts for Pandas
 
