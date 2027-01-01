@@ -1,3 +1,12 @@
+# Practice Trackers
+
+- [SQL Question Tracker](https://github.com/yash9614/makan_m/blob/main/question_tracker.md): StrataScratch, LeetCode, DataLemur and solved industry SQL patterns.
+- [Pandas Question Tracker](https://github.com/yash9614/makan_m/blob/main/pandas_tracker): pandas practice by pattern, production foundations and solved industry exercises.
+- [Industry Upskilling Roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md): priorities, a 12-week plan, portfolio projects and interview preparation for data analysts.
+- [Excel Learning Path](https://github.com/yash9614/xlr__): Excel, Power Query and Power BI case studies.
+
+---
+
 
 # ✅ **QUIZ SET – Global Mobility Application Analyzer**
 
