@@ -4,6 +4,8 @@ This file combines the two StrataScratch SQL practice trackers, **Employee & Dep
 
 **How to use:** open a question from its link, solve it on StrataScratch or LeetCode, then tick its box by changing `- [ ]` to `- [x]`. Level-up questions in Section 5 work the same way on StrataScratch or DataLemur. Each line shows the question ID, the linked title, the difficulty, the skill it practises, and the company that asked it (where the tracker recorded one). Questions are grouped by difficulty. The "Added practice questions" subsections hold extra questions that weren't on the original trackers. LeetCode problems marked **(Premium)** need a LeetCode Premium subscription.
 
+[Section 8](#8-solved-industry-sql-patterns) adds 22 solved industry SQL patterns with sample data, solutions and explanations.
+
 Lines ending in *(from practice board)* are questions from the daily Kanban practice board: either newly added, or already in this file and tagged. Section 4 holds the board's StrataScratch questions that don't fit the two table groups above. Only Easy and simple Medium questions from the board were added.
 
 ## Progress summary
@@ -17,7 +19,8 @@ Lines ending in *(from practice board)* are questions from the daily Kanban prac
 | LeetCode | — | — | 35 | 8 | 21 | 6 | 0 | 0 / 35 |
 | StrataScratch: Level-Up (Section 5) | — | 15 | 15 | 0 | 15 | 0 | 0 | 0 / 15 |
 | DataLemur: Level-Up (Section 5) | — | 15 | 15 | 0 | 15 | 0 | 0 | 0 / 15 |
-| **Grand total** | 67 | 18 | 150 | 24 | 83 | 38 | 5 | 0 / 150 |
+| Solved industry patterns (Section 8) | — | 22 | 22 | 0 | 12 | 10 | 0 | 0 / 22 |
+| **Grand total** | 67 | 18 | 172 | 24 | 95 | 48 | 5 | 0 / 172 |
 
 Difficulty labels are the ones from the original trackers. The five Employee & Department questions marked *Unconfirmed* were left unlabelled there because StrataScratch's label couldn't be verified at the time. Difficulties for the added questions are the labels shown on their StrataScratch pages (checked 24 Dec 2026). The level-up questions are all labelled Medium on their StrataScratch or DataLemur pages (checked 27 Dec 2026).
 
@@ -422,3 +425,1300 @@ Run these checks before handing a SQL query, or an Excel report fed by SQL, to a
 - [ ] **Filters:** confirm status filters (cancelled, refunded, test accounts) match the agreed KPI definition.
 - [ ] **Reconciliation:** tie out row counts and totals against the source system and against the Excel summary tabs; investigate any difference.
 - [ ] **Documentation:** record sources, refresh time, KPI definitions and assumptions next to the query or in the workbook's Documentation sheet.
+
+---
+
+## 8. Solved Industry SQL Patterns
+
+22 additional practice questions covering patterns that the earlier sections only touch on or do not cover. Each question includes its own sample data. Try to solve it first, then compare with the solution and explanation directly underneath. Difficulties are estimates for this section.
+
+**Testing:** every solution below was run in DuckDB and PostgreSQL 17 against the sample data shown, and returned the expected result shown. Copy the sample data into a fresh database before running its solution. Dialect notes describe changes for PostgreSQL and MySQL 8.
+
+Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md) · [Excel and Power BI case studies](https://github.com/yash9614/xlr__/blob/main/BUSINESS-ANALYTICS-CASE-STUDIES.md)
+
+| Pattern | Questions |
+| --- | --- |
+| Sessionization | [S1](#sql-s1), [S2](#sql-s2) |
+| Gaps and islands | [S3](#sql-s3) |
+| Window functions | [S4](#sql-s4), [S22](#sql-s22) |
+| Running totals | [S5](#sql-s5), [S6](#sql-s6) |
+| Top-N per group | [S7](#sql-s7) |
+| Retention and cohorts | [S8](#sql-s8), [S9](#sql-s9) |
+| Funnels | [S10](#sql-s10), [S11](#sql-s11) |
+| Self-joins | [S12](#sql-s12) |
+| Date handling | [S13](#sql-s13), [S14](#sql-s14) |
+| Pivoting | [S15](#sql-s15), [S16](#sql-s16) |
+| Deduplication | [S17](#sql-s17), [S18](#sql-s18) |
+| Median and percentiles | [S19](#sql-s19) |
+| YoY and MoM growth | [S20](#sql-s20), [S21](#sql-s21) |
+
+### Sessionization
+
+<a id="sql-s1"></a>
+
+- [ ] **S1** · [Split app activity into sessions](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/77-seekho-user-session-activity.md) · Medium · Sessionization, LAG
+
+  **Question:** Given `app_events(event_id, user_id, event_ts)`, group each user's events into visits. A visit starts with the first event, or whenever more than 30 minutes have passed since that user's previous event. Return each visit's start, end, number of events and elapsed minutes.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE app_events(event_id INT, user_id INT, event_ts TIMESTAMP);
+  INSERT INTO app_events VALUES
+  (1,1,'2026-01-05 09:00'),(2,1,'2026-01-05 09:30'),(3,1,'2026-01-05 10:01'),
+  (4,2,'2026-01-05 09:10'),(5,2,'2026-01-05 09:10'),(6,1,'2026-01-05 10:15');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH flagged AS (
+    SELECT *,
+           CASE
+             WHEN LAG(event_ts) OVER w IS NULL THEN 1
+             WHEN event_ts > LAG(event_ts) OVER w + INTERVAL '30 minutes' THEN 1
+             ELSE 0
+           END AS starts_session
+    FROM app_events
+    WINDOW w AS (PARTITION BY user_id ORDER BY event_ts, event_id)
+  ),
+  numbered AS (
+    SELECT *,
+           SUM(starts_session) OVER (
+             PARTITION BY user_id ORDER BY event_ts, event_id
+             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS session_no
+    FROM flagged
+  )
+  SELECT user_id, session_no,
+         MIN(event_ts) AS started_at,
+         MAX(event_ts) AS ended_at,
+         COUNT(*) AS events,
+         CAST(EXTRACT(EPOCH FROM (MAX(event_ts) - MIN(event_ts))) / 60 AS INTEGER) AS elapsed_minutes
+  FROM numbered
+  GROUP BY user_id, session_no
+  ORDER BY user_id, session_no;
+  ```
+
+  **Expected result**
+
+  | user_id | session_no | started_at | ended_at | events | elapsed_minutes |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | 1 | 2026-01-05 09:00:00 | 2026-01-05 09:30:00 | 2 | 30 |
+  | 1 | 2 | 2026-01-05 10:01:00 | 2026-01-05 10:15:00 | 2 | 14 |
+  | 2 | 1 | 2026-01-05 09:10:00 | 2026-01-05 09:10:00 | 2 | 0 |
+
+  **Explanation:** Each boundary flag becomes a session number through a cumulative sum. Exactly 30 minutes stays in the same session, and `event_id` gives tied timestamps a stable order. A single-event session has zero elapsed minutes; record a final page-exit event if the product team needs time after the last click. This query works in DuckDB and PostgreSQL. In MySQL 8, named windows are also supported; replace the flag condition with `TIMESTAMPDIFF(SECOND, LAG(event_ts) OVER w, event_ts) > 1800` and the duration with `TIMESTAMPDIFF(MINUTE, ...)`, because MySQL adds intervals with `INTERVAL 30 MINUTE`.
+
+<a id="sql-s2"></a>
+
+- [ ] **S2** · [Find peak concurrent support sessions](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/3%20-%20Hard/13-concurrent-user-sessions.sql) · Hard · Self-join on time intervals, peak concurrency
+
+  **Question:** `chat_sessions(session_id, start_ts, end_ts)` stores support chats. Treat each chat as active from its start up to, but not including, its end. For every start time, count how many chats are active at that moment, and return the earliest time when the maximum was reached along with that maximum.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE chat_sessions(session_id INT, start_ts TIMESTAMP, end_ts TIMESTAMP);
+  INSERT INTO chat_sessions VALUES
+  (1,'2026-02-01 10:00','2026-02-01 10:30'),
+  (2,'2026-02-01 10:10','2026-02-01 10:20'),
+  (3,'2026-02-01 10:10','2026-02-01 10:40'),
+  (4,'2026-02-01 10:40','2026-02-01 11:00');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH starts AS (
+    SELECT DISTINCT start_ts AS ts
+    FROM chat_sessions
+  ),
+  active AS (
+    SELECT s.ts, COUNT(*) AS active_chats
+    FROM starts s
+    JOIN chat_sessions c
+      ON c.start_ts <= s.ts
+     AND c.end_ts > s.ts
+    GROUP BY s.ts
+  )
+  SELECT ts AS peak_time, active_chats AS peak_concurrency
+  FROM active
+  ORDER BY active_chats DESC, ts
+  LIMIT 1;
+  ```
+
+  **Expected result**
+
+  | peak_time | peak_concurrency |
+  | --- | --- |
+  | 2026-02-01 10:10:00 | 3 |
+
+  **Explanation:** Concurrency only increases when a chat starts, so checking start times is enough. Half-open intervals prevent a chat that ends at 10:40 and one that starts at 10:40 from being counted together. This self-join can be expensive on large logs; a sweep-line approach that adds +1 at starts and −1 at ends scales better. Portable across PostgreSQL and MySQL 8.
+
+### Gaps and islands
+
+<a id="sql-s3"></a>
+
+- [ ] **S3** · [Merge overlapping bookings per room](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/52-merge-overlapping-events-in-the-same-hall.md) · Hard · Gaps and islands, overlapping intervals
+
+  **Question:** `bookings(booking_id, room_id, start_day, end_day)` contains room reservations, possibly nested inside one another. Combine overlapping or touching reservations in the same room into continuous occupied periods. Both start and end days are inclusive, so a booking ending on the 4th and another starting on the 5th touch.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE bookings(booking_id INT, room_id INT, start_day DATE, end_day DATE);
+  INSERT INTO bookings VALUES
+  (1,10,'2026-03-01','2026-03-10'),
+  (2,10,'2026-03-02','2026-03-03'),
+  (3,10,'2026-03-09','2026-03-12'),
+  (4,10,'2026-03-13','2026-03-14'),
+  (5,10,'2026-03-16','2026-03-17'),
+  (6,20,'2026-03-01','2026-03-02');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH previous AS (
+    SELECT b.*,
+           MAX(end_day) OVER (
+             PARTITION BY room_id
+             ORDER BY start_day, booking_id
+             ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+           ) AS max_previous_end
+    FROM bookings b
+  ),
+  flagged AS (
+    SELECT *,
+           CASE
+             WHEN max_previous_end IS NULL THEN 1
+             WHEN CAST(start_day AS DATE) > CAST(max_previous_end AS DATE) + 1 THEN 1
+             ELSE 0
+           END AS starts_island
+    FROM previous
+  ),
+  islands AS (
+    SELECT *,
+           SUM(starts_island) OVER (
+             PARTITION BY room_id ORDER BY start_day, booking_id
+             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS island_no
+    FROM flagged
+  )
+  SELECT room_id, MIN(start_day) AS occupied_from, MAX(end_day) AS occupied_to,
+         COUNT(*) AS bookings_merged
+  FROM islands
+  GROUP BY room_id, island_no
+  ORDER BY room_id, occupied_from;
+  ```
+
+  **Expected result**
+
+  | room_id | occupied_from | occupied_to | bookings_merged |
+  | --- | --- | --- | --- |
+  | 10 | 2026-03-01 | 2026-03-14 | 4 |
+  | 10 | 2026-03-16 | 2026-03-17 | 1 |
+  | 20 | 2026-03-01 | 2026-03-02 | 1 |
+
+  **Explanation:** Comparing with the **maximum** earlier end, rather than just the previous row's end, handles the short booking nested inside 1–10 March. The following booking on 9–12 March therefore joins the same period, as does the touching one on 13–14 March. Adding 1 to a date works in DuckDB and PostgreSQL; in MySQL 8 use `DATE_ADD(max_previous_end, INTERVAL 1 DAY)` and cast the MAX back to DATE if needed.
+
+### Window functions
+
+<a id="sql-s4"></a>
+
+- [ ] **S4** · [Carry forward the last known category](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/38-deloitte-last-not-null-value.md) · Medium · Forward fill, window frames
+
+  **Question:** A spreadsheet-style export, `ledger(store_id, line_no, category, amount)`, lists a category only on the first line of each group. Fill each missing category from the latest earlier non-null category of the same store. Leave leading gaps null.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE ledger(store_id INT, line_no INT, category VARCHAR, amount INT);
+  INSERT INTO ledger VALUES
+  (1,1,NULL,5),(1,2,'Food',10),(1,3,NULL,20),(1,4,'Toys',30),(1,5,NULL,40),
+  (2,1,NULL,7),(2,2,'Food',9);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH grouped AS (
+    SELECT *,
+           COUNT(category) OVER (
+             PARTITION BY store_id ORDER BY line_no
+             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS fill_group
+    FROM ledger
+  )
+  SELECT store_id, line_no,
+         MAX(category) OVER (PARTITION BY store_id, fill_group) AS filled_category,
+         amount
+  FROM grouped
+  ORDER BY store_id, line_no;
+  ```
+
+  **Expected result**
+
+  | store_id | line_no | filled_category | amount |
+  | --- | --- | --- | --- |
+  | 1 | 1 | NULL | 5 |
+  | 1 | 2 | Food | 10 |
+  | 1 | 3 | Food | 20 |
+  | 1 | 4 | Toys | 30 |
+  | 1 | 5 | Toys | 40 |
+  | 2 | 1 | NULL | 7 |
+  | 2 | 2 | Food | 9 |
+
+  **Explanation:** `COUNT(category)` ignores nulls and increases only when a new category appears, so every filled value and the rows after it share one group. Group 0 contains only leading nulls. Partitioning by store stops one store's category leaking into another. This works in PostgreSQL and MySQL 8; DuckDB and BigQuery also offer `IGNORE NULLS` on functions such as `last_value`; the grouping method above is more portable.
+
+<a id="sql-s22"></a>
+
+- [ ] **S22** · [Build a customer history dimension](https://github.com/faizanxmulla/Fischer-Morrow-Market-Analytics/blob/main/SQL%20scripts/2-data-cleaning.sql) · Hard · SCD Type 2, LEAD, validity intervals
+
+  **Question:** `customer_updates(update_id, customer_id, updated_on, segment)` records customer segments over time. Some updates repeat the segment that was already in effect. Produce a Type 2 history containing only true changes: each version is valid from its update date until the next change (exclusive). Mark the latest version with a null end date and `is_current = 1`. Assume one update per customer per day.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE customer_updates(update_id INT, customer_id INT, updated_on DATE, segment VARCHAR);
+  INSERT INTO customer_updates VALUES
+  (1,1,'2026-01-01','new'),
+  (2,1,'2026-01-10','new'),
+  (3,1,'2026-02-01','active'),
+  (4,1,'2026-03-01','new'),
+  (5,2,'2026-01-05','active');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH compared AS (
+    SELECT *,
+           LAG(segment) OVER (PARTITION BY customer_id ORDER BY updated_on, update_id) AS previous_segment,
+           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_on, update_id) AS rn
+    FROM customer_updates
+  ),
+  changes AS (
+    SELECT *
+    FROM compared
+    WHERE rn = 1 OR segment <> previous_segment
+  ),
+  versions AS (
+    SELECT customer_id, segment,
+           updated_on AS valid_from,
+           LEAD(updated_on) OVER (PARTITION BY customer_id ORDER BY updated_on, update_id) AS valid_to
+    FROM changes
+  )
+  SELECT customer_id, segment, valid_from, valid_to,
+         CASE WHEN valid_to IS NULL THEN 1 ELSE 0 END AS is_current
+  FROM versions
+  ORDER BY customer_id, valid_from;
+  ```
+
+  **Expected result**
+
+  | customer_id | segment | valid_from | valid_to | is_current |
+  | --- | --- | --- | --- | --- |
+  | 1 | new | 2026-01-01 | 2026-02-01 | 0 |
+  | 1 | active | 2026-02-01 | 2026-03-01 | 0 |
+  | 1 | new | 2026-03-01 | NULL | 1 |
+  | 2 | active | 2026-01-05 | NULL | 1 |
+
+  **Explanation:** Remove repeated values **before** computing the end dates; otherwise 10 January would split customer 1's first version. Returning to an earlier segment (here, `new` again in March) creates a new version. Join facts with `fact_date >= valid_from AND (fact_date < valid_to OR valid_to IS NULL)`. If segments themselves can be null, use a null-safe comparison. This exercise extends the loyalty-membership ambiguity noted in the linked retail analysis; the SCD pattern itself is standard analytics engineering. Works in PostgreSQL and MySQL 8.
+
+### Running totals
+
+<a id="sql-s5"></a>
+
+- [ ] **S5** · [Compute month-to-date totals that reset](https://github.com/faizanxmulla/sql-portfolio/blob/main/interview-query-solutions/Hard/25-cumulative-reset.sql) · Medium · Running totals, periodic reset
+
+  **Question:** `signups(user_id, signup_date)` may contain several users on the same day. Return one row per day that has signups, with that day's count and the month-to-date count, which restarts at the beginning of every calendar month.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE signups(user_id INT, signup_date DATE);
+  INSERT INTO signups VALUES
+  (1,'2026-01-30'),(2,'2026-01-30'),(3,'2026-01-31'),
+  (4,'2026-02-01'),(5,'2026-02-03'),(6,'2026-02-03'),(7,'2026-02-03');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH daily AS (
+    SELECT signup_date, COUNT(*) AS new_users
+    FROM signups
+    GROUP BY signup_date
+  )
+  SELECT signup_date, new_users,
+         SUM(new_users) OVER (
+           PARTITION BY EXTRACT(YEAR FROM signup_date), EXTRACT(MONTH FROM signup_date)
+           ORDER BY signup_date
+           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+         ) AS month_to_date
+  FROM daily
+  ORDER BY signup_date;
+  ```
+
+  **Expected result**
+
+  | signup_date | new_users | month_to_date |
+  | --- | --- | --- |
+  | 2026-01-30 | 2 | 2 |
+  | 2026-01-31 | 1 | 3 |
+  | 2026-02-01 | 1 | 1 |
+  | 2026-02-03 | 3 | 4 |
+
+  **Explanation:** Aggregate to one row per day before accumulating, otherwise a report across users would show several partial totals for the same day. Partitioning by both year and month keeps January 2026 separate from January 2027. Works in PostgreSQL and MySQL 8.
+
+<a id="sql-s6"></a>
+
+- [ ] **S6** · [Find the smallest set of products making 80% of revenue](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/05-pareto-principle-implementation.md) · Medium · Pareto analysis, cumulative share
+
+  **Question:** Given `product_revenue(product_id, revenue)` with non-negative revenue, order products from highest to lowest revenue (break ties by `product_id`). Return the shortest prefix whose cumulative revenue reaches at least 80% of the total, including the product that crosses the threshold.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE product_revenue(product_id INT, revenue DECIMAL(10,2));
+  INSERT INTO product_revenue VALUES
+  (1,500),(2,200),(3,150),(4,100),(5,50);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH ranked AS (
+    SELECT product_id, revenue,
+           SUM(revenue) OVER (
+             ORDER BY revenue DESC, product_id
+             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS cumulative_revenue,
+           SUM(revenue) OVER () AS total_revenue
+    FROM product_revenue
+  )
+  SELECT product_id, revenue,
+         ROUND(100.0 * cumulative_revenue / NULLIF(total_revenue, 0), 1) AS cumulative_pct
+  FROM ranked
+  WHERE cumulative_revenue - revenue < 0.8 * total_revenue
+  ORDER BY revenue DESC, product_id;
+  ```
+
+  **Expected result**
+
+  | product_id | revenue | cumulative_pct |
+  | --- | --- | --- |
+  | 1 | 500.0 | 50.0 |
+  | 2 | 200.0 | 70.0 |
+  | 3 | 150.0 | 85.0 |
+
+  **Explanation:** Testing the cumulative revenue *before* adding the current product keeps the item that first crosses 80%. Here the first two products reach 70%, so the third is also needed. Filtering on `cumulative <= 80%` would leave the set short of the target. Works in PostgreSQL and MySQL 8.
+
+### Top-N per group
+
+<a id="sql-s7"></a>
+
+- [ ] **S7** · [Report the top two regions by revenue and group the rest](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%238%20-%20Fresh%20Segments/3.%20Segment-Analysis.md) · Hard · Top-N per group with an "Other" bucket
+
+  **Question:** A dashboard chart needs at most three series per month. From `regional_sales(month_start, region, revenue)`, keep the two highest-revenue regions in each month (break ties alphabetically by region) and combine all remaining regions into one row named `Other`. Return revenue and percentage of that month's total. Assume no real region is named `Other`.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE regional_sales(month_start DATE, region VARCHAR, revenue INT);
+  INSERT INTO regional_sales VALUES
+  ('2026-01-01','North',100),('2026-01-01','North',100),
+  ('2026-01-01','South',150),('2026-01-01','East',150),
+  ('2026-01-01','West',100),
+  ('2026-02-01','North',80),('2026-02-01','South',20);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH totals AS (
+    SELECT month_start, region, SUM(revenue) AS revenue
+    FROM regional_sales
+    GROUP BY month_start, region
+  ),
+  ranked AS (
+    SELECT *,
+           ROW_NUMBER() OVER (
+             PARTITION BY month_start ORDER BY revenue DESC, region
+           ) AS rn
+    FROM totals
+  ),
+  bucketed AS (
+    SELECT month_start,
+           CASE WHEN rn <= 2 THEN region ELSE 'Other' END AS series,
+           MIN(CASE WHEN rn <= 2 THEN rn ELSE 3 END) AS sort_order,
+           SUM(revenue) AS revenue
+    FROM ranked
+    GROUP BY month_start, CASE WHEN rn <= 2 THEN region ELSE 'Other' END
+  )
+  SELECT month_start, series, revenue,
+         ROUND(100.0 * revenue / NULLIF(SUM(revenue) OVER (PARTITION BY month_start), 0), 1) AS pct
+  FROM bucketed
+  ORDER BY month_start, sort_order;
+  ```
+
+  **Expected result**
+
+  | month_start | series | revenue | pct |
+  | --- | --- | --- | --- |
+  | 2026-01-01 | North | 200 | 33.3 |
+  | 2026-01-01 | East | 150 | 25.0 |
+  | 2026-01-01 | Other | 250 | 41.7 |
+  | 2026-02-01 | North | 80 | 80.0 |
+  | 2026-02-01 | South | 20 | 20.0 |
+
+  **Explanation:** `ROW_NUMBER` caps the chart at two named regions even when South and East tie; use `DENSE_RANK` instead if every tie must be shown. Keeping an `Other` bucket preserves the monthly total. February has only two regions, so it produces no empty `Other` row. Works in PostgreSQL and MySQL 8.
+
+### Retention and cohorts
+
+<a id="sql-s8"></a>
+
+- [ ] **S8** · [Build a monthly cohort retention matrix](https://github.com/faizanxmulla/sql-portfolio/blob/main/interview-query-solutions/Hard/19-annual-retention.sql) · Hard · Cohorts, retention matrix, incomplete periods
+
+  **Question:** Using `purchases(customer_id, purchase_date)`, define each customer's cohort as the month of their first purchase. For every cohort and for ages 0, 1 and 2 months, return the cohort size and the number and percentage of customers who purchased in that exact month. Data is complete through 2026-03-31; omit ages that would fall after March 2026, but show zero for observable months with no returning customers. Each row of `ages` lists the ages to report.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE purchases(customer_id INT, purchase_date DATE);
+  CREATE TABLE ages(age INT);
+  INSERT INTO ages VALUES (0),(1),(2);
+  INSERT INTO purchases VALUES
+  (1,'2026-01-03'),(1,'2026-01-20'),(1,'2026-02-02'),(1,'2026-03-04'),
+  (2,'2026-01-15'),(2,'2026-03-10'),
+  (3,'2026-02-01'),(3,'2026-02-05'),
+  (4,'2026-03-07');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH activity AS (
+    SELECT DISTINCT customer_id,
+           CAST(EXTRACT(YEAR FROM purchase_date) * 12 + EXTRACT(MONTH FROM purchase_date) AS INT) AS month_no
+    FROM purchases
+    WHERE purchase_date < DATE '2026-04-01'
+  ),
+  cohorts AS (
+    SELECT customer_id, MIN(month_no) AS cohort_no
+    FROM activity
+    GROUP BY customer_id
+  ),
+  grid AS (
+    SELECT c.cohort_no, a.age, COUNT(*) AS cohort_size
+    FROM cohorts c
+    CROSS JOIN ages a
+    WHERE c.cohort_no + a.age <= 2026 * 12 + 3
+    GROUP BY c.cohort_no, a.age
+  ),
+  retained AS (
+    SELECT c.cohort_no, a.month_no - c.cohort_no AS age,
+           COUNT(DISTINCT c.customer_id) AS customers
+    FROM cohorts c
+    JOIN activity a ON a.customer_id = c.customer_id
+    GROUP BY c.cohort_no, a.month_no - c.cohort_no
+  )
+  SELECT CAST(FLOOR((g.cohort_no - 1) / 12.0) AS INT) AS cohort_year,
+         CAST(g.cohort_no - 12 * FLOOR((g.cohort_no - 1) / 12.0) AS INT) AS cohort_month,
+         g.age, g.cohort_size,
+         COALESCE(r.customers, 0) AS retained,
+         ROUND(100.0 * COALESCE(r.customers, 0) / g.cohort_size, 1) AS retained_pct
+  FROM grid g
+  LEFT JOIN retained r
+    ON r.cohort_no = g.cohort_no AND r.age = g.age
+  ORDER BY g.cohort_no, g.age;
+  ```
+
+  **Expected result**
+
+  | cohort_year | cohort_month | age | cohort_size | retained | retained_pct |
+  | --- | --- | --- | --- | --- | --- |
+  | 2026 | 1 | 0 | 2 | 2 | 100.0 |
+  | 2026 | 1 | 1 | 2 | 1 | 50.0 |
+  | 2026 | 1 | 2 | 2 | 2 | 100.0 |
+  | 2026 | 2 | 0 | 1 | 1 | 100.0 |
+  | 2026 | 2 | 1 | 1 | 0 | 0.0 |
+  | 2026 | 3 | 0 | 1 | 1 | 100.0 |
+
+  **Explanation:** The month number `year * 12 + month` makes age easy to compute across December–January boundaries. The cross join creates every observable cohort–age pair, which distinguishes a true 0% (February cohort in March) from a future period that has not happened yet. A customer can return in month 2 without buying in month 1; this is classic retention, not consecutive retention. Works in PostgreSQL and MySQL 8.
+
+<a id="sql-s9"></a>
+
+- [ ] **S9** · [Measure immediate churn after a free trial](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%233%20-%20Foodie%20Fi/2.%20Data-Analysis.md) · Medium · Subscription transitions, LEAD
+
+  **Question:** `plan_changes(change_id, customer_id, changed_on, plan_name)` logs each subscription change. Among customers whose first plan was `trial`, classify the next change as `paid` (any plan other than `trial` or `cancelled`), `cancelled`, or `still_pending` if there is no later change. Return the count and percentage for each outcome.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE plan_changes(change_id INT, customer_id INT, changed_on DATE, plan_name VARCHAR);
+  INSERT INTO plan_changes VALUES
+  (1,1,'2026-01-01','trial'),(2,1,'2026-01-08','basic'),(3,1,'2026-02-01','cancelled'),
+  (4,2,'2026-01-02','trial'),(5,2,'2026-01-09','cancelled'),
+  (6,3,'2026-01-03','trial'),
+  (7,4,'2026-01-04','trial'),(8,4,'2026-01-11','pro'),
+  (9,5,'2026-01-05','basic');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH ordered AS (
+    SELECT customer_id, plan_name,
+           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY changed_on, change_id) AS rn,
+           LEAD(plan_name) OVER (PARTITION BY customer_id ORDER BY changed_on, change_id) AS next_plan
+    FROM plan_changes
+  ),
+  outcomes AS (
+    SELECT customer_id,
+           CASE
+             WHEN next_plan IS NULL THEN 'still_pending'
+             WHEN next_plan = 'cancelled' THEN 'cancelled'
+             ELSE 'paid'
+           END AS outcome
+    FROM ordered
+    WHERE rn = 1 AND plan_name = 'trial'
+  )
+  SELECT outcome, COUNT(*) AS customers,
+         ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct
+  FROM outcomes
+  GROUP BY outcome
+  ORDER BY outcome;
+  ```
+
+  **Expected result**
+
+  | outcome | customers | pct |
+  | --- | --- | --- |
+  | cancelled | 1 | 25.0 |
+  | paid | 2 | 50.0 |
+  | still_pending | 1 | 25.0 |
+
+  **Explanation:** Only the first transition after the trial matters: customer 1 paid and cancelled later, so they count as `paid`. Pending trials remain a separate group; for a mature conversion rate, restrict the input to customers whose trial period has fully ended. `SUM(COUNT(*)) OVER ()` totals the grouped counts. Works in PostgreSQL and MySQL 8.
+
+### Funnels
+
+<a id="sql-s10"></a>
+
+- [ ] **S10** · [Measure an ordered checkout funnel within seven days](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%236%20-%20Clique%20Bait/3.%20Product-Funnel-Analysis.md) · Hard · Ordered funnel, conversion window
+
+  **Question:** `user_events(event_id, user_id, event_name, event_ts)` records `view`, `cart` and `purchase` events. Count users who viewed, then users who added to cart after their first view, then users who purchased after such a cart event. Both later steps must occur strictly after the preceding step and within seven days of the first view. Report each stage's users, the percentage of viewers, and the step-to-step conversion.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE user_events(event_id INT, user_id INT, event_name VARCHAR, event_ts TIMESTAMP);
+  INSERT INTO user_events VALUES
+  (1,1,'view','2026-04-01 09:00'),(2,1,'cart','2026-04-01 09:05'),(3,1,'purchase','2026-04-01 09:10'),
+  (4,2,'view','2026-04-01 10:00'),(5,2,'cart','2026-04-02 10:00'),
+  (6,3,'purchase','2026-04-01 08:00'),(7,3,'view','2026-04-01 11:00'),
+  (8,4,'view','2026-04-01 12:00'),(9,4,'cart','2026-04-03 12:00'),(10,4,'purchase','2026-04-09 12:00'),
+  (11,5,'cart','2026-04-01 12:00');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH views AS (
+    SELECT user_id, MIN(event_ts) AS view_ts
+    FROM user_events
+    WHERE event_name = 'view'
+    GROUP BY user_id
+  ),
+  carts AS (
+    SELECT v.user_id, v.view_ts, MIN(e.event_ts) AS cart_ts
+    FROM views v
+    JOIN user_events e
+      ON e.user_id = v.user_id
+     AND e.event_name = 'cart'
+     AND e.event_ts > v.view_ts
+     AND e.event_ts <= v.view_ts + INTERVAL '7 days'
+    GROUP BY v.user_id, v.view_ts
+  ),
+  bought AS (
+    SELECT DISTINCT c.user_id
+    FROM carts c
+    JOIN user_events e
+      ON e.user_id = c.user_id
+     AND e.event_name = 'purchase'
+     AND e.event_ts > c.cart_ts
+     AND e.event_ts <= c.view_ts + INTERVAL '7 days'
+  ),
+  stages AS (
+    SELECT 1 AS stage_no, 'view' AS stage, COUNT(*) AS users FROM views
+    UNION ALL
+    SELECT 2, 'cart', COUNT(*) FROM carts
+    UNION ALL
+    SELECT 3, 'purchase', COUNT(*) FROM bought
+  )
+  SELECT stage, users,
+         ROUND(100.0 * users / NULLIF(FIRST_VALUE(users) OVER (ORDER BY stage_no), 0), 1) AS pct_of_viewers,
+         ROUND(100.0 * users / NULLIF(LAG(users) OVER (ORDER BY stage_no), 0), 1) AS pct_of_previous
+  FROM stages
+  ORDER BY stage_no;
+  ```
+
+  **Expected result**
+
+  | stage | users | pct_of_viewers | pct_of_previous |
+  | --- | --- | --- | --- |
+  | view | 4 | 100.0 | NULL |
+  | cart | 3 | 75.0 | 75.0 |
+  | purchase | 1 | 25.0 | 33.3 |
+
+  **Explanation:** Each step is anchored to the preceding one, so user 3's purchase before viewing and user 4's late purchase do not count. Taking the earliest valid time at each step leaves the most room for later steps; it is sufficient when any later completion counts. PostgreSQL uses the same syntax. In MySQL 8, write `DATE_ADD(v.view_ts, INTERVAL 7 DAY)`.
+
+<a id="sql-s11"></a>
+
+- [ ] **S11** · [Compare first-touch and last-touch attribution](https://github.com/faizanxmulla/sql-portfolio/blob/main/interview-query-solutions/Medium/39-attribution-rules.sql) · Hard · Marketing attribution, conditional ranking
+
+  **Question:** `touches(touch_id, user_id, channel, touched_at)` records marketing contacts, and `conversions(user_id, converted_at)` has at most one conversion per user. For each channel, count how many conversions it receives under first-touch and last-touch attribution. Consider only touches before the conversion and no more than 30 days earlier. Report conversions with no eligible touch as `unattributed`.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE touches(touch_id INT, user_id INT, channel VARCHAR, touched_at TIMESTAMP);
+  CREATE TABLE conversions(user_id INT, converted_at TIMESTAMP);
+  INSERT INTO touches VALUES
+  (1,1,'search','2026-05-01 10:00'),(2,1,'email','2026-05-03 10:00'),(3,1,'social','2026-05-05 10:00'),
+  (4,2,'search','2026-05-02 09:00'),
+  (5,3,'social','2026-03-01 09:00');
+  INSERT INTO conversions VALUES
+  (1,'2026-05-04 10:00'),(2,'2026-05-04 11:00'),(3,'2026-05-04 12:00');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH eligible AS (
+    SELECT c.user_id, t.channel,
+           ROW_NUMBER() OVER (
+             PARTITION BY c.user_id
+             ORDER BY CASE WHEN t.touch_id IS NULL THEN 1 ELSE 0 END, t.touched_at, t.touch_id
+           ) AS first_rn,
+           ROW_NUMBER() OVER (
+             PARTITION BY c.user_id
+             ORDER BY CASE WHEN t.touch_id IS NULL THEN 1 ELSE 0 END, t.touched_at DESC, t.touch_id DESC
+           ) AS last_rn
+    FROM conversions c
+    LEFT JOIN touches t
+      ON t.user_id = c.user_id
+     AND t.touched_at < c.converted_at
+     AND t.touched_at >= c.converted_at - INTERVAL '30 days'
+  ),
+  credited AS (
+    SELECT COALESCE(channel, 'unattributed') AS channel,
+           CASE WHEN first_rn = 1 THEN 1 ELSE 0 END AS first_credit,
+           CASE WHEN last_rn = 1 THEN 1 ELSE 0 END AS last_credit
+    FROM eligible
+  )
+  SELECT channel,
+         SUM(first_credit) AS first_touch_conversions,
+         SUM(last_credit) AS last_touch_conversions
+  FROM credited
+  GROUP BY channel
+  HAVING SUM(first_credit) > 0 OR SUM(last_credit) > 0
+  ORDER BY channel;
+  ```
+
+  **Expected result**
+
+  | channel | first_touch_conversions | last_touch_conversions |
+  | --- | --- | --- |
+  | email | 0 | 1 |
+  | search | 2 | 1 |
+  | unattributed | 1 | 1 |
+
+  **Explanation:** The time limits sit in the `ON` clause so conversions without eligible touches survive the left join. The social touch after user 1 converted is ignored. Both columns must sum to the total number of conversions, a useful reconciliation check. In MySQL 8, use `DATE_SUB(c.converted_at, INTERVAL 30 DAY)`.
+
+### Self-joins
+
+<a id="sql-s12"></a>
+
+- [ ] **S12** · [Find products frequently bought together](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/13-recommendation-system.md) · Medium · Self-join, market basket
+
+  **Question:** `order_lines(order_id, product_id)` can contain the same product more than once in an order. Return each unordered pair of different products that appeared together, the number of distinct orders containing both, and that count as a percentage of orders containing the first product. Sort by pair frequency descending.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE order_lines(order_id INT, product_id INT);
+  INSERT INTO order_lines VALUES
+  (1,10),(1,20),(1,20),(1,30),
+  (2,10),(2,20),
+  (3,10),
+  (4,20),(4,30);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH items AS (
+    SELECT DISTINCT order_id, product_id
+    FROM order_lines
+  ),
+  product_orders AS (
+    SELECT product_id, COUNT(*) AS orders
+    FROM items
+    GROUP BY product_id
+  ),
+  pairs AS (
+    SELECT a.product_id AS product_a, b.product_id AS product_b,
+           COUNT(*) AS orders_together
+    FROM items a
+    JOIN items b
+      ON a.order_id = b.order_id
+     AND a.product_id < b.product_id
+    GROUP BY a.product_id, b.product_id
+  )
+  SELECT p.product_a, p.product_b, p.orders_together,
+         ROUND(100.0 * p.orders_together / po.orders, 1) AS pct_of_a_orders
+  FROM pairs p
+  JOIN product_orders po ON po.product_id = p.product_a
+  ORDER BY p.orders_together DESC, p.product_a, p.product_b;
+  ```
+
+  **Expected result**
+
+  | product_a | product_b | orders_together | pct_of_a_orders |
+  | --- | --- | --- | --- |
+  | 10 | 20 | 2 | 66.7 |
+  | 20 | 30 | 2 | 66.7 |
+  | 10 | 30 | 1 | 33.3 |
+
+  **Explanation:** Deduplicating first makes each pair count once per order. The `<` condition removes self-pairs and mirrored duplicates such as (20, 10). The percentage is the directional confidence of the association; swap the join to measure confidence from the second product's side. Works in PostgreSQL and MySQL 8.
+
+### Date handling
+
+<a id="sql-s13"></a>
+
+- [ ] **S13** · [Calculate ticket resolution time in business days](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/medium-complex-sql-questions-playlist/02-find-business-days.md) · Hard · Recursive CTE, business days, holidays
+
+  **Question:** `tickets(ticket_id, created_on, resolved_on)` and `holidays(holiday_date)` are given. For each resolved ticket, count the business days **after** the creation date up to and including the resolution date, excluding Saturdays, Sundays and holidays. Return null for unresolved tickets and zero if the ticket was resolved on the day it was created.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE tickets(ticket_id INT, created_on DATE, resolved_on DATE);
+  CREATE TABLE holidays(holiday_date DATE PRIMARY KEY);
+  INSERT INTO tickets VALUES
+  (1,'2026-01-02','2026-01-06'),
+  (2,'2026-01-06','2026-01-06'),
+  (3,'2026-01-07',NULL),
+  (4,'2026-01-09','2026-01-11');
+  INSERT INTO holidays VALUES ('2026-01-05');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH RECURSIVE days AS (
+    SELECT ticket_id,
+           CAST(created_on + 1 AS DATE) AS day,
+           resolved_on
+    FROM tickets
+    WHERE resolved_on > created_on
+    UNION ALL
+    SELECT ticket_id, CAST(day + 1 AS DATE), resolved_on
+    FROM days
+    WHERE day < resolved_on
+  ),
+  business AS (
+    SELECT d.ticket_id, COUNT(*) AS business_days
+    FROM days d
+    WHERE EXTRACT(ISODOW FROM d.day) BETWEEN 1 AND 5
+      AND NOT EXISTS (
+        SELECT 1 FROM holidays h WHERE h.holiday_date = d.day
+      )
+    GROUP BY d.ticket_id
+  )
+  SELECT t.ticket_id,
+         CASE WHEN t.resolved_on IS NULL THEN NULL
+              ELSE COALESCE(b.business_days, 0)
+         END AS business_days
+  FROM tickets t
+  LEFT JOIN business b ON b.ticket_id = t.ticket_id
+  ORDER BY t.ticket_id;
+  ```
+
+  **Expected result**
+
+  | ticket_id | business_days |
+  | --- | --- |
+  | 1 | 1 |
+  | 2 | 0 |
+  | 3 | NULL |
+  | 4 | 0 |
+
+  **Explanation:** Ticket 1 was opened on Friday 2 January 2026; Monday the 5th is a holiday, so only Tuesday counts. A shared calendar dimension is usually faster than generating days per ticket in a recurring report. DuckDB and PostgreSQL support `ISODOW` (PostgreSQL: `EXTRACT(ISODOW FROM day)`). MySQL 8 needs `DATE_ADD(day, INTERVAL 1 DAY)` and can use `WEEKDAY(day) < 5`, where Monday is 0.
+
+<a id="sql-s14"></a>
+
+- [ ] **S14** · [Fill missing quarters for every store](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/21-find-missing-quarter.md) · Medium · Date spine, cross join, missing periods
+
+  **Question:** `store_sales(store_id, sale_quarter, amount)` records zero or more sales per store and quarter. The `quarters` table lists every quarter in the reporting year. Return every store–quarter combination for the stores in `stores`, including stores with no sales at all, with total amount set to 0 and a flag showing whether any sales record exists.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE stores(store_id VARCHAR);
+  CREATE TABLE quarters(sale_quarter VARCHAR);
+  CREATE TABLE store_sales(store_id VARCHAR, sale_quarter VARCHAR, amount INT);
+  INSERT INTO stores VALUES ('S1'),('S2'),('S3');
+  INSERT INTO quarters VALUES ('Q1'),('Q2'),('Q3');
+  INSERT INTO store_sales VALUES
+  ('S1','Q1',100),('S1','Q1',50),('S1','Q3',0),
+  ('S2','Q2',200);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH sales AS (
+    SELECT store_id, sale_quarter, SUM(amount) AS amount, COUNT(*) AS records
+    FROM store_sales
+    GROUP BY store_id, sale_quarter
+  )
+  SELECT st.store_id, q.sale_quarter,
+         COALESCE(s.amount, 0) AS amount,
+         CASE WHEN s.records IS NULL THEN 'missing' ELSE 'reported' END AS status
+  FROM stores st
+  CROSS JOIN quarters q
+  LEFT JOIN sales s
+    ON s.store_id = st.store_id
+   AND s.sale_quarter = q.sale_quarter
+  ORDER BY st.store_id, q.sale_quarter;
+  ```
+
+  **Expected result**
+
+  | store_id | sale_quarter | amount | status |
+  | --- | --- | --- | --- |
+  | S1 | Q1 | 150 | reported |
+  | S1 | Q2 | 0 | missing |
+  | S1 | Q3 | 0 | reported |
+  | S2 | Q1 | 0 | missing |
+  | S2 | Q2 | 200 | reported |
+  | S2 | Q3 | 0 | missing |
+  | S3 | Q1 | 0 | missing |
+  | S3 | Q2 | 0 | missing |
+  | S3 | Q3 | 0 | missing |
+
+  **Explanation:** Taking stores and quarters from reference tables also includes S3, which has no sales. Pre-aggregating keeps one row per combination. The status flag separates S1's reported zero in Q3 from a quarter that never reported. Works in PostgreSQL and MySQL 8.
+
+### Pivoting
+
+<a id="sql-s15"></a>
+
+- [ ] **S15** · [Unpivot quarterly targets and compare with actuals](https://github.com/faizanxmulla/sql-portfolio/blob/main/interview-query-solutions/Medium/21-departmental-spend-by-quarter.sql) · Medium · Unpivot with UNION ALL, conditional aggregation
+
+  **Question:** Finance sends targets in wide format: `targets(team, q1, q2, q3)`. Actual results are in long format: `actuals(team, quarter_no, revenue)`. Convert the targets to long format and, for teams with targets, show each quarter's target, actual revenue (0 if none) and variance.Include only teams present in `targets`.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE targets(team VARCHAR, q1 INT, q2 INT, q3 INT);
+  CREATE TABLE actuals(team VARCHAR, quarter_no INT, revenue INT);
+  INSERT INTO targets VALUES ('A',100,120,150),('B',80,90,100);
+  INSERT INTO actuals VALUES
+  ('A',1,60),('A',1,50),('A',2,100),
+  ('B',1,80),('B',3,130),('C',1,500);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH target_long AS (
+    SELECT team, 1 AS quarter_no, q1 AS target FROM targets
+    UNION ALL
+    SELECT team, 2, q2 FROM targets
+    UNION ALL
+    SELECT team, 3, q3 FROM targets
+  ),
+  actual_totals AS (
+    SELECT team, quarter_no, SUM(revenue) AS revenue
+    FROM actuals
+    GROUP BY team, quarter_no
+  )
+  SELECT t.team, t.quarter_no, t.target,
+         COALESCE(a.revenue, 0) AS actual,
+         COALESCE(a.revenue, 0) - t.target AS variance
+  FROM target_long t
+  LEFT JOIN actual_totals a
+    ON a.team = t.team AND a.quarter_no = t.quarter_no
+  ORDER BY t.team, t.quarter_no;
+  ```
+
+  **Expected result**
+
+  | team | quarter_no | target | actual | variance |
+  | --- | --- | --- | --- | --- |
+  | A | 1 | 100 | 110 | 10 |
+  | A | 2 | 120 | 100 | -20 |
+  | A | 3 | 150 | 0 | -150 |
+  | B | 1 | 80 | 80 | 0 |
+  | B | 2 | 90 | 0 | -90 |
+  | B | 3 | 100 | 130 | 30 |
+
+  **Explanation:** `UNION ALL` turns each wide column into rows without dropping equal values, which `UNION` could do. Actuals are aggregated before joining so team A's two Q1 rows don't duplicate the target. DuckDB also has `UNPIVOT`; this version works in PostgreSQL and MySQL 8. To pivot a metric back into columns, use `SUM(CASE WHEN quarter_no = 1 THEN ... END)`.
+
+<a id="sql-s16"></a>
+
+- [ ] **S16** · [Report subscriber counts by plan at month end](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%233%20-%20Foodie%20Fi/2.%20Data-Analysis.md) · Medium · Point-in-time snapshot, pivoting
+
+  **Question:** Using `subscription_log(log_id, customer_id, effective_on, plan_name)`, find each customer's plan at the end of every month listed in `month_ends`. Pivot the result so each month has one row with counts for `basic`, `pro` and `cancelled`. Customers with no subscription yet are not counted. If two changes share a date, the higher `log_id` wins.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE subscription_log(log_id INT, customer_id INT, effective_on DATE, plan_name VARCHAR);
+  CREATE TABLE month_ends(month_end DATE);
+  INSERT INTO month_ends VALUES ('2026-01-31'),('2026-02-28'),('2026-03-31');
+  INSERT INTO subscription_log VALUES
+  (1,1,'2026-01-10','basic'),
+  (2,1,'2026-02-28','pro'),
+  (3,1,'2026-02-28','cancelled'),
+  (4,2,'2026-02-01','pro'),
+  (5,2,'2026-03-05','basic');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH ranked AS (
+    SELECT m.month_end, s.customer_id, s.plan_name,
+           ROW_NUMBER() OVER (
+             PARTITION BY m.month_end, s.customer_id
+             ORDER BY s.effective_on DESC, s.log_id DESC
+           ) AS rn
+    FROM month_ends m
+    JOIN subscription_log s ON s.effective_on <= m.month_end
+  ),
+  snapshot AS (
+    SELECT month_end, customer_id, plan_name
+    FROM ranked
+    WHERE rn = 1
+  )
+  SELECT m.month_end,
+         COALESCE(SUM(CASE WHEN s.plan_name = 'basic' THEN 1 ELSE 0 END), 0) AS basic,
+         COALESCE(SUM(CASE WHEN s.plan_name = 'pro' THEN 1 ELSE 0 END), 0) AS pro,
+         COALESCE(SUM(CASE WHEN s.plan_name = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled
+  FROM month_ends m
+  LEFT JOIN snapshot s ON s.month_end = m.month_end
+  GROUP BY m.month_end
+  ORDER BY m.month_end;
+  ```
+
+  **Expected result**
+
+  | month_end | basic | pro | cancelled |
+  | --- | --- | --- | --- |
+  | 2026-01-31 | 1 | 0 | 0 |
+  | 2026-02-28 | 0 | 1 | 1 |
+  | 2026-03-31 | 1 | 0 | 1 |
+
+  **Explanation:** This builds an as-of snapshot: the ranking partition includes the reporting month, so the same customer's history is evaluated separately for each month end. Filtering future changes happens before ranking. Works in PostgreSQL and MySQL 8; PostgreSQL also allows `COUNT(*) FILTER (WHERE ...)`.
+
+### Deduplication
+
+<a id="sql-s17"></a>
+
+- [ ] **S17** · [Merge duplicate customer profiles by normalized email](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/65-itc-infotech-remove-duplicates.md) · Medium · Deduplication, entity resolution, COALESCE
+
+  **Question:** `customer_profiles(profile_id, email, phone, city, updated_at)` contains repeated profiles. Treat emails that match after trimming spaces and lowercasing as the same customer. Return one profile per normalized email: keep the most recently updated `profile_id` (higher ID breaks ties), but for phone and city use the most recent **non-null** value available across that customer's profiles.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE customer_profiles(profile_id INT, email VARCHAR, phone VARCHAR, city VARCHAR, updated_at TIMESTAMP);
+  INSERT INTO customer_profiles VALUES
+  (1,'Asha@Example.com','111','Pune','2026-01-01'),
+  (2,' asha@example.com ',NULL,'Mumbai','2026-02-01'),
+  (3,'ASHA@example.com','222',NULL,'2026-01-15'),
+  (4,'ravi@example.com',NULL,NULL,'2026-01-10'),
+  (5,'ravi@example.com ',NULL,'Delhi','2025-12-01');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH normalized AS (
+    SELECT *, LOWER(TRIM(email)) AS email_key
+    FROM customer_profiles
+  ),
+  ranked AS (
+    SELECT *,
+           ROW_NUMBER() OVER (
+             PARTITION BY email_key ORDER BY updated_at DESC, profile_id DESC
+           ) AS profile_rn,
+           ROW_NUMBER() OVER (
+             PARTITION BY email_key
+             ORDER BY CASE WHEN phone IS NULL THEN 1 ELSE 0 END, updated_at DESC, profile_id DESC
+           ) AS phone_rn,
+           ROW_NUMBER() OVER (
+             PARTITION BY email_key
+             ORDER BY CASE WHEN city IS NULL THEN 1 ELSE 0 END, updated_at DESC, profile_id DESC
+           ) AS city_rn
+    FROM normalized
+  )
+  SELECT email_key,
+         MAX(CASE WHEN profile_rn = 1 THEN profile_id END) AS surviving_profile_id,
+         MAX(CASE WHEN phone_rn = 1 THEN phone END) AS phone,
+         MAX(CASE WHEN city_rn = 1 THEN city END) AS city,
+         COUNT(*) AS merged_profiles
+  FROM ranked
+  GROUP BY email_key
+  ORDER BY email_key;
+  ```
+
+  **Expected result**
+
+  | email_key | surviving_profile_id | phone | city | merged_profiles |
+  | --- | --- | --- | --- | --- |
+  | asha@example.com | 2 | 222 | Mumbai | 3 |
+  | ravi@example.com | 4 | NULL | Delhi | 2 |
+
+  **Explanation:** Each field gets its own ranking, with nulls pushed to the end, so a newer incomplete profile doesn't erase older contact details. This is a survivorship rule; agree on it with the data owner before applying it, because combining fields from different rows can mix inconsistent information. Works in PostgreSQL and MySQL 8.
+
+<a id="sql-s18"></a>
+
+- [ ] **S18** · [Detect changes between two daily snapshots](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/medium-complex-sql-questions-playlist/20-pwc-source-target-comparision.md) · Medium · Reconciliation, CDC, null-safe comparison
+
+  **Question:** `yesterday` and `today` are snapshots with the same columns `(order_id, status, amount)`, and `order_id` is unique in each. Classify every order as `inserted`, `deleted`, `updated` or leave it out if unchanged. A change from null to a value, or from a value to null, counts as an update.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE yesterday(order_id INT PRIMARY KEY, status VARCHAR, amount INT);
+  CREATE TABLE today(order_id INT PRIMARY KEY, status VARCHAR, amount INT);
+  INSERT INTO yesterday VALUES
+  (1,'new',100),(2,'new',200),(3,NULL,300),(4,'paid',400),(5,'paid',500);
+  INSERT INTO today VALUES
+  (1,'new',100),(2,'paid',200),(3,'new',300),(5,'paid',500),(6,'new',600);
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT COALESCE(t.order_id, y.order_id) AS order_id,
+         CASE
+           WHEN y.order_id IS NULL THEN 'inserted'
+           WHEN t.order_id IS NULL THEN 'deleted'
+           ELSE 'updated'
+         END AS change_type
+  FROM today t
+  FULL OUTER JOIN yesterday y ON y.order_id = t.order_id
+  WHERE y.order_id IS NULL
+     OR t.order_id IS NULL
+     OR EXISTS (
+          SELECT t.status, t.amount
+          EXCEPT
+          SELECT y.status, y.amount
+        )
+     OR EXISTS (
+          SELECT y.status, y.amount
+          EXCEPT
+          SELECT t.status, t.amount
+        )
+  ORDER BY order_id;
+  ```
+
+  **Expected result**
+
+  | order_id | change_type |
+  | --- | --- |
+  | 2 | updated |
+  | 3 | updated |
+  | 4 | deleted |
+  | 6 | inserted |
+
+  **Explanation:** A plain `t.status <> y.status` would miss order 3 because comparing with null yields unknown. `EXCEPT` treats two nulls as equal, and checking both directions detects any difference. PostgreSQL supports this and also offers the shorter `(t.status, t.amount) IS DISTINCT FROM (y.status, y.amount)`. MySQL 8.0 has no full outer join; combine a left join and a right anti-join with `UNION ALL`, and compare columns with the null-safe `<=>` operator.
+
+### Median and percentiles
+
+<a id="sql-s19"></a>
+
+- [ ] **S19** · [Calculate interpolated delivery-time percentiles](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%237%20-%20Balanced%20Tree%20Clothing%20Co/2.%20Transaction-Analysis.md) · Hard · Percentiles, percentile_cont
+
+  **Question:** `deliveries(delivery_id, carrier, minutes)` holds delivery times; some times are missing. For each carrier, calculate the median and the 90th percentile using linear interpolation, ignoring missing times. Use a method that also works in databases without a dedicated percentile function.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE deliveries(delivery_id INT, carrier VARCHAR, minutes INT);
+  INSERT INTO deliveries VALUES
+  (1,'A',10),(2,'A',20),(3,'A',30),(4,'A',40),(5,'A',NULL),
+  (6,'B',15),
+  (7,'C',NULL);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH params AS (
+    SELECT 'median' AS metric, 0.5 AS p
+    UNION ALL
+    SELECT 'p90', 0.9
+  ),
+  ordered AS (
+    SELECT carrier, minutes,
+           ROW_NUMBER() OVER (PARTITION BY carrier ORDER BY minutes, delivery_id) - 1 AS idx,
+           COUNT(*) OVER (PARTITION BY carrier) AS n
+    FROM deliveries
+    WHERE minutes IS NOT NULL
+  ),
+  positions AS (
+    SELECT o.carrier, p.metric, o.minutes, o.idx,
+           p.p * (o.n - 1) AS pos
+    FROM ordered o
+    CROSS JOIN params p
+  ),
+  bounds AS (
+    SELECT carrier, metric, pos,
+           MAX(CASE WHEN idx = FLOOR(pos) THEN minutes END) AS lower_value,
+           MAX(CASE WHEN idx = CEIL(pos) THEN minutes END) AS upper_value
+    FROM positions
+    GROUP BY carrier, metric, pos
+  ),
+  result AS (
+    SELECT carrier, metric,
+           ROUND(CAST(lower_value + (upper_value - lower_value) * (pos - FLOOR(pos)) AS DECIMAL(10,4)), 2) AS value
+    FROM bounds
+  )
+  SELECT carrier,
+         MAX(CASE WHEN metric = 'median' THEN value END) AS median_minutes,
+         MAX(CASE WHEN metric = 'p90' THEN value END) AS p90_minutes
+  FROM result
+  GROUP BY carrier
+  ORDER BY carrier;
+  ```
+
+  **Expected result**
+
+  | carrier | median_minutes | p90_minutes |
+  | --- | --- | --- |
+  | A | 25.0 | 37.0 |
+  | B | 15.0 | 15.0 |
+
+  **Explanation:** With zero-based positions, continuous interpolation uses `p * (n - 1)`. For carrier A, the median lies halfway between 20 and 30, and p90 is at position 2.7, giving 37. Carrier C disappears because it has no recorded times. DuckDB and PostgreSQL provide `PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY minutes)`; MySQL 8 has no built-in equivalent, so the window-based version is useful there. Nearest-rank percentiles (`PERCENTILE_DISC`) can return different values.
+
+### YoY and MoM growth
+
+<a id="sql-s20"></a>
+
+- [ ] **S20** · [Compare performance before and after a product launch](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%235%20-%20Data%20Mart/3.%20Before-%26-After-Analysis.md) · Medium · Before/after comparison, weighted averages
+
+  **Question:** `weekly_sales(channel, week_start, sales, transactions)` contains weekly totals. A launch happened on 2026-06-15. For each channel, compare the four weeks before launch (2026-05-18 to 2026-06-14) with the four weeks from launch (2026-06-15 to 2026-07-12). Return sales in both periods, percentage growth, and average sales per transaction after launch. Leave growth null when the earlier sales are zero or missing.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE weekly_sales(channel VARCHAR, week_start DATE, sales INT, transactions INT);
+  INSERT INTO weekly_sales VALUES
+  ('web','2026-05-11',999,9),
+  ('web','2026-05-18',100,10),('web','2026-06-08',300,10),
+  ('web','2026-06-15',200,5),('web','2026-07-06',400,15),
+  ('web','2026-07-13',999,9),
+  ('app','2026-06-15',150,3);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH periods AS (
+    SELECT channel,
+           SUM(CASE WHEN week_start >= DATE '2026-05-18' AND week_start < DATE '2026-06-15'
+                    THEN sales END) AS sales_before,
+           SUM(CASE WHEN week_start >= DATE '2026-06-15' AND week_start < DATE '2026-07-13'
+                    THEN sales ELSE 0 END) AS sales_after,
+           SUM(CASE WHEN week_start >= DATE '2026-06-15' AND week_start < DATE '2026-07-13'
+                    THEN transactions ELSE 0 END) AS transactions_after
+    FROM weekly_sales
+    WHERE week_start >= DATE '2026-05-18'
+      AND week_start < DATE '2026-07-13'
+    GROUP BY channel
+  )
+  SELECT channel, sales_before, sales_after,
+         ROUND(100.0 * (sales_after - sales_before) / NULLIF(sales_before, 0), 1) AS growth_pct,
+         ROUND(1.0 * sales_after / NULLIF(transactions_after, 0), 2) AS avg_after
+  FROM periods
+  ORDER BY channel;
+  ```
+
+  **Expected result**
+
+  | channel | sales_before | sales_after | growth_pct | avg_after |
+  | --- | --- | --- | --- | --- |
+  | app | NULL | 150 | NULL | 50.0 |
+  | web | 400 | 600 | 50.0 | 30.0 |
+
+  **Explanation:** Equal-length, half-open date ranges keep the two periods comparable and exclude the weeks just outside the window. Average transaction value must be total sales divided by total transactions, not an average of weekly averages; this source case study raises that same issue. A before/after change alone doesn't prove the launch caused it. In MySQL 8, use plain date strings such as `'2026-06-15'` if preferred; PostgreSQL accepts this query as written.
+
+<a id="sql-s21"></a>
+
+- [ ] **S21** · [Measure revenue mix shift year over year](https://github.com/faizanxmulla/Fischer-Morrow-Market-Analytics/blob/main/SQL%20scripts/3-business-questions.sql) · Hard · YoY, revenue mix, bridge analysis
+
+  **Question:** Using `sales_2025_2026(sale_date, category, revenue)`, compare 2025 with 2026 by category. Return both years' revenue, the absolute change, each year's share of total revenue, and the change in share measured in **percentage points**. Include categories that sold in only one of the two years.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE sales_2025_2026(sale_date DATE, category VARCHAR, revenue INT);
+  INSERT INTO sales_2025_2026 VALUES
+  ('2025-02-01','Phones',600),('2025-03-01','Accessories',200),('2025-04-01','Cameras',200),
+  ('2026-02-01','Phones',300),('2026-03-01','Accessories',300),('2026-05-01','Laptops',200),
+  ('2024-12-31','Phones',9999);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH yearly AS (
+    SELECT category,
+           SUM(CASE WHEN sale_date >= DATE '2025-01-01' AND sale_date < DATE '2026-01-01'
+                    THEN revenue ELSE 0 END) AS rev_2025,
+           SUM(CASE WHEN sale_date >= DATE '2026-01-01' AND sale_date < DATE '2027-01-01'
+                    THEN revenue ELSE 0 END) AS rev_2026
+    FROM sales_2025_2026
+    WHERE sale_date >= DATE '2025-01-01' AND sale_date < DATE '2027-01-01'
+    GROUP BY category
+  ),
+  shares AS (
+    SELECT *,
+           100.0 * rev_2025 / NULLIF(SUM(rev_2025) OVER (), 0) AS share_2025,
+           100.0 * rev_2026 / NULLIF(SUM(rev_2026) OVER (), 0) AS share_2026
+    FROM yearly
+  )
+  SELECT category, rev_2025, rev_2026,
+         rev_2026 - rev_2025 AS change_amount,
+         ROUND(share_2025, 1) AS share_2025,
+         ROUND(share_2026, 1) AS share_2026,
+         ROUND(share_2026 - share_2025, 1) AS share_change_pp
+  FROM shares
+  ORDER BY change_amount, category;
+  ```
+
+  **Expected result**
+
+  | category | rev_2025 | rev_2026 | change_amount | share_2025 | share_2026 | share_change_pp |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Phones | 600 | 300 | -300 | 60.0 | 37.5 | -22.5 |
+  | Cameras | 200 | 0 | -200 | 20.0 | 0.0 | -20.0 |
+  | Accessories | 200 | 300 | 100 | 20.0 | 37.5 | 17.5 |
+  | Laptops | 0 | 200 | 200 | 0.0 | 25.0 | 25.0 |
+
+  **Explanation:** Grouping by category first keeps discontinued and newly launched categories in the comparison. The absolute changes add up to the total change in revenue (−200 here), which makes this a revenue bridge. A move from 20% to 37.5% is +17.5 percentage points, not +17.5 percent. In MySQL, replace date literals such as `DATE '2025-01-01'` with plain strings such as `'2025-01-01'` if your version does not accept typed date literals.
+
+### Credits
+
+- [faizanxmulla/sql-portfolio](https://github.com/faizanxmulla/sql-portfolio): MIT.
+- [faizanxmulla/Fischer-Morrow-Market-Analytics](https://github.com/faizanxmulla/Fischer-Morrow-Market-Analytics): GPL-3.0.
+
+The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the material that inspired it.
