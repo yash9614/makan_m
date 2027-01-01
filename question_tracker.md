@@ -4,7 +4,7 @@ This file combines the two StrataScratch SQL practice trackers, **Employee & Dep
 
 **How to use:** open a question from its link, solve it on StrataScratch or LeetCode, then tick its box by changing `- [ ]` to `- [x]`. Level-up questions in Section 5 work the same way on StrataScratch or DataLemur. Each line shows the question ID, the linked title, the difficulty, the skill it practises, and the company that asked it (where the tracker recorded one). Questions are grouped by difficulty. The "Added practice questions" subsections hold extra questions that weren't on the original trackers. LeetCode problems marked **(Premium)** need a LeetCode Premium subscription.
 
-[Section 8](#8-solved-industry-sql-patterns) adds 22 solved industry SQL patterns with sample data, solutions and explanations.
+[Section 8](#8-solved-industry-sql-patterns) adds 22 solved industry SQL patterns with sample data, solutions and explanations. [Section 10](#10-business-case-sql-and-query-performance) adds 18 solved business-case and query-performance questions.
 
 Lines ending in *(from practice board)* are questions from the daily Kanban practice board: either newly added, or already in this file and tagged. Section 4 holds the board's StrataScratch questions that don't fit the two table groups above. Only Easy and simple Medium questions from the board were added.
 
@@ -21,7 +21,8 @@ Lines ending in *(from practice board)* are questions from the daily Kanban prac
 | DataLemur: Level-Up (Section 5) | — | 15 | 15 | 0 | 15 | 0 | 0 | 0 / 15 |
 | Solved industry patterns (Section 8) | — | 22 | 22 | 0 | 12 | 10 | 0 | 0 / 22 |
 | 8 Week SQL Challenge case studies (Section 9) | — | 8 | 8 | – | – | – | – | 0 / 8 |
-| **Grand total** | 67 | 18 | 180 | 24 | 95 | 48 | 5 | 0 / 180 |
+| Business case SQL and query performance (Section 10) | — | 18 | 18 | 0 | 8 | 10 | 0 | 0 / 18 |
+| **Grand total** | 67 | 18 | 198 | 24 | 103 | 58 | 5 | 0 / 198 |
 
 Difficulty labels are the ones from the original trackers. The five Employee & Department questions marked *Unconfirmed* were left unlabelled there because StrataScratch's label couldn't be verified at the time. Difficulties for the added questions are the labels shown on their StrataScratch pages (checked 24 Dec 2026). The level-up questions are all labelled Medium on their StrataScratch or DataLemur pages (checked 27 Dec 2026).
 
@@ -1762,3 +1763,936 @@ Sections 1–8 are single questions. A **case study** is closer to a take-home o
 **Suggested order:** C1 → C2 → C5 → C3 → C6 → C7 → C4 → C8. Start with joins and cleaning, then subscriptions and funnels, and leave running balances and segment analysis until last.
 
 **Industry priorities:** see the [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md) for where case studies fit among SQL, pandas, Excel/Power BI and portfolio work.
+
+---
+
+## 10. Business Case SQL and Query Performance
+
+18 additional solved questions on business cases and query performance that Sections 1–9 cover only briefly or not at all: marketing attribution beyond first and last touch, subscription MRR and churn, inventory, A/B test readouts, product analytics, revenue bridges, point-in-time joins to Type 2 history, anomaly flags and query performance. Each question includes its own sample data, and the solution and explanation are directly underneath. Difficulties are estimates for this section.
+
+**Testing:** every solution below was run in DuckDB and PostgreSQL 17 against the sample data shown, and returned the expected result shown. Copy the sample data into a fresh database before running its solution. Dialect notes describe changes for MySQL 8, which was not used for testing.
+
+Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md) · [Section 8 solved patterns](#8-solved-industry-sql-patterns) · [Section 9 case studies](#9-case-studies-danny-mas-8-week-sql-challenge)
+
+| Topic | Questions |
+| --- | --- |
+| Marketing attribution | [S23](#sql-s23), [S24](#sql-s24) |
+| Subscriptions | [S25](#sql-s25), [S26](#sql-s26), [S27](#sql-s27), [S39](#sql-s39) |
+| Inventory | [S28](#sql-s28), [S29](#sql-s29) |
+| A/B testing | [S30](#sql-s30), [S40](#sql-s40) |
+| Product analytics | [S31](#sql-s31), [S38](#sql-s38) |
+| Revenue bridges | [S32](#sql-s32) |
+| Slowly changing dimensions | [S33](#sql-s33) |
+| Anomaly detection | [S34](#sql-s34) |
+| Query performance | [S35](#sql-s35), [S36](#sql-s36), [S37](#sql-s37) |
+
+### Marketing attribution
+
+<a id="sql-s23"></a>
+
+- [ ] **S23** · [Credit conversions with linear attribution](https://github.com/faizanxmulla/sql-portfolio/blob/main/interview-query-solutions/Medium/39-attribution-rules.sql) · Hard · Multi-touch attribution, equal credit
+
+  **Question:** `touches(touch_id, user_id, channel, touched_at)` records marketing contacts and `conversions(conversion_id, user_id, converted_at)` records purchases. For each conversion, consider touches for the same user that happened strictly before the conversion and no more than 7 days earlier. Split one credit equally across those eligible touches, then sum the credit by channel. Conversions with no eligible touch are not credited to any channel. Return the channel and its attributed conversions rounded to 2 decimals.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE touches(touch_id INT, user_id INT, channel VARCHAR, touched_at TIMESTAMP);
+  CREATE TABLE conversions(conversion_id INT, user_id INT, converted_at TIMESTAMP);
+  INSERT INTO touches VALUES
+  (1,1,'search','2026-01-01 09:00'),(2,1,'email','2026-01-03 09:00'),
+  (3,1,'social','2026-01-05 09:00'),(4,1,'social','2026-01-09 09:00'),
+  (5,2,'email','2026-01-02 09:00'),(6,3,'search','2025-12-01 09:00');
+  INSERT INTO conversions VALUES
+  (101,1,'2026-01-06 10:00'),(102,2,'2026-01-04 10:00'),(103,3,'2026-01-10 10:00');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH eligible AS (
+    SELECT c.conversion_id, t.channel,
+           COUNT(*) OVER (PARTITION BY c.conversion_id) AS touch_count
+    FROM conversions c
+    JOIN touches t
+      ON t.user_id = c.user_id
+     AND t.touched_at < c.converted_at
+     AND t.touched_at >= c.converted_at - INTERVAL '7 days'
+  )
+  SELECT channel,
+         ROUND(SUM(1.0 / touch_count), 2) AS attributed_conversions
+  FROM eligible
+  GROUP BY channel
+  ORDER BY attributed_conversions DESC, channel;
+  ```
+
+  **Expected result**
+
+  | channel | attributed_conversions |
+  | --- | --- |
+  | email | 1.33 |
+  | search | 0.33 |
+  | social | 0.33 |
+
+  **Explanation:** The window counts eligible touches separately for each conversion, so a user with two purchases can have different journeys. Conversion 101 has three eligible touches, and each receives one third. The later social touch is after the conversion and is excluded. Conversion 103 has no recent touch, so it contributes nothing. Check that channel credits sum to the number of conversions that had at least one eligible touch. In MySQL, replace the interval subtraction with `DATE_SUB(c.converted_at, INTERVAL 7 DAY)`.
+
+<a id="sql-s24"></a>
+
+- [ ] **S24** · [Apply position-based attribution](https://github.com/faizanxmulla/sql-portfolio/blob/main/interview-query-solutions/Hard/01-first-touch-attribution.sql) · Hard · Multi-touch attribution, 40/20/40 weighting
+
+  **Question:** Using `touches(touch_id, user_id, channel, touched_at)` and `conversions(conversion_id, user_id, converted_at)`, credit each conversion with eligible touches as follows: if there is one touch, it gets 100%; if there are two, each gets 50%; otherwise the first touch gets 40%, the last gets 40%, and the middle touches share the remaining 20%. Eligible means the same user, strictly before conversion, and within 7 days. Return channel credits rounded to 2 decimals.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE touches(touch_id INT, user_id INT, channel VARCHAR, touched_at TIMESTAMP);
+  CREATE TABLE conversions(conversion_id INT, user_id INT, converted_at TIMESTAMP);
+  INSERT INTO touches VALUES
+  (1,1,'search','2026-01-01 09:00'),(2,1,'email','2026-01-03 09:00'),
+  (3,1,'social','2026-01-05 09:00'),(4,1,'social','2026-01-09 09:00'),
+  (5,2,'email','2026-01-02 09:00'),(6,2,'search','2026-01-03 09:00'),
+  (7,4,'social','2026-01-04 09:00');
+  INSERT INTO conversions VALUES
+  (101,1,'2026-01-06 10:00'),(102,2,'2026-01-04 10:00'),(103,4,'2026-01-05 10:00');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH eligible AS (
+    SELECT c.conversion_id, t.channel,
+           COUNT(*) OVER (PARTITION BY c.conversion_id) AS n,
+           ROW_NUMBER() OVER (
+             PARTITION BY c.conversion_id ORDER BY t.touched_at, t.touch_id
+           ) AS pos
+    FROM conversions c
+    JOIN touches t
+      ON t.user_id = c.user_id
+     AND t.touched_at < c.converted_at
+     AND t.touched_at >= c.converted_at - INTERVAL '7 days'
+  ),
+  weighted AS (
+    SELECT channel,
+           CASE
+             WHEN n = 1 THEN 1.0
+             WHEN n = 2 THEN 0.5
+             WHEN pos = 1 OR pos = n THEN 0.4
+             ELSE 0.2 / (n - 2)
+           END AS credit
+    FROM eligible
+  )
+  SELECT channel, ROUND(SUM(credit), 2) AS attributed_conversions
+  FROM weighted
+  GROUP BY channel
+  ORDER BY attributed_conversions DESC, channel;
+  ```
+
+  **Expected result**
+
+  | channel | attributed_conversions |
+  | --- | --- |
+  | social | 1.4 |
+  | search | 0.9 |
+  | email | 0.7 |
+
+  **Explanation:** Position is counted within each conversion. For three touches, the middle touch receives 20%. If there were four touches, the two middle touches would share that 20%, which is why the middle weight is divided by `n - 2`. The two-touch journey splits evenly, and the single-touch journey gives all credit to social. Credits should sum to the number of attributed conversions. MySQL uses `DATE_SUB` for the lookback.
+
+### Subscriptions
+
+<a id="sql-s25"></a>
+
+- [ ] **S25** · [Calculate monthly recurring revenue from subscription periods](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%233%20-%20Foodie%20Fi/2.%20Data-Analysis.md) · Hard · MRR, month-end snapshots, annual plans
+
+  **Question:** `subscriptions(subscription_id, customer_id, plan, monthly_price, start_date, end_date)` stores paid subscription periods. `end_date` is the first date the subscription is no longer active, and is null if it is still active. `monthly_price` is already the monthly equivalent, including for annual plans. For each month end in `month_ends(month_end)`, return MRR and the number of distinct paying customers. A subscription counts on a month end when `start_date <= month_end` and (`end_date` is null or `end_date > month_end`).
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE subscriptions(
+    subscription_id INT, customer_id INT, plan VARCHAR,
+    monthly_price DECIMAL(10,2), start_date DATE, end_date DATE
+  );
+  CREATE TABLE month_ends(month_end DATE);
+  INSERT INTO month_ends VALUES ('2026-01-31'),('2026-02-28'),('2026-03-31');
+  INSERT INTO subscriptions VALUES
+  (1,1,'basic',10,'2026-01-10',NULL),
+  (2,2,'pro',30,'2026-01-15','2026-03-01'),
+  (3,3,'annual',20,'2026-02-01',NULL),
+  (4,1,'addon',5,'2026-02-10','2026-02-20');
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT m.month_end,
+         COALESCE(SUM(s.monthly_price), 0) AS mrr,
+         COUNT(DISTINCT s.customer_id) AS paying_customers
+  FROM month_ends m
+  LEFT JOIN subscriptions s
+    ON s.start_date <= m.month_end
+   AND (s.end_date IS NULL OR s.end_date > m.month_end)
+  GROUP BY m.month_end
+  ORDER BY m.month_end;
+  ```
+
+  **Expected result**
+
+  | month_end | mrr | paying_customers |
+  | --- | --- | --- |
+  | 2026-01-31 | 40.0 | 2 |
+  | 2026-02-28 | 60.0 | 3 |
+  | 2026-03-31 | 30.0 | 2 |
+
+  **Explanation:** The end date is exclusive, so a subscription ending on 1 March is not active at the end of March, but it is active at the end of February. The add-on starts and ends within February, so it never appears in a month-end snapshot. Customer 1 can have more than one subscription, which is why customers are counted distinctly while prices are summed. Annual revenue must be divided by 12 before it is stored as `monthly_price`; otherwise MRR is overstated. This query works in PostgreSQL and MySQL 8.
+
+<a id="sql-s26"></a>
+
+- [ ] **S26** · [Build an MRR movement bridge](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%233%20-%20Foodie%20Fi/3.%20Challenge-Payment.md) · Hard · MRR bridge, new, expansion, contraction, churn, reactivation
+
+  **Question:** `customer_mrr(customer_id, month_start, mrr)` has one row per customer and month, including months with zero MRR. Compare February 2026 with January 2026. Classify each customer as `new` (zero in January, positive in February, and never positive before January), `reactivation` (zero in January, positive in February, but positive in some earlier month), `expansion`, `contraction`, `churn`, or leave them out if unchanged. Return the customer count and the MRR change for each movement. The MRR changes should add up to February MRR minus January MRR.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE customer_mrr(customer_id INT, month_start DATE, mrr DECIMAL(10,2));
+  INSERT INTO customer_mrr VALUES
+  (1,'2025-12-01',0),(1,'2026-01-01',0),(1,'2026-02-01',20),
+  (2,'2025-12-01',30),(2,'2026-01-01',0),(2,'2026-02-01',25),
+  (3,'2025-12-01',10),(3,'2026-01-01',10),(3,'2026-02-01',15),
+  (4,'2025-12-01',40),(4,'2026-01-01',40),(4,'2026-02-01',30),
+  (5,'2025-12-01',50),(5,'2026-01-01',50),(5,'2026-02-01',0),
+  (6,'2025-12-01',10),(6,'2026-01-01',10),(6,'2026-02-01',10),
+  (7,'2025-12-01',0),(7,'2026-01-01',20),(7,'2026-02-01',20);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH paired AS (
+    SELECT customer_id,
+           SUM(CASE WHEN month_start = DATE '2026-01-01' THEN mrr ELSE 0 END) AS jan_mrr,
+           SUM(CASE WHEN month_start = DATE '2026-02-01' THEN mrr ELSE 0 END) AS feb_mrr,
+           MAX(CASE WHEN month_start < DATE '2026-01-01' AND mrr > 0 THEN 1 ELSE 0 END) AS paid_before
+    FROM customer_mrr
+    GROUP BY customer_id
+  ),
+  classified AS (
+    SELECT *,
+           CASE
+             WHEN jan_mrr = 0 AND feb_mrr > 0 AND paid_before = 0 THEN 'new'
+             WHEN jan_mrr = 0 AND feb_mrr > 0 AND paid_before = 1 THEN 'reactivation'
+             WHEN jan_mrr > 0 AND feb_mrr > jan_mrr THEN 'expansion'
+             WHEN jan_mrr > 0 AND feb_mrr > 0 AND feb_mrr < jan_mrr THEN 'contraction'
+             WHEN jan_mrr > 0 AND feb_mrr = 0 THEN 'churn'
+           END AS movement
+    FROM paired
+  )
+  SELECT movement,
+         COUNT(*) AS customers,
+         SUM(feb_mrr - jan_mrr) AS mrr_change
+  FROM classified
+  WHERE movement IS NOT NULL
+  GROUP BY movement
+  ORDER BY movement;
+  ```
+
+  **Expected result**
+
+  | movement | customers | mrr_change |
+  | --- | --- | --- |
+  | churn | 1 | -50.0 |
+  | contraction | 1 | -10.0 |
+  | expansion | 1 | 5.0 |
+  | new | 1 | 20.0 |
+  | reactivation | 1 | 25.0 |
+
+  **Explanation:** A customer who paid before, stopped, and paid again is a reactivation, not a new customer. Expansion and contraction require a positive January MRR, so they are not confused with starting or stopping. Customer 6 is unchanged and customer 7 stays at 20, so neither is a movement. In this sample the changes are +20 new, +25 reactivation, +5 expansion, −10 contraction and −50 churn, which sum to −10. MySQL accepts the same conditional aggregation; use plain date strings if needed.
+
+<a id="sql-s27"></a>
+
+- [ ] **S27** · [Measure logo churn and revenue churn](https://github.com/faizanxmulla/sql-portfolio/blob/main/stratascratch-solutions/Medium/2074-monthly-churn-rate.sql) · Medium · Churn rates, beginning-of-period base
+
+  **Question:** Using `customer_mrr`, a customer is active in a month when MRR is greater than zero. For February 2026, logo churn is the share of customers active in January who are not active in February. Revenue churn is the January MRR of those churned customers divided by total January MRR. Return both rates as percentages rounded to 1 decimal, plus the counts used.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE customer_mrr(customer_id INT, month_start DATE, mrr DECIMAL(10,2));
+  INSERT INTO customer_mrr VALUES
+  (1,'2026-01-01',20),(1,'2026-02-01',20),
+  (2,'2026-01-01',30),(2,'2026-02-01',0),
+  (3,'2026-01-01',10),(3,'2026-02-01',15),
+  (4,'2026-01-01',40),(4,'2026-02-01',0),
+  (5,'2026-01-01',0),(5,'2026-02-01',25);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH paired AS (
+    SELECT customer_id,
+           SUM(CASE WHEN month_start = DATE '2026-01-01' THEN mrr ELSE 0 END) AS jan_mrr,
+           SUM(CASE WHEN month_start = DATE '2026-02-01' THEN mrr ELSE 0 END) AS feb_mrr
+    FROM customer_mrr
+    GROUP BY customer_id
+  )
+  SELECT COUNT(*) FILTER (WHERE jan_mrr > 0) AS active_in_january,
+         COUNT(*) FILTER (WHERE jan_mrr > 0 AND feb_mrr = 0) AS churned_customers,
+         ROUND(100.0 * COUNT(*) FILTER (WHERE jan_mrr > 0 AND feb_mrr = 0)
+               / NULLIF(COUNT(*) FILTER (WHERE jan_mrr > 0), 0), 1) AS logo_churn_pct,
+         ROUND(100.0 * SUM(CASE WHEN jan_mrr > 0 AND feb_mrr = 0 THEN jan_mrr ELSE 0 END)
+               / NULLIF(SUM(CASE WHEN jan_mrr > 0 THEN jan_mrr ELSE 0 END), 0), 1) AS revenue_churn_pct
+  FROM paired;
+  ```
+
+  **Expected result**
+
+  | active_in_january | churned_customers | logo_churn_pct | revenue_churn_pct |
+  | --- | --- | --- | --- |
+  | 4 | 2 | 50.0 | 70.0 |
+
+  **Explanation:** The denominator is customers who were active at the start of the period, not everyone who appears in February. Customer 5 starts in February and is not part of January's base. Two of the four January customers churn, so logo churn is 50%. Their January MRR is 70 out of 100, so revenue churn is 70%. PostgreSQL and DuckDB support `FILTER`. In MySQL, use `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` instead.
+
+<a id="sql-s39"></a>
+
+- [ ] **S39** · [Count active subscribers on each day of a week](https://github.com/faizanxmulla/sql-portfolio/blob/main/case-studies%20-%208%20week%20SQL%20challenge/%234%20-%20Data%20Bank/README.md) · Hard · Subscription intervals, date spine, active counts
+
+  **Question:** `subscriptions(subscription_id, customer_id, start_date, end_date)` uses an exclusive `end_date`, null if still active. `days(day)` lists the reporting days. For each day, count subscriptions that are active on that day: started on or before the day, and not yet ended. Also count distinct customers.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE subscriptions(subscription_id INT, customer_id INT, start_date DATE, end_date DATE);
+  CREATE TABLE days(day DATE);
+  INSERT INTO days VALUES ('2026-07-01'),('2026-07-02'),('2026-07-03'),('2026-07-04');
+  INSERT INTO subscriptions VALUES
+  (1,1,'2026-06-28','2026-07-03'),
+  (2,2,'2026-07-02',NULL),
+  (3,1,'2026-07-03',NULL),
+  (4,3,'2026-07-01','2026-07-02');
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT d.day,
+         COUNT(s.subscription_id) AS active_subscriptions,
+         COUNT(DISTINCT s.customer_id) AS active_customers
+  FROM days d
+  LEFT JOIN subscriptions s
+    ON s.start_date <= d.day
+   AND (s.end_date IS NULL OR s.end_date > d.day)
+  GROUP BY d.day
+  ORDER BY d.day;
+  ```
+
+  **Expected result**
+
+  | day | active_subscriptions | active_customers |
+  | --- | --- | --- |
+  | 2026-07-01 | 2 | 2 |
+  | 2026-07-02 | 2 | 2 |
+  | 2026-07-03 | 2 | 2 |
+  | 2026-07-04 | 2 | 2 |
+
+  **Explanation:** On 3 July, subscription 1 has ended because its end date is exclusive, while customer 1's new subscription starts that day. Customer 1 therefore remains one active customer. Subscription 4 is active only on 1 July. A date spine keeps days with no active subscriptions if any exist. Works in PostgreSQL and MySQL 8.
+
+### Inventory
+
+<a id="sql-s28"></a>
+
+- [ ] **S28** · [Calculate stock on hand and flag reorder needs](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/64-swiggy-consecutive-days-stock-quantity.md) · Medium · Inventory movements, running balance
+
+  **Question:** `stock_moves(move_id, sku, move_date, qty_change)` records receipts as positive quantities and sales or write-offs as negative quantities. `reorder_levels(sku, reorder_point)` gives the level at which a SKU should be reordered. Return each SKU's current stock, its reorder point, and `reorder` or `ok`. Current stock is the sum of all movements.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE stock_moves(move_id INT, sku VARCHAR, move_date DATE, qty_change INT);
+  CREATE TABLE reorder_levels(sku VARCHAR, reorder_point INT);
+  INSERT INTO reorder_levels VALUES ('A',20),('B',5),('C',10);
+  INSERT INTO stock_moves VALUES
+  (1,'A','2026-01-01',50),(2,'A','2026-01-05',-20),(3,'A','2026-01-09',-15),
+  (4,'B','2026-01-02',10),(5,'B','2026-01-08',-2),
+  (6,'C','2026-01-03',10),(7,'C','2026-01-04',-10);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH stock AS (
+    SELECT sku, SUM(qty_change) AS on_hand
+    FROM stock_moves
+    GROUP BY sku
+  )
+  SELECT r.sku,
+         COALESCE(s.on_hand, 0) AS on_hand,
+         r.reorder_point,
+         CASE WHEN COALESCE(s.on_hand, 0) <= r.reorder_point THEN 'reorder' ELSE 'ok' END AS status
+  FROM reorder_levels r
+  LEFT JOIN stock s ON s.sku = r.sku
+  ORDER BY r.sku;
+  ```
+
+  **Expected result**
+
+  | sku | on_hand | reorder_point | status |
+  | --- | --- | --- | --- |
+  | A | 15 | 20 | reorder |
+  | B | 8 | 5 | ok |
+  | C | 0 | 10 | reorder |
+
+  **Explanation:** Starting from the reorder table keeps SKUs that have a reorder policy even if they have no movements. A equals 15, which is below 20, so it needs reordering. C ends at zero and is also at or below its reorder point. If movements can be duplicated, deduplicate them before summing. Works in PostgreSQL and MySQL 8.
+
+<a id="sql-s29"></a>
+
+- [ ] **S29** · [Find stockouts from the running inventory balance](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/64-swiggy-consecutive-days-stock-quantity.md) · Hard · Running balance, stockout days
+
+  **Question:** Using `stock_moves`, compute the running balance for each SKU after every movement, in date and `move_id` order. Then return each SKU, the number of movement rows where the balance is zero or negative, and the lowest balance reached. A negative balance means recorded sales exceeded recorded receipts, which is a data or process problem worth flagging.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE stock_moves(move_id INT, sku VARCHAR, move_date DATE, qty_change INT);
+  INSERT INTO stock_moves VALUES
+  (1,'A','2026-01-01',10),(2,'A','2026-01-02',-4),(3,'A','2026-01-03',-6),
+  (4,'A','2026-01-04',5),(5,'A','2026-01-05',-8),
+  (6,'B','2026-01-01',3),(7,'B','2026-01-02',-5);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH running AS (
+    SELECT sku, move_id, move_date,
+           SUM(qty_change) OVER (
+             PARTITION BY sku
+             ORDER BY move_date, move_id
+             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS balance
+    FROM stock_moves
+  )
+  SELECT sku,
+         SUM(CASE WHEN balance <= 0 THEN 1 ELSE 0 END) AS stockout_events,
+         MIN(balance) AS lowest_balance
+  FROM running
+  GROUP BY sku
+  ORDER BY sku;
+  ```
+
+  **Expected result**
+
+  | sku | stockout_events | lowest_balance |
+  | --- | --- | --- |
+  | A | 2 | -3 |
+  | B | 1 | -2 |
+
+  **Explanation:** The running sum is evaluated after each movement, so a receipt later the same day does not hide an earlier stockout if `move_id` orders the events correctly. SKU A reaches zero after movement 3 and goes negative after movement 5. SKU B goes negative because sales exceed receipts. This counts movement events, not calendar days; a daily stockout report would first build a date spine. Works in PostgreSQL and MySQL 8.
+
+### A/B testing
+
+<a id="sql-s30"></a>
+
+- [ ] **S30** · [Produce an A/B test readout in SQL](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/README.md) · Medium · Experiment readout, conversion lift, sample balance
+
+  **Question:** `experiment(user_id, variant, converted)` has one row per assigned user. `converted` is 1 or 0. Return each variant's users, conversions, conversion rate, and the percentage-point difference from the control rate. Also return each variant's share of all users so you can check the intended 50/50 split.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE experiment(user_id INT, variant VARCHAR, converted INT);
+  INSERT INTO experiment VALUES
+  (1,'control',0),(2,'control',1),(3,'control',0),(4,'control',0),(5,'control',1),
+  (6,'treatment',1),(7,'treatment',1),(8,'treatment',0),(9,'treatment',1),
+  (10,'treatment',0),(11,'control',0);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH stats AS (
+    SELECT variant,
+           COUNT(*) AS users,
+           SUM(converted) AS conversions,
+           AVG(converted * 1.0) AS conversion_rate
+    FROM experiment
+    GROUP BY variant
+  )
+  SELECT variant, users, conversions,
+         ROUND(100.0 * conversion_rate, 1) AS conversion_pct,
+         ROUND(100.0 * (conversion_rate - MAX(CASE WHEN variant = 'control' THEN conversion_rate END) OVER ()), 1) AS lift_pp,
+         ROUND(100.0 * users / SUM(users) OVER (), 1) AS user_share_pct
+  FROM stats
+  ORDER BY variant;
+  ```
+
+  **Expected result**
+
+  | variant | users | conversions | conversion_pct | lift_pp | user_share_pct |
+  | --- | --- | --- | --- | --- | --- |
+  | control | 6 | 2 | 33.3 | 0.0 | 54.5 |
+  | treatment | 5 | 3 | 60.0 | 26.7 | 45.5 |
+
+  **Explanation:** The control rate is broadcast with a window so every row can show its difference from control. Here control converts 2 of 6 users (33.3%) and treatment converts 3 of 5 (60.0%), a lift of 26.7 percentage points. The user shares are 54.5% and 45.5%, which is worth checking before trusting the result, although this sample is tiny. SQL gives the descriptive readout; a significance test needs the sample sizes and a statistical test, which the pandas tracker covers. Works in PostgreSQL and MySQL 8.
+
+<a id="sql-s40"></a>
+
+- [ ] **S40** · [Check experiment assignment balance by device](https://github.com/faizanxmulla/data-science-portfolio/blob/main/AB%20-%20Testing/AB%20-%20test.ipynb) · Medium · Sample ratio mismatch, segment balance
+
+  **Question:** `experiment(user_id, variant, device)` assigns users to `control` or `treatment`. For each device, return the number of users in each variant and the treatment share. A large imbalance can indicate a sample ratio mismatch or a broken assignment rule, even before looking at conversions.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE experiment(user_id INT, variant VARCHAR, device VARCHAR);
+  INSERT INTO experiment VALUES
+  (1,'control','mobile'),(2,'treatment','mobile'),(3,'control','mobile'),
+  (4,'treatment','mobile'),(5,'treatment','mobile'),
+  (6,'control','desktop'),(7,'control','desktop'),(8,'treatment','desktop'),
+  (9,'control','desktop');
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT device,
+         SUM(CASE WHEN variant = 'control' THEN 1 ELSE 0 END) AS control_users,
+         SUM(CASE WHEN variant = 'treatment' THEN 1 ELSE 0 END) AS treatment_users,
+         ROUND(
+           100.0 * SUM(CASE WHEN variant = 'treatment' THEN 1 ELSE 0 END) / COUNT(*),
+           1
+         ) AS treatment_share_pct
+  FROM experiment
+  GROUP BY device
+  ORDER BY device;
+  ```
+
+  **Expected result**
+
+  | device | control_users | treatment_users | treatment_share_pct |
+  | --- | --- | --- | --- |
+  | desktop | 3 | 1 | 25.0 |
+  | mobile | 2 | 3 | 60.0 |
+
+  **Explanation:** Mobile has 2 control and 3 treatment users, so the treatment share is 60%. Desktop has 3 control and 1 treatment user, so the treatment share is 25%. The overall split can look acceptable while one device is imbalanced, which is why the check is done by segment. This is a diagnostic, not a significance test. Works in PostgreSQL and MySQL 8.
+
+### Product analytics
+
+<a id="sql-s31"></a>
+
+- [ ] **S31** · [Calculate DAU, WAU, MAU and stickiness](https://github.com/faizanxmulla/sql-portfolio/blob/main/datalemur-solutions/3%20-%20Hard/01-active-user-retention.sql) · Hard · DAU, rolling WAU and MAU, stickiness
+
+  **Question:** `activity(user_id, activity_date)` records days on which a user was active, possibly more than once. For each date in `report_days(activity_date)`, return DAU as distinct users active that day, WAU as distinct users active in the 7 days ending that day, MAU as distinct users active in the 28 days ending that day, and stickiness as DAU divided by MAU. Count a user once per window even if they were active on several days.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE activity(user_id INT, activity_date DATE);
+  CREATE TABLE report_days(activity_date DATE);
+  INSERT INTO report_days VALUES ('2026-03-07'),('2026-03-08'),('2026-03-10');
+  INSERT INTO activity VALUES
+  (1,'2026-03-01'),(1,'2026-03-07'),(1,'2026-03-07'),
+  (2,'2026-03-06'),(2,'2026-03-08'),
+  (3,'2026-02-10'),(3,'2026-03-08'),
+  (4,'2026-03-10'),(5,'2026-03-04');
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT d.activity_date,
+         COUNT(DISTINCT CASE WHEN a.activity_date = d.activity_date THEN a.user_id END) AS dau,
+         COUNT(DISTINCT CASE WHEN a.activity_date > d.activity_date - INTERVAL '7 days'
+                              AND a.activity_date <= d.activity_date THEN a.user_id END) AS wau,
+         COUNT(DISTINCT CASE WHEN a.activity_date > d.activity_date - INTERVAL '28 days'
+                              AND a.activity_date <= d.activity_date THEN a.user_id END) AS mau,
+         ROUND(
+           100.0 * COUNT(DISTINCT CASE WHEN a.activity_date = d.activity_date THEN a.user_id END)
+           / NULLIF(COUNT(DISTINCT CASE WHEN a.activity_date > d.activity_date - INTERVAL '28 days'
+                                         AND a.activity_date <= d.activity_date THEN a.user_id END), 0)
+         , 1) AS stickiness_pct
+  FROM report_days d
+  LEFT JOIN activity a
+    ON a.activity_date > d.activity_date - INTERVAL '28 days'
+   AND a.activity_date <= d.activity_date
+  GROUP BY d.activity_date
+  ORDER BY d.activity_date;
+  ```
+
+  **Expected result**
+
+  | activity_date | dau | wau | mau | stickiness_pct |
+  | --- | --- | --- | --- | --- |
+  | 2026-03-07 | 1 | 3 | 4 | 25.0 |
+  | 2026-03-08 | 2 | 4 | 4 | 50.0 |
+  | 2026-03-10 | 1 | 5 | 5 | 20.0 |
+
+  **Explanation:** The 7-day window includes the report date and the previous 6 days, which is why the lower bound is exclusive: `> date - 7 days`. Duplicate activity rows do not inflate distinct counts. On 7 March, only user 1 is active that day, so DAU is 1. WAU is 3 because users 1, 2 and 5 were active in the preceding week. User 3's February activity is inside the 28-day window on 7 March but the user is not active that day. Stickiness is often reported as DAU/MAU. In MySQL, use `DATE_SUB(d.activity_date, INTERVAL 7 DAY)`.
+
+<a id="sql-s38"></a>
+
+- [ ] **S38** · [Calculate repeat purchase rate within 30 days](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/47-amazon-repeat-purchases.md) · Medium · Product analytics, repeat purchase window
+
+  **Question:** `orders(order_id, customer_id, order_date)` has one row per order. For customers whose first order is on or before 2026-05-31, so that a 30-day follow-up is possible before the data ends on 2026-06-30, calculate the share who placed another order within 30 days after their first order. The second order must be strictly after the first order date and on or before first order date plus 30 days. Return eligible customers, repeat customers and the repeat rate.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE orders(order_id INT, customer_id INT, order_date DATE);
+  INSERT INTO orders VALUES
+  (1,1,'2026-04-01'),(2,1,'2026-04-20'),
+  (3,2,'2026-04-05'),(4,2,'2026-05-20'),
+  (5,3,'2026-05-01'),
+  (6,4,'2026-06-10'),(7,4,'2026-06-12'),
+  (8,5,'2026-05-31'),(9,5,'2026-06-30');
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH first_orders AS (
+    SELECT customer_id, MIN(order_date) AS first_date
+    FROM orders
+    GROUP BY customer_id
+  ),
+  eligible AS (
+    SELECT *
+    FROM first_orders
+    WHERE first_date <= DATE '2026-05-31'
+  ),
+  repeats AS (
+    SELECT DISTINCT e.customer_id
+    FROM eligible e
+    JOIN orders o
+      ON o.customer_id = e.customer_id
+     AND o.order_date > e.first_date
+     AND o.order_date <= e.first_date + INTERVAL '30 days'
+  )
+  SELECT COUNT(*) AS eligible_customers,
+         COUNT(r.customer_id) AS repeat_customers,
+         ROUND(100.0 * COUNT(r.customer_id) / NULLIF(COUNT(*), 0), 1) AS repeat_rate_pct
+  FROM eligible e
+  LEFT JOIN repeats r ON r.customer_id = e.customer_id;
+  ```
+
+  **Expected result**
+
+  | eligible_customers | repeat_customers | repeat_rate_pct |
+  | --- | --- | --- |
+  | 4 | 2 | 50.0 |
+
+  **Explanation:** Customer 2's next order is more than 30 days later, so it does not count. Customer 4 is excluded because the first order is in June and the follow-up window is incomplete. Customer 5 repeats exactly 30 days later and counts. Eligible customers are 1, 2, 3 and 5, and two of them repeat, so the rate is 50%. MySQL uses `DATE_ADD(e.first_date, INTERVAL 30 DAY)`.
+
+### Revenue bridges
+
+<a id="sql-s32"></a>
+
+- [ ] **S32** · [Explain a revenue change with a customer bridge](https://github.com/faizanxmulla/Fischer-Morrow-Market-Analytics/blob/main/SQL%20scripts/3-business-questions.sql) · Hard · Revenue bridge, new, retained, churned customers
+
+  **Question:** `orders(order_id, customer_id, order_date, revenue)` contains orders in 2025 and 2026. Compare full-year revenue. Classify each customer as `new` if they bought in 2026 but not 2025, `churned` if they bought in 2025 but not 2026, and `retained` if they bought in both years. Return the customer count, revenue in each year and revenue change for each customer group. Include customers with zero revenue in a year as absent. The group changes must sum to the total revenue change.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE orders(order_id INT, customer_id INT, order_date DATE, revenue INT);
+  INSERT INTO orders VALUES
+  (1,1,'2025-02-01',100),(2,1,'2025-06-01',50),(3,1,'2026-03-01',200),
+  (4,2,'2025-04-01',80),
+  (5,3,'2026-05-01',70),
+  (6,4,'2025-07-01',40),(7,4,'2026-07-01',40),
+  (8,5,'2024-01-01',999);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH yearly AS (
+    SELECT customer_id,
+           SUM(CASE WHEN order_date >= DATE '2025-01-01' AND order_date < DATE '2026-01-01' THEN revenue ELSE 0 END) AS rev_2025,
+           SUM(CASE WHEN order_date >= DATE '2026-01-01' AND order_date < DATE '2027-01-01' THEN revenue ELSE 0 END) AS rev_2026,
+           MAX(CASE WHEN order_date >= DATE '2025-01-01' AND order_date < DATE '2026-01-01' THEN 1 ELSE 0 END) AS in_2025,
+           MAX(CASE WHEN order_date >= DATE '2026-01-01' AND order_date < DATE '2027-01-01' THEN 1 ELSE 0 END) AS in_2026
+    FROM orders
+    WHERE order_date >= DATE '2025-01-01' AND order_date < DATE '2027-01-01'
+    GROUP BY customer_id
+  ),
+  classified AS (
+    SELECT *,
+           CASE
+             WHEN in_2025 = 0 AND in_2026 = 1 THEN 'new'
+             WHEN in_2025 = 1 AND in_2026 = 0 THEN 'churned'
+             ELSE 'retained'
+           END AS customer_group
+    FROM yearly
+  )
+  SELECT customer_group,
+         COUNT(*) AS customers,
+         SUM(rev_2025) AS revenue_2025,
+         SUM(rev_2026) AS revenue_2026,
+         SUM(rev_2026 - rev_2025) AS revenue_change
+  FROM classified
+  GROUP BY customer_group
+  ORDER BY customer_group;
+  ```
+
+  **Expected result**
+
+  | customer_group | customers | revenue_2025 | revenue_2026 | revenue_change |
+  | --- | --- | --- | --- | --- |
+  | churned | 1 | 80 | 0 | -80 |
+  | new | 1 | 0 | 70 | 70 |
+  | retained | 2 | 190 | 240 | 50 |
+
+  **Explanation:** Presence is based on having an order in the year, not on revenue being positive, although this sample has no zero-revenue orders. Customer 5's 2024 order is outside the comparison and does not make them retained. The changes are retained +50, churned −80 and new +70, which sum to +40, matching 310 − 270. A category bridge answers which products changed; this bridge answers which customer groups changed. Works in PostgreSQL and MySQL 8.
+
+### Slowly changing dimensions
+
+<a id="sql-s33"></a>
+
+- [ ] **S33** · [Join orders to the customer segment valid on the order date](https://github.com/faizanxmulla/sql-portfolio/blob/main/ankit-bansal-sql/complex-sql-questions-playlist/18-billing-charges.md) · Hard · SCD Type 2 point-in-time join
+
+  **Question:** `customer_history(customer_id, segment, valid_from, valid_to)` stores Type 2 versions. `valid_to` is exclusive and null for the current version. `orders(order_id, customer_id, order_date, revenue)` contains orders. Attach the segment that was valid on each order date. If no version covers the order date, return `unknown`. Then summarise revenue by the segment at the time of the order.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE customer_history(customer_id INT, segment VARCHAR, valid_from DATE, valid_to DATE);
+  CREATE TABLE orders(order_id INT, customer_id INT, order_date DATE, revenue INT);
+  INSERT INTO customer_history VALUES
+  (1,'new','2026-01-01','2026-02-01'),
+  (1,'active','2026-02-01','2026-03-01'),
+  (1,'vip','2026-03-01',NULL),
+  (2,'new','2026-02-15',NULL);
+  INSERT INTO orders VALUES
+  (10,1,'2026-01-20',100),
+  (11,1,'2026-02-01',80),
+  (12,1,'2026-03-05',60),
+  (13,2,'2026-02-01',40),
+  (14,2,'2026-02-20',30);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH matched AS (
+    SELECT o.order_id, o.customer_id, o.order_date, o.revenue,
+           COALESCE(h.segment, 'unknown') AS segment_at_order
+    FROM orders o
+    LEFT JOIN customer_history h
+      ON h.customer_id = o.customer_id
+     AND o.order_date >= h.valid_from
+     AND (o.order_date < h.valid_to OR h.valid_to IS NULL)
+  )
+  SELECT segment_at_order,
+         COUNT(*) AS orders,
+         SUM(revenue) AS revenue
+  FROM matched
+  GROUP BY segment_at_order
+  ORDER BY segment_at_order;
+  ```
+
+  **Expected result**
+
+  | segment_at_order | orders | revenue |
+  | --- | --- | --- |
+  | active | 1 | 80 |
+  | new | 2 | 130 |
+  | unknown | 1 | 40 |
+  | vip | 1 | 60 |
+
+  **Explanation:** Because `valid_to` is exclusive, the order on 1 February uses `active`, not `new`. Order 13 happened before customer 2's first version, so it is `unknown`. Joining only to the current version would label historical orders with today's segment and misstate segment performance. If history versions overlap, this join can duplicate orders, so check that each order matches at most one version. Works in PostgreSQL and MySQL 8.
+
+### Anomaly detection
+
+<a id="sql-s34"></a>
+
+- [ ] **S34** · [Flag daily revenue anomalies with a robust z-score](https://github.com/faizanxmulla/sql-portfolio/blob/main/projects/walmart-sales-analysis/README.md) · Hard · Anomaly flags, median, median absolute deviation
+
+  **Question:** `daily_revenue(day, revenue)` has one row per day. For each day, compare revenue with the median of the previous 7 days, excluding the current day. Flag a day when the absolute difference from that median is more than 3 times the median absolute deviation of those previous 7 days, and the deviation is greater than zero. Do not flag days that have fewer than 7 previous days. Return the day, revenue, previous median, previous MAD, and a flag.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE daily_revenue(day DATE, revenue DECIMAL(10,2));
+  INSERT INTO daily_revenue VALUES
+  ('2026-04-01',100),('2026-04-02',102),('2026-04-03',98),('2026-04-04',101),
+  ('2026-04-05',99),('2026-04-06',100),('2026-04-07',103),('2026-04-08',101),
+  ('2026-04-09',160),('2026-04-10',100);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH history AS (
+    SELECT d.day, d.revenue,
+           PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY p.revenue) AS prev_median,
+           COUNT(p.day) AS prev_days
+    FROM daily_revenue d
+    LEFT JOIN daily_revenue p
+      ON p.day >= d.day - INTERVAL '7 days'
+     AND p.day < d.day
+    GROUP BY d.day, d.revenue
+  ),
+  deviations AS (
+    SELECT h.day, h.revenue, h.prev_median, h.prev_days,
+           PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ABS(p.revenue - h.prev_median)) AS prev_mad
+    FROM history h
+    LEFT JOIN daily_revenue p
+      ON p.day >= h.day - INTERVAL '7 days'
+     AND p.day < h.day
+    GROUP BY h.day, h.revenue, h.prev_median, h.prev_days
+  )
+  SELECT day, revenue,
+         ROUND(CAST(prev_median AS DECIMAL(10,2)), 2) AS prev_median,
+         ROUND(CAST(prev_mad AS DECIMAL(10,2)), 2) AS prev_mad,
+         CASE
+           WHEN prev_days < 7 OR prev_mad = 0 THEN 0
+           WHEN ABS(revenue - prev_median) > 3 * prev_mad THEN 1
+           ELSE 0
+         END AS anomaly_flag
+  FROM deviations
+  ORDER BY day;
+  ```
+
+  **Expected result**
+
+  | day | revenue | prev_median | prev_mad | anomaly_flag |
+  | --- | --- | --- | --- | --- |
+  | 2026-04-01 | 100.0 | NULL | NULL | 0 |
+  | 2026-04-02 | 102.0 | 100.0 | 0.0 | 0 |
+  | 2026-04-03 | 98.0 | 101.0 | 1.0 | 0 |
+  | 2026-04-04 | 101.0 | 100.0 | 2.0 | 0 |
+  | 2026-04-05 | 99.0 | 100.5 | 1.0 | 0 |
+  | 2026-04-06 | 100.0 | 100.0 | 1.0 | 0 |
+  | 2026-04-07 | 103.0 | 100.0 | 1.0 | 0 |
+  | 2026-04-08 | 101.0 | 100.0 | 1.0 | 0 |
+  | 2026-04-09 | 160.0 | 101.0 | 1.0 | 1 |
+  | 2026-04-10 | 100.0 | 101.0 | 2.0 | 0 |
+
+  **Explanation:** The median and MAD are less sensitive to one extreme day than the mean and standard deviation. The current day is excluded so a spike does not raise its own baseline. 9 April is far above the previous median and is flagged; 10 April returns to normal. Early days are not flagged because there is not enough history. DuckDB and PostgreSQL support ordered-set aggregates. MySQL 8 has no `PERCENTILE_CONT`, so compute the median with row numbers as in the percentile question in Section 8. A zero MAD means the previous week was constant, and the rule deliberately does not flag in that case.
+
+### Query performance
+
+<a id="sql-s35"></a>
+
+- [ ] **S35** · [Compare a correlated subquery with a pre-aggregated join](https://github.com/faizanxmulla/sql-portfolio/blob/main/resources.md) · Medium · Query performance, correlated subquery, aggregation
+
+  **Question:** `orders(order_id, customer_id, revenue)` and `customers(customer_id, customer_name)` are given. Return each customer and their total revenue, including customers with no orders as zero. Write the version that aggregates orders once and joins the result, and explain why a correlated subquery can be slower. The expected result is the same for both.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE customers(customer_id INT PRIMARY KEY, customer_name VARCHAR);
+  CREATE TABLE orders(order_id INT, customer_id INT, revenue INT);
+  INSERT INTO customers VALUES (1,'Asha'),(2,'Ravi'),(3,'Meera');
+  INSERT INTO orders VALUES (1,1,100),(2,1,50),(3,2,70);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH order_totals AS (
+    SELECT customer_id, SUM(revenue) AS revenue
+    FROM orders
+    GROUP BY customer_id
+  )
+  SELECT c.customer_id, c.customer_name,
+         COALESCE(o.revenue, 0) AS revenue
+  FROM customers c
+  LEFT JOIN order_totals o ON o.customer_id = c.customer_id
+  ORDER BY c.customer_id;
+  ```
+
+  **Expected result**
+
+  | customer_id | customer_name | revenue |
+  | --- | --- | --- |
+  | 1 | Asha | 150 |
+  | 2 | Ravi | 70 |
+  | 3 | Meera | 0 |
+
+  **Explanation:** A correlated subquery such as `(SELECT SUM(revenue) FROM orders o WHERE o.customer_id = c.customer_id)` can be re-executed for each customer unless the optimizer rewrites it. Aggregating first produces one row per customer, and the join then matches those totals. Check the plan with `EXPLAIN` rather than assuming: some optimizers turn the subquery into a join. An index on `orders(customer_id)` helps both forms when the table is large. Works in PostgreSQL and MySQL 8.
+
+<a id="sql-s36"></a>
+
+- [ ] **S36** · [Read an index choice for a selective date filter](https://github.com/faizanxmulla/Fischer-Morrow-Market-Analytics/blob/main/SQL%20scripts/1-initial-data-checks.sql) · Medium · Indexes, EXPLAIN, sargable predicates
+
+  **Question:** A table `events(event_id, customer_id, event_date, amount)` is queried for one month. Compare `WHERE event_date >= DATE '2026-05-01' AND event_date < DATE '2026-06-01'` with `WHERE EXTRACT(MONTH FROM event_date) = 5 AND EXTRACT(YEAR FROM event_date) = 2026`. Return May revenue. Then explain which predicate can use an index on `event_date` and how to check with `EXPLAIN`.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE events(event_id INT, customer_id INT, event_date DATE, amount INT);
+  CREATE INDEX events_event_date_idx ON events(event_date);
+  INSERT INTO events VALUES
+  (1,1,'2026-04-30',10),(2,1,'2026-05-01',20),(3,2,'2026-05-15',30),
+  (4,2,'2026-05-31',40),(5,3,'2026-06-01',50);
+  ```
+
+  **Solution**
+
+  ```sql
+  SELECT SUM(amount) AS may_revenue
+  FROM events
+  WHERE event_date >= DATE '2026-05-01'
+    AND event_date < DATE '2026-06-01';
+  ```
+
+  **Expected result**
+
+  | may_revenue |
+  | --- |
+  | 90 |
+
+  **Explanation:** Both predicates return 90, but wrapping `event_date` in `EXTRACT` usually prevents an ordinary B-tree index from being used, because the database must evaluate the function for each row. The half-open range can use the index. Run `EXPLAIN` or `EXPLAIN ANALYZE` on both queries and look for an index scan versus a sequential scan. On a tiny table the planner may still scan the table because that is cheaper. DuckDB does not use indexes in the same way as PostgreSQL, so use PostgreSQL to inspect the plan. MySQL uses `EXPLAIN` as well, and date literals can be plain strings.
+
+<a id="sql-s37"></a>
+
+- [ ] **S37** · [Use a CTE once and compare it with an inline subquery](https://github.com/faizanxmulla/sql-portfolio/blob/main/resources.md) · Medium · CTEs, subqueries, materialization
+
+  **Question:** `sales(sale_id, region, amount)` is given. Return regions whose total sales are above the average of regional totals. Write it with CTEs. Explain when a CTE is only a readability tool and when materializing it can change performance.
+
+  **Sample data**
+
+  ```sql
+  CREATE TABLE sales(sale_id INT, region VARCHAR, amount INT);
+  INSERT INTO sales VALUES
+  (1,'North',100),(2,'North',80),(3,'South',40),(4,'East',200),(5,'East',50),(6,'West',10);
+  ```
+
+  **Solution**
+
+  ```sql
+  WITH regional AS (
+    SELECT region, SUM(amount) AS revenue
+    FROM sales
+    GROUP BY region
+  ),
+  benchmark AS (
+    SELECT AVG(revenue) AS avg_revenue
+    FROM regional
+  )
+  SELECT r.region, r.revenue
+  FROM regional r
+  CROSS JOIN benchmark b
+  WHERE r.revenue > b.avg_revenue
+  ORDER BY r.revenue DESC;
+  ```
+
+  **Expected result**
+
+  | region | revenue |
+  | --- | --- |
+  | East | 250 |
+  | North | 180 |
+
+  **Explanation:** The regional totals are 180, 40, 250 and 10, and their average is 120, so North and East qualify. A CTE can be inlined by PostgreSQL 12 and later unless it is referenced more than once or marked `MATERIALIZED`. Materializing can help if the CTE is expensive and reused, but it can also prevent the optimizer from pushing filters into it. A subquery in `FROM` is often equivalent. Compare plans instead of treating CTEs as always faster. Works in PostgreSQL and MySQL 8.
+
+### Credits for Section 10
+
+- [faizanxmulla/sql-portfolio](https://github.com/faizanxmulla/sql-portfolio): MIT.
+- [faizanxmulla/Fischer-Morrow-Market-Analytics](https://github.com/faizanxmulla/Fischer-Morrow-Market-Analytics): GPL-3.0.
+- [faizanxmulla/data-science-portfolio](https://github.com/faizanxmulla/data-science-portfolio): MIT.
+
+The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the material that inspired it.
+
