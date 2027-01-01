@@ -2,7 +2,7 @@
 
 A beginner tracker for **Python fundamentals**, built from Striver's takeUforward basics (the "Beginner Problems" part of the A2Z DSA sheet), HackerRank's Python track, and simple Easy problems from LeetCode and NeetCode. It starts from input/output and builds up through conditionals, loops, patterns, basic maths, strings, lists, tuples, dictionaries, sets, functions, recursion and frequency counting. It ends with a short set of **easy, simple** array and string problems. DSA problems that need real algorithmic logic (Medium or Hard problems, dynamic programming, graphs, trees, backtracking, sliding window, and two-pointer problems beyond the trivial) are left out.
 
-**How to use:** go through the stages in order, starting at Stage 1. Open each problem from its link and solve it in Python. When it's solved, tick its box by changing `- [ ]` to `- [x]`. Each line shows the source (and the LeetCode number where there is one), the linked title, the level, the topic, and the Python concept it practises. On takeUforward you can pick Python in the editor. On NeetCode problems, the NeetCode page is linked next to the LeetCode page.
+**How to use:** go through the stages in order, starting at Stage 1. Open each problem from its link and solve it in Python. When it's solved, tick its box by changing `- [ ]` to `- [x]`. Each line shows the source (and the LeetCode number where there is one), the linked title, the level, the topic, and the Python concept it practises. On takeUforward you can pick Python in the editor. On NeetCode problems, the NeetCode page is linked next to the LeetCode page. After finishing a stage, try its **Concept check** questions: they test whether you understand the stage's ideas, and each answer is hidden under *Answer*.
 
 ## Progress summary
 
@@ -35,6 +35,57 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Power - Mod Power](https://www.hackerrank.com/challenges/python-power-mod-power/problem) · Easy · Powers · `pow(a, b)` and `pow(a, b, m)`
 - [ ] **HackerRank** · [Integers Come In All Sizes](https://www.hackerrank.com/challenges/python-integers-come-in-all-sizes/problem) · Easy · Data types · arbitrary-precision `int`, `**`
 
+**Concept check** (try each one before opening the answer)
+
+1. The user types `42`. What does `x = input()` store, and what happens if you then run `x + 1`?
+
+   <details><summary>Answer</summary>
+
+   `input()` always returns a `str`, so `x` is `'42'`. `x + 1` raises `TypeError: can only concatenate str (not "int") to str`. Convert first: `x = int(input())`, then `x + 1` gives `43`. Note that `'42' + '1'` does work and gives `'421'`, because `+` joins strings.
+
+   </details>
+
+2. What do `7 / 2`, `7 // 2` and `-7 // 2` evaluate to, and why is the last one not `-3`?
+
+   <details><summary>Answer</summary>
+
+   `3.5`, `3` and `-4`. `/` is true division and always gives a `float`. `//` is floor division: it rounds **down** (towards negative infinity), not towards zero. `-3.5` rounded down is `-4`.
+
+   </details>
+
+3. What is `-7 % 2`? What rule decides the sign of `a % b`?
+
+   <details><summary>Answer</summary>
+
+   `1`. In Python the result of `%` has the sign of the divisor `b`, and `a == (a // b) * b + (a % b)` always holds. So `7 % -2` is `-1`. `divmod(-7, 2)` returns `(-4, 1)`.
+
+   </details>
+
+4. Why can Python compute `2 ** 1000` exactly, while `0.1 + 0.2 == 0.3` is `False`?
+
+   <details><summary>Answer</summary>
+
+   `int` has arbitrary precision, so `2 ** 1000` is the exact 302-digit integer. `float` is binary floating point, and `0.1` and `0.2` cannot be stored exactly, so `0.1 + 0.2` is `0.30000000000000004`. Compare floats with a tolerance, for example `math.isclose(0.1 + 0.2, 0.3)`.
+
+   </details>
+
+5. What is the difference between `pow(a, b)` and `pow(a, b, m)`, and how does `pow(a, b)` relate to `a ** b`?
+
+   <details><summary>Answer</summary>
+
+   `pow(a, b)` is the same as `a ** b`. `pow(a, b, m)` computes $(a^b) \bmod m$ efficiently without building the huge intermediate number, which is what the *Power - Mod Power* problem asks for. For integers, `pow(2, 10)` is `1024` and `pow(2, 10, 1000)` is `24`.
+
+   </details>
+
+6. Which of these are falsy: `0`, `0.0`, `''`, `'0'`, `[]`, `[0]`, `None`?
+
+   <details><summary>Answer</summary>
+
+   Falsy: `0`, `0.0`, `''`, `[]` and `None`. Truthy: `'0'` (a non-empty string) and `[0]` (a non-empty list). Truthiness depends on whether the container is empty, not on what it contains.
+
+   </details>
+
+
 ## Stage 2: Conditionals and loops (3)
 
 **What to learn in this stage:** Practise `if`/`elif`/`else`, comparison and boolean operators, `for` and `while` loops, and `range()`.
@@ -42,6 +93,49 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Python If-Else](https://www.hackerrank.com/challenges/py-if-else/problem) · Easy · Conditionals · `if`/`elif`/`else`, `%`, chained comparisons
 - [ ] **HackerRank** · [Loops](https://www.hackerrank.com/challenges/python-loops/problem) · Easy · Loops · `for` loop over `range()`, squares
 - [ ] **LeetCode 412** · [Fizz Buzz](https://leetcode.com/problems/fizz-buzz/) · Easy · Loops with conditions · loop, `%`, `str()` conversion, building a list
+
+**Concept check** (try each one before opening the answer)
+
+1. What is the difference between `=` and `==`? What happens if you write `if x = 2:`?
+
+   <details><summary>Answer</summary>
+
+   `=` assigns a value to a name; `==` compares two values and gives `True` or `False`. `if x = 2:` is a `SyntaxError` (`invalid syntax. Maybe you meant '==' or ':=' instead of '='?`).
+
+   </details>
+
+2. Which numbers does `range(1, 5)` produce? How many numbers does `range(n)` produce, and what do `range(5, 0, -1)` and `range(0)` give?
+
+   <details><summary>Answer</summary>
+
+   `range(1, 5)` gives `1, 2, 3, 4`: the stop value is never included. `range(n)` gives `0` to `n - 1`, which is `n` numbers. `range(5, 0, -1)` counts down `5, 4, 3, 2, 1`, and `range(0)` is empty.
+
+   </details>
+
+3. How does Python evaluate the chained comparison `1 < x < 5`?
+
+   <details><summary>Answer</summary>
+
+   As `1 < x and x < 5`, evaluating `x` only once. So for `x = 3` it is `True`. It is not the same as comparing a boolean with `5`.
+
+   </details>
+
+4. What do `5 and 0` and `0 or 'a'` return? Are they always `True` or `False`?
+
+   <details><summary>Answer</summary>
+
+   `0` and `'a'`. `and` and `or` return one of their operands, not necessarily a boolean: `and` returns the first falsy operand (or the last one), and `or` returns the first truthy operand (or the last one). In an `if` this rarely matters, but `print(5 and 0)` prints `0`, not `False`.
+
+   </details>
+
+5. After `for i in range(3): pass`, what is `i`? Does the loop create its own scope?
+
+   <details><summary>Answer</summary>
+
+   `i` is `2`. A `for` loop does not create its own scope, so the loop variable keeps its last value after the loop ends. If the iterable is empty, the variable is never assigned by the loop.
+
+   </details>
+
 
 ## Stage 3: Pattern printing (Striver) (12)
 
@@ -59,6 +153,49 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Pattern 10](https://takeuforward.org/practice/dsa/pattern-10) · Basic · Pattern printing: half diamond of stars · two loop phases, growing then shrinking
 - [ ] **Striver** · [Pattern 11](https://takeuforward.org/practice/dsa/pattern-11) · Basic · Pattern printing: triangle of alternating 0s and 1s · nested loops, toggling a value
 - [ ] **Striver** · [Pattern 12](https://takeuforward.org/practice/dsa/pattern-12) · Basic · Pattern printing: number crown (numbers, spaces, reversed numbers) · nested loops, spaces in the middle
+
+**Concept check** (try each one before opening the answer)
+
+1. In a pattern, what does the outer loop control, and what do the inner loops control?
+
+   <details><summary>Answer</summary>
+
+   The outer loop controls which row is being printed (and usually how many rows there are). The inner loops control what goes into that row: leading spaces and the symbols or numbers.
+
+   </details>
+
+2. What does `'*' * 4` produce, and what does `'*' * 0` produce?
+
+   <details><summary>Answer</summary>
+
+   `'****'` and `''` (an empty string). Multiplying a string by an integer repeats it, which lets you build a whole row without an inner loop.
+
+   </details>
+
+3. Why does a centred pyramid use `2 * r - 1` stars on row `r` (counting from 1)?
+
+   <details><summary>Answer</summary>
+
+   Because each row adds one star on each side: the rows have 1, 3, 5, ... stars. For `n = 3`, row `r` also needs `n - r` leading spaces, giving `  *`, ` ***` and `*****`.
+
+   </details>
+
+4. What is the difference between `print(x)` and `print(x, end='')` when printing one row of a pattern?
+
+   <details><summary>Answer</summary>
+
+   `print(x)` ends with a newline, so the next `print` starts a new line. `print(x, end='')` stays on the same line, which is useful when an inner loop prints a row piece by piece. Call `print()` at the end of the row to move to the next line.
+
+   </details>
+
+5. For an inverted triangle of `n` rows, how can the inner loop's count shrink as the row number grows?
+
+   <details><summary>Answer</summary>
+
+   Make the inner count depend on the row, for example `range(n - r)` or `range(n, r, -1)`. The outer loop variable is visible inside the inner loop, so the row index can decide how many symbols that row gets.
+
+   </details>
+
 
 ## Stage 4: Basic maths (14)
 
@@ -79,6 +216,49 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Divisors of a Number](https://takeuforward.org/practice/dsa/divisors-of-a-number) · Core · Divisors · loop, `%`, `sorted()`
 - [ ] **LeetCode 231** · [Power of Two](https://leetcode.com/problems/power-of-two/) · Easy · Powers of two · repeated division by 2, or bits with `n & (n - 1)`
 
+**Concept check** (try each one before opening the answer)
+
+1. For `n = 1234`, what do `n % 10` and `n // 10` give, and how do you use them to visit every digit?
+
+   <details><summary>Answer</summary>
+
+   `4` (the last digit) and `123` (the number without its last digit). Repeat both in a `while n > 0:` loop to visit every digit from right to left. To build a reversed number, use `rev = rev * 10 + n % 10`.
+
+   </details>
+
+2. What are `(-12) % 10` and `(-12) // 10`? Why does this matter when extracting digits of a negative number?
+
+   <details><summary>Answer</summary>
+
+   `8` and `-2`, because floor division rounds down and `%` takes the sign of the divisor. So the usual `n % 10` / `n // 10` loop does not give the decimal digits of a negative number directly. Work with `abs(n)` (and handle the sign separately) if negatives are possible.
+
+   </details>
+
+3. Why is it enough to test divisors up to $\sqrt{n}$ when checking whether `n` is prime?
+
+   <details><summary>Answer</summary>
+
+   Divisors come in pairs. If $n = a \times b$ and both $a$ and $b$ were larger than $\sqrt{n}$, their product would be larger than $n$. So every composite number has a divisor $d$ with $2 \le d \le \sqrt{n}$, and if there is none, `n` is prime (for `n > 1`).
+
+   </details>
+
+4. Why does `n > 0 and n & (n - 1) == 0` tell you that `n` is a power of two?
+
+   <details><summary>Answer</summary>
+
+   A power of two has exactly one bit set in binary: `16` is `0b10000` and `15` is `0b01111`. `n & (n - 1)` clears the lowest set bit, so it is `0` exactly when only one bit was set. The `n > 0` check matters because `0 & -1` is also `0`, but `0` is not a power of two. (`16 & 15` is `0`; `18 & 17` is `16`.)
+
+   </details>
+
+5. Is 1 a prime number? Why should a prime check reject numbers below 2 first?
+
+   <details><summary>Answer</summary>
+
+   No. A prime has exactly two distinct positive divisors, 1 and itself, and 1 has only one. 0 and negative numbers are not prime either, so handle `n < 2` before testing divisors.
+
+   </details>
+
+
 ## Stage 5: Strings (10)
 
 **What to learn in this stage:** Practise indexing, slicing, immutability, and string methods such as `split()`, `join()`, `swapcase()`, `capitalize()`, `isalpha()` and `find()`.
@@ -93,6 +273,49 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **LeetCode 1108** · [Defanging an IP Address](https://leetcode.com/problems/defanging-an-ip-address/) · Easy · String methods · `replace()`
 - [ ] **LeetCode 58** · [Length of Last Word](https://leetcode.com/problems/length-of-last-word/) · Easy · String methods · `split()`, `strip()`, `len()`
 - [ ] **NeetCode 344** · [Reverse String](https://leetcode.com/problems/reverse-string/) ([NeetCode](https://neetcode.io/problems/reverse-string/question)) · Easy · Strings, lists · in-place swaps, or `list.reverse()`
+
+**Concept check** (try each one before opening the answer)
+
+1. Why does `s[0] = 'x'` fail for a string `s`, and how do you "change" a character anyway?
+
+   <details><summary>Answer</summary>
+
+   Strings are immutable, so the assignment raises `TypeError: 'str' object does not support item assignment`. Build a new string instead, for example `s = s[:i] + 'x' + s[i+1:]`, or convert to a list, change it, and join it back with `''.join(...)`.
+
+   </details>
+
+2. `s = 'abc'; t = s; s += 'd'`. What are `s` and `t` afterwards? Would the same code with lists behave differently?
+
+   <details><summary>Answer</summary>
+
+   `s` is `'abcd'` and `t` is still `'abc'`. Because strings are immutable, `s += 'd'` creates a new string and rebinds `s`; `t` still refers to the old one. With lists, `a += [2]` changes the list in place, so another name for the same list sees the change.
+
+   </details>
+
+3. For `s = 'python'`, what are `s[1:4]`, `s[::-1]` and `s[1:100]`? What about `s[len(s)]`?
+
+   <details><summary>Answer</summary>
+
+   `'yth'`, `'nohtyp'` and `'ython'`. The slice end is excluded, and a slice that goes past the end is silently clipped. Indexing is strict: `s[len(s)]` raises `IndexError: string index out of range`.
+
+   </details>
+
+4. What is the difference between `'a  b'.split()` and `'a  b'.split(' ')`?
+
+   <details><summary>Answer</summary>
+
+   `split()` with no argument splits on runs of whitespace and drops empty pieces: `['a', 'b']`. `split(' ')` splits on each single space, so it keeps empty strings: `['a', '', 'b']`. Likewise, `'a b '.split(' ')` gives `['a', 'b', '']`.
+
+   </details>
+
+5. What is the difference between `str.find()` and `str.index()` when the substring is missing? Do string methods change the string?
+
+   <details><summary>Answer</summary>
+
+   `find()` returns `-1`; `index()` raises `ValueError: substring not found`. String methods never change the string; they return a new one. So `s.upper()` on its own leaves `s` unchanged unless you keep the result: `s = s.upper()`.
+
+   </details>
+
 
 ## Stage 6: Lists, tuples, dictionaries and sets (13)
 
@@ -112,6 +335,57 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Check Subset](https://www.hackerrank.com/challenges/py-check-subset/problem) · Easy · Sets · `issubset()`, `<=`
 - [ ] **LeetCode 349** · [Intersection of Two Arrays](https://leetcode.com/problems/intersection-of-two-arrays/) · Easy · Arrays, sets · `set()`, intersection with `&`, `list()`
 
+**Concept check** (try each one before opening the answer)
+
+1. What is the difference between `==` and `is`? What do `[1, 2] == [1, 2]` and `[1, 2] is [1, 2]` give?
+
+   <details><summary>Answer</summary>
+
+   `==` checks whether two objects have the same value; `is` checks whether they are the same object. `[1, 2] == [1, 2]` is `True`, but `[1, 2] is [1, 2]` is `False`, because they are two separate lists. Use `is` mainly for singletons such as `x is None`.
+
+   </details>
+
+2. `a = [1, 2]; b = a; c = a[:]`. After `b.append(3)`, what are `a`, `b` and `c`, and what are `a is b` and `a is c`?
+
+   <details><summary>Answer</summary>
+
+   `a` and `b` are both `[1, 2, 3]`, and `c` is `[1, 2]`. `b = a` does not copy: both names refer to the same list, so `a is b` is `True`. `a[:]` makes a (shallow) copy, so `a is c` is `False`.
+
+   </details>
+
+3. Why does `g = [[0] * 3] * 2; g[0][0] = 7` change both rows, and how do you build a real 2 × 3 grid?
+
+   <details><summary>Answer</summary>
+
+   `[[0] * 3] * 2` repeats the reference to one inner list, so both rows are the same list: `g` becomes `[[7, 0, 0], [7, 0, 0]]`. Use a comprehension, `g = [[0] * 3 for _ in range(2)]`, which builds a new inner list for each row; then `g` becomes `[[7, 0, 0], [0, 0, 0]]`.
+
+   </details>
+
+4. What is the difference between a shallow copy and a deep copy of a nested list such as `[[1], [2]]`?
+
+   <details><summary>Answer</summary>
+
+   A shallow copy (`copy.copy(m)`, `m[:]`, `m.copy()`) makes a new outer list, but the inner lists are shared, so changing `m[0]` also changes the shallow copy. `copy.deepcopy(m)` copies the inner lists too, so later changes to `m` do not affect it.
+
+   </details>
+
+5. Why can a tuple be a dictionary key or set element while a list cannot? Can a tuple ever be unhashable?
+
+   <details><summary>Answer</summary>
+
+   Dict keys and set elements must be hashable, which for built-in types means immutable. `hash((1, 2))` works, but `hash([1, 2])` raises `TypeError: unhashable type: 'list'`. A tuple is unhashable if it contains something unhashable, for example `([1], 2)`. A tuple also only fixes which objects it holds: `t = ([1], 2); t[0].append(3)` gives `([1, 3], 2)`.
+
+   </details>
+
+6. What does `xs.sort()` return, and how is it different from `sorted(xs)`? Why is `x in my_set` usually faster than `x in my_list`?
+
+   <details><summary>Answer</summary>
+
+   `xs.sort()` sorts the list in place and returns `None`, so `ys = xs.sort()` makes `ys` equal to `None`. `sorted(xs)` returns a new sorted list and leaves `xs` unchanged. Sets (and dicts) use hashing, so membership takes about constant time on average, while a list has to scan its elements one by one.
+
+   </details>
+
+
 ## Stage 7: Functions and recursion basics (6)
 
 **What to learn in this stage:** Write your own functions with parameters and return values, then practise recursion: a base case plus a call on a smaller input.
@@ -123,6 +397,49 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Sum of Digits in a Given Number](https://takeuforward.org/practice/dsa/sum-of-digits-in-a-given-number) · Basic · Recursion (digital root) · repeating digit sums until one digit remains
 - [ ] **Striver** · [Reverse an array 2](https://takeuforward.org/practice/dsa/reverse-an-array-ii) · Core · Recursion on arrays · recursion with two indices, or slicing `[::-1]`
 
+**Concept check** (try each one before opening the answer)
+
+1. What does a function return if it computes a value but never uses `return`? What is the difference between `print()` and `return` inside a function?
+
+   <details><summary>Answer</summary>
+
+   It returns `None`. `print()` only displays text; `return` hands a value back to the caller so it can be stored or used. A function that prints the answer but does not return it gives `None` to whoever calls it.
+
+   </details>
+
+2. Why does calling `add(1)` and then `add(2)` on `def add(item, box=[]): box.append(item); return box` give `[1, 2]` the second time?
+
+   <details><summary>Answer</summary>
+
+   Default argument values are evaluated once, when the function is defined, not on each call. So every call that omits `box` shares the same list. Use `box=None` and create a new list inside: `if box is None: box = []`.
+
+   </details>
+
+3. What must every recursive function have, and what happens if it is missing or never reached?
+
+   <details><summary>Answer</summary>
+
+   A base case that returns without recursing, and a recursive step that moves towards it. Without a reachable base case, the calls keep piling up until Python raises `RecursionError` (the default limit is 1000 calls).
+
+   </details>
+
+4. `x = 10`. A function assigns `x = 5` inside and returns it. What are the function's result and the outer `x`? What if the function reads `x` before assigning to it?
+
+   <details><summary>Answer</summary>
+
+   The result is `5` and the outer `x` is still `10`: assigning to `x` inside the function makes `x` a local variable. If the function reads `x` before assigning to it, Python raises `UnboundLocalError: cannot access local variable 'x' where it is not associated with a value`, because `x` is treated as local throughout the function.
+
+   </details>
+
+5. What does `list(map(lambda x: x * x, [1, 2, 3]))` produce, and why is `list()` needed?
+
+   <details><summary>Answer</summary>
+
+   `[1, 4, 9]`. `map()` returns a lazy iterator, not a list, so you wrap it in `list()` to see or reuse all the results. A `lambda` is just a small anonymous function consisting of one expression.
+
+   </details>
+
+
 ## Stage 8: Basic hashing and frequency counting (5)
 
 **What to learn in this stage:** Use dictionaries, `collections.Counter` and `collections.defaultdict` to count occurrences and look values up quickly.
@@ -132,6 +449,49 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Highest Occurring Element in an Array](https://takeuforward.org/practice/dsa/highest-occurring-element-in-an-array) · Core · Frequency counting · frequency dict or `Counter`, tie-breaking
 - [ ] **Striver** · [Second Highest Occurring Element](https://takeuforward.org/practice/dsa/second-highest-occurring-element) · Core · Frequency counting · frequency dict, sorting by frequency
 - [ ] **Striver** · [Sum of Highest and Lowest Frequency](https://takeuforward.org/practice/dsa/sum-of-highest-and-lowest-frequency) · Core · Frequency counting · frequency dict, `max()` and `min()` of counts
+
+**Concept check** (try each one before opening the answer)
+
+1. What happens with `d['missing']` compared with `d.get('missing')` and `d.get('missing', 0)`?
+
+   <details><summary>Answer</summary>
+
+   `d['missing']` raises `KeyError`. `d.get('missing')` returns `None`, and `d.get('missing', 0)` returns the default `0`. For counting, `counts[k] = counts.get(k, 0) + 1` is a common pattern.
+
+   </details>
+
+2. What does `Counter('banana')['z']` return, and how is that different from a normal dict?
+
+   <details><summary>Answer</summary>
+
+   `0`. A `Counter` returns `0` for a missing key instead of raising `KeyError`. Reading it does not add the key.
+
+   </details>
+
+3. In what order does a `dict` iterate over its keys? Do sets keep an order?
+
+   <details><summary>Answer</summary>
+
+   In insertion order (guaranteed since Python 3.7). `d = {'b': 1, 'a': 2}; d['c'] = 3` iterates as `b`, `a`, `c`. Sets do **not** guarantee any order.
+
+   </details>
+
+4. Why can `1`, `1.0` and `True` not be three different keys in the same dict?
+
+   <details><summary>Answer</summary>
+
+   They compare equal (`1 == 1.0 == True`) and have the same hash, so they count as the same key. `{1: 'int', 1.0: 'float', True: 'bool'}` has one entry, `{1: 'bool'}`: the first key is kept, and the last value wins.
+
+   </details>
+
+5. What does reading a missing key from a `defaultdict(list)` do, and why can that surprise you?
+
+   <details><summary>Answer</summary>
+
+   It creates the key with an empty list and returns that list. So even `d['missing']` adds `'missing': []` to the dict. Use `key in d` if you only want to test membership.
+
+   </details>
+
 
 ## Stage 9: Basic arrays and lists (10)
 
@@ -147,6 +507,49 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Left Rotate Array by One](https://takeuforward.org/practice/dsa/left-rotate-array-by-one) · Basic · Arrays · shifting elements, slicing
 - [ ] **LeetCode 1480** · [Running Sum of 1d Array](https://leetcode.com/problems/running-sum-of-1d-array/) · Easy · Arrays · running total
 - [ ] **LeetCode 1672** · [Richest Customer Wealth](https://leetcode.com/problems/richest-customer-wealth/) · Easy · 2D lists · `sum()` on each row, `max()`
+
+**Concept check** (try each one before opening the answer)
+
+1. Why is removing items from a list while looping over it, as in `for x in xs: ... xs.remove(x)`, unreliable?
+
+   <details><summary>Answer</summary>
+
+   The loop walks the list by position, and removing an item shifts the later items left, so the next item can be skipped. For `xs = [1, 2, 2, 3]`, removing each `2` inside the loop leaves `[1, 2, 3]`, not `[1, 3]`. Build a new list instead: `xs = [x for x in xs if x != 2]`.
+
+   </details>
+
+2. What is the difference between `xs.reverse()` and `xs[::-1]`? If `ys = xs` and then `ys = ys[::-1]`, does `xs` change?
+
+   <details><summary>Answer</summary>
+
+   `xs.reverse()` reverses the list in place and returns `None`. `xs[::-1]` returns a new reversed list and leaves `xs` unchanged. After `ys = ys[::-1]`, `ys` is rebound to the new list, so `xs` is unchanged.
+
+   </details>
+
+3. How do you left-rotate `[1, 2, 3]` by one position using slicing, and what is the result?
+
+   <details><summary>Answer</summary>
+
+   `a[1:] + a[:1]` gives `[2, 3, 1]`: everything after the first element, followed by the first element.
+
+   </details>
+
+4. What does `enumerate(['a', 'b'], start=1)` produce, and why use it instead of `range(len(xs))`?
+
+   <details><summary>Answer</summary>
+
+   `[(1, 'a'), (2, 'b')]`. It gives each index together with its item, so you do not need `xs[i]` lookups. `start=1` only changes the index numbers; it does not skip items.
+
+   </details>
+
+5. What happens if you call `max()` on an empty list, and how can you avoid the error?
+
+   <details><summary>Answer</summary>
+
+   It raises `ValueError: max() iterable argument is empty`. Check that the list is non-empty first, or pass a default: `max(xs, default=0)`.
+
+   </details>
+
 
 ## Stage 10: Easy, simple DSA (arrays and strings) (12)
 
@@ -164,3 +567,46 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **NeetCode 66** · [Plus One](https://leetcode.com/problems/plus-one/) ([NeetCode](https://neetcode.io/problems/plus-one/question)) · Easy · Arrays, digits · carry from the end, or convert to an integer and back
 - [ ] **LeetCode 485** · [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/) · Easy · Arrays · running count and maximum
 - [ ] **LeetCode 414** · [Third Maximum Number](https://leetcode.com/problems/third-maximum-number/) · Easy · Arrays · tracking the top three distinct values, or `set()` and `sorted()`
+
+**Concept check** (try each one before opening the answer)
+
+1. Why does `len(set(nums)) != len(nums)` tell you whether a list contains duplicates?
+
+   <details><summary>Answer</summary>
+
+   A set keeps only one copy of each value, so if any value repeats, the set is shorter than the list. If the lengths are equal, every value is unique.
+
+   </details>
+
+2. Why does comparing `sorted(s)` with `sorted(t)` work for checking anagrams, and what does `Counter` do differently?
+
+   <details><summary>Answer</summary>
+
+   Two strings are anagrams exactly when they contain the same characters the same number of times. Sorting puts equal characters together, so the sorted results are equal. `Counter(s) == Counter(t)` compares the character counts directly and is faster for long strings.
+
+   </details>
+
+3. Why does XOR-ing all elements find the single number when every other number appears twice?
+
+   <details><summary>Answer</summary>
+
+   `x ^ x` is `0` and `x ^ 0` is `x`, and XOR does not depend on order. Pairs cancel out, leaving only the number that appears once. For example, `1 ^ 2 ^ 1` is `2`.
+
+   </details>
+
+4. For Missing Number with values from `0` to `n`, why does `n * (n + 1) // 2 - sum(nums)` give the missing value?
+
+   <details><summary>Answer</summary>
+
+   $\frac{n(n+1)}{2}$ is the sum of all integers from `0` to `n`. Subtracting the sum of the values that are present leaves exactly the missing one.
+
+   </details>
+
+5. In Two Sum, why is a dict of values seen so far faster than checking every pair?
+
+   <details><summary>Answer</summary>
+
+   For each value `x`, the needed partner `target - x` can be looked up in the dict in about constant time, so one pass is enough. Checking every pair takes time proportional to $n^2$.
+
+   </details>
+
