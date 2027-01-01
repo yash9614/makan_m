@@ -1,6 +1,6 @@
 # SQL Question Tracker: StrataScratch and LeetCode
 
-This file combines the two StrataScratch SQL practice trackers, **Employee & Department** and **Customer, Orders & Product**, and adds a separate **LeetCode** section of interview-style SQL problems. Each question links to its page on StrataScratch or LeetCode. [Section 5](#5-level-up-sql-questions-industry--interview-step-up) adds **level-up** Medium questions from StrataScratch and DataLemur, and [Section 6](#6-sql--excel-xlr__-bridge-how-both-work-together-in-industry) and [Section 7](#7-core-interlinked-industrial-concepts-sql--excel--analytics-delivery) link this tracker to the Excel module in [yash9614/xlr__](https://github.com/yash9614/xlr__) and cover the industrial concepts that connect SQL, Excel and analytics delivery.
+This file combines the two StrataScratch SQL practice trackers, **Employee & Department** and **Customer, Orders & Product**, and adds a separate **LeetCode** section of interview-style SQL problems. Each question links to its page on StrataScratch or LeetCode. [Section 5](#5-level-up-sql-questions-industry--interview-step-up) adds **level-up** Medium questions from StrataScratch and DataLemur, and [Section 6](#6-sql--excel-xlr__-bridge-how-both-work-together-in-industry) and [Section 7](#7-core-interlinked-industrial-concepts-sql--excel--analytics-delivery) link this tracker to the Excel module in [yash9614/xlr__](https://github.com/yash9614/xlr__) and cover the industrial concepts that connect SQL, Excel and analytics delivery. [Section 9](#9-case-studies-danny-mas-8-week-sql-challenge) adds Danny Ma's eight 8 Week SQL Challenge case studies as multi-question practice.
 
 **How to use:** open a question from its link, solve it on StrataScratch or LeetCode, then tick its box by changing `- [ ]` to `- [x]`. Level-up questions in Section 5 work the same way on StrataScratch or DataLemur. Each line shows the question ID, the linked title, the difficulty, the skill it practises, and the company that asked it (where the tracker recorded one). Questions are grouped by difficulty. The "Added practice questions" subsections hold extra questions that weren't on the original trackers. LeetCode problems marked **(Premium)** need a LeetCode Premium subscription.
 
@@ -20,7 +20,8 @@ Lines ending in *(from practice board)* are questions from the daily Kanban prac
 | StrataScratch: Level-Up (Section 5) | — | 15 | 15 | 0 | 15 | 0 | 0 | 0 / 15 |
 | DataLemur: Level-Up (Section 5) | — | 15 | 15 | 0 | 15 | 0 | 0 | 0 / 15 |
 | Solved industry patterns (Section 8) | — | 22 | 22 | 0 | 12 | 10 | 0 | 0 / 22 |
-| **Grand total** | 67 | 18 | 172 | 24 | 95 | 48 | 5 | 0 / 172 |
+| 8 Week SQL Challenge case studies (Section 9) | — | 8 | 8 | – | – | – | – | 0 / 8 |
+| **Grand total** | 67 | 18 | 180 | 24 | 95 | 48 | 5 | 0 / 180 |
 
 Difficulty labels are the ones from the original trackers. The five Employee & Department questions marked *Unconfirmed* were left unlabelled there because StrataScratch's label couldn't be verified at the time. Difficulties for the added questions are the labels shown on their StrataScratch pages (checked 24 Dec 2026). The level-up questions are all labelled Medium on their StrataScratch or DataLemur pages (checked 27 Dec 2026).
 
@@ -1722,3 +1723,42 @@ Related: [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/ma
 - [faizanxmulla/Fischer-Morrow-Market-Analytics](https://github.com/faizanxmulla/Fischer-Morrow-Market-Analytics): GPL-3.0.
 
 The questions, sample data, solutions and explanations in this section were written independently for practice. Each question links to the material that inspired it.
+
+
+---
+
+## 9. Case Studies: Danny Ma's 8 Week SQL Challenge
+
+Sections 1–8 are single questions. A **case study** is closer to a take-home or case-study interview round: several tables, a business story, and a sequence of questions that build on each other, often starting with cleaning. Danny Ma's [8 Week SQL Challenge](https://8weeksqlchallenge.com/) is a free set of eight such case studies. [faizanxmulla/sql-portfolio](https://github.com/faizanxmulla/sql-portfolio) (MIT) has PostgreSQL solutions for all eight, which you can compare with your own after you try.
+
+**How to use:** open the case study page, load its schema into PostgreSQL (or use the DB Fiddle linked there), and work through the questions in order. Tick the box when you have answered the core sections and checked your results. Then compare with the linked solutions. Each line shows the case study, the linked official page, a rough level, what it practises, and the link to faizanxmulla's solutions folder.
+
+**Levels** are my own estimates, because the challenge does not label difficulty. The core sections of each case study are Easy to Medium. Bonus, payment-schedule, reporting and "outside the box" sections, and the later parts of Fresh Segments, are harder; skip them on a first pass.
+
+**Solution quality:** I ran the 166 SQL blocks in those solution files on PostgreSQL 17. 142 ran without error and 24 failed, for example a `prodcut_id` typo in Danny's Diner question 1, MySQL syntax such as `DATE_ADD` and `GROUP_CONCAT`, and references to tables or CTEs under a different name. Treat them as a reference to check, not as an answer key. Several solution blocks are also close to other public solution repos that the folder README credits.
+
+| # | Case study | Level | What it practises | Main skills |
+| --- | --- | --- | --- | --- |
+| C1 | [Danny's Diner](https://8weeksqlchallenge.com/case-study-1/) | Beginner | Joins, `COUNT(DISTINCT ...)`, `DENSE_RANK` for first/most popular item, membership date logic, conditional points | Joins, ranking windows, date comparisons |
+| C2 | [Pizza Runner](https://8weeksqlchallenge.com/case-study-2/) | Beginner–Medium | Cleaning `'null'` strings and units from text columns into temp tables, hourly and weekday volumes, delivery success rate, splitting comma-separated extras and exclusions | Data cleaning, date parts, string splitting |
+| C3 | [Foodie-Fi](https://8weeksqlchallenge.com/case-study-3/) | Medium | Subscription plans over time, churn straight after trial, plan at a point in time with `LEAD`, upgrades and downgrades | Churn, cohorts, `LEAD`/`LAG` |
+| C4 | [Data Bank](https://8weeksqlchallenge.com/case-study-4/) | Medium | Running customer balance, month-end closing balance, percentiles of days between node reallocations | Running totals, month-end snapshots, percentiles |
+| C5 | [Data Mart](https://8weeksqlchallenge.com/case-study-5/) | Medium | Cleaning week dates and coded segments, missing week numbers, before/after comparison of a supply change against earlier years | Data cleaning, date spines, period comparison |
+| C6 | [Clique Bait](https://8weeksqlchallenge.com/case-study-6/) | Medium | Clickstream events, visit-level purchase flags, product view → cart → purchase funnel, campaign windows | Funnels, event data, date-range joins |
+| C7 | [Balanced Tree Clothing Co.](https://8weeksqlchallenge.com/case-study-7/) | Medium | Revenue before and after discounts, member vs non-member transactions, revenue percentiles, product penetration | Retail KPIs, conditional aggregation, percentiles |
+| C8 | [Fresh Segments](https://8weeksqlchallenge.com/case-study-8/) | Medium, later parts harder | Cleaning month text into dates, join checks, interest composition and index analysis, rolling averages | Data-quality checks, joins, rolling windows |
+
+### Checklist
+
+- [ ] **C1** · [Case Study #1 – Danny's Diner](https://8weeksqlchallenge.com/case-study-1/) · Beginner · Joins, ranking windows, date comparisons · [solutions](https://github.com/faizanxmulla/sql-portfolio/tree/main/case-studies%20-%208%20week%20SQL%20challenge/%231%20-%20Danny's%20Diner)
+- [ ] **C2** · [Case Study #2 – Pizza Runner](https://8weeksqlchallenge.com/case-study-2/) · Beginner–Medium · Data cleaning, date parts, string splitting · [solutions](https://github.com/faizanxmulla/sql-portfolio/tree/main/case-studies%20-%208%20week%20SQL%20challenge/%232%20-%20Pizza%20Runner)
+- [ ] **C3** · [Case Study #3 – Foodie-Fi](https://8weeksqlchallenge.com/case-study-3/) · Medium · Churn, cohorts, `LEAD`/`LAG` · [solutions](https://github.com/faizanxmulla/sql-portfolio/tree/main/case-studies%20-%208%20week%20SQL%20challenge/%233%20-%20Foodie%20Fi)
+- [ ] **C4** · [Case Study #4 – Data Bank](https://8weeksqlchallenge.com/case-study-4/) · Medium · Running totals, month-end snapshots, percentiles · [solutions](https://github.com/faizanxmulla/sql-portfolio/tree/main/case-studies%20-%208%20week%20SQL%20challenge/%234%20-%20Data%20Bank)
+- [ ] **C5** · [Case Study #5 – Data Mart](https://8weeksqlchallenge.com/case-study-5/) · Medium · Data cleaning, date spines, period comparison · [solutions](https://github.com/faizanxmulla/sql-portfolio/tree/main/case-studies%20-%208%20week%20SQL%20challenge/%235%20-%20Data%20Mart)
+- [ ] **C6** · [Case Study #6 – Clique Bait](https://8weeksqlchallenge.com/case-study-6/) · Medium · Funnels, event data, date-range joins · [solutions](https://github.com/faizanxmulla/sql-portfolio/tree/main/case-studies%20-%208%20week%20SQL%20challenge/%236%20-%20Clique%20Bait)
+- [ ] **C7** · [Case Study #7 – Balanced Tree Clothing Co.](https://8weeksqlchallenge.com/case-study-7/) · Medium · Retail KPIs, conditional aggregation, percentiles · [solutions](https://github.com/faizanxmulla/sql-portfolio/tree/main/case-studies%20-%208%20week%20SQL%20challenge/%237%20-%20Balanced%20Tree%20Clothing%20Co)
+- [ ] **C8** · [Case Study #8 – Fresh Segments](https://8weeksqlchallenge.com/case-study-8/) · Medium, later parts harder · Data-quality checks, joins, rolling windows · [solutions](https://github.com/faizanxmulla/sql-portfolio/tree/main/case-studies%20-%208%20week%20SQL%20challenge/%238%20-%20Fresh%20Segments)
+
+**Suggested order:** C1 → C2 → C5 → C3 → C6 → C7 → C4 → C8. Start with joins and cleaning, then subscriptions and funnels, and leave running balances and segment analysis until last.
+
+**Industry priorities:** see the [industry upskilling roadmap](https://github.com/yash9614/xlr__/blob/main/INDUSTRY-UPSKILLING-ROADMAP.md) for where case studies fit among SQL, pandas, Excel/Power BI and portfolio work.
