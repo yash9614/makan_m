@@ -9,16 +9,16 @@ A beginner tracker for **Python fundamentals**, built from Striver's takeUforwar
 | Stage | Problems | Striver | HackerRank | LeetCode | NeetCode | Done |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1. Input, output and data types | 8 | 0 | 8 | 0 | 0 | 0 / 8 |
-| 2. Conditionals and loops | 3 | 0 | 2 | 1 | 0 | 0 / 3 |
+| 2. Conditionals and loops | 4 | 0 | 2 | 2 | 0 | 0 / 4 |
 | 3. Pattern printing (Striver) | 12 | 12 | 0 | 0 | 0 | 0 / 12 |
 | 4. Basic maths | 14 | 10 | 0 | 4 | 0 | 0 / 14 |
-| 5. Strings | 10 | 0 | 7 | 2 | 1 | 0 / 10 |
-| 6. Lists, tuples, dictionaries and sets | 13 | 0 | 12 | 1 | 0 | 0 / 13 |
+| 5. Strings | 11 | 0 | 7 | 3 | 1 | 0 / 11 |
+| 6. Lists, tuples, dictionaries and sets | 14 | 0 | 12 | 2 | 0 | 0 / 14 |
 | 7. Functions and recursion basics | 6 | 4 | 1 | 1 | 0 | 0 / 6 |
-| 8. Basic hashing and frequency counting | 5 | 3 | 2 | 0 | 0 | 0 / 5 |
-| 9. Basic arrays and lists | 10 | 8 | 0 | 2 | 0 | 0 / 10 |
+| 8. Basic hashing and frequency counting | 7 | 3 | 2 | 2 | 0 | 0 / 7 |
+| 9. Basic arrays and lists | 11 | 8 | 0 | 3 | 0 | 0 / 11 |
 | 10. Easy, simple DSA (arrays and strings) | 12 | 0 | 0 | 2 | 10 | 0 / 12 |
-| **Total** | **93** | **37** | **32** | **13** | **11** | **0 / 93** |
+| **Total** | **99** | **37** | **32** | **19** | **11** | **0 / 99** |
 
 Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerRank, LeetCode and NeetCode, and Basic or Core as marked on the takeUforward A2Z sheet.
 
@@ -86,13 +86,14 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
    </details>
 
 
-## Stage 2: Conditionals and loops (3)
+## Stage 2: Conditionals and loops (4)
 
 **What to learn in this stage:** Practise `if`/`elif`/`else`, comparison and boolean operators, `for` and `while` loops, and `range()`.
 
 - [ ] **HackerRank** · [Python If-Else](https://www.hackerrank.com/challenges/py-if-else/problem) · Easy · Conditionals · `if`/`elif`/`else`, `%`, chained comparisons
 - [ ] **HackerRank** · [Loops](https://www.hackerrank.com/challenges/python-loops/problem) · Easy · Loops · `for` loop over `range()`, squares
 - [ ] **LeetCode 412** · [Fizz Buzz](https://leetcode.com/problems/fizz-buzz/) · Easy · Loops with conditions · loop, `%`, `str()` conversion, building a list
+- [ ] **LeetCode 2011** · [Final Value of Variable After Performing Operations](https://leetcode.com/problems/final-value-of-variable-after-performing-operations/) · Easy · Loops with conditions · loop over strings, `'+' in op`, counter
 
 **Concept check** (try each one before opening the answer)
 
@@ -259,7 +260,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
    </details>
 
 
-## Stage 5: Strings (10)
+## Stage 5: Strings (11)
 
 **What to learn in this stage:** Practise indexing, slicing, immutability, and string methods such as `split()`, `join()`, `swapcase()`, `capitalize()`, `isalpha()` and `find()`.
 
@@ -273,6 +274,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **LeetCode 1108** · [Defanging an IP Address](https://leetcode.com/problems/defanging-an-ip-address/) · Easy · String methods · `replace()`
 - [ ] **LeetCode 58** · [Length of Last Word](https://leetcode.com/problems/length-of-last-word/) · Easy · String methods · `split()`, `strip()`, `len()`
 - [ ] **NeetCode 344** · [Reverse String](https://leetcode.com/problems/reverse-string/) ([NeetCode](https://neetcode.io/problems/reverse-string/question)) · Easy · Strings, lists · in-place swaps, or `list.reverse()`
+- [ ] **LeetCode 709** · [To Lower Case](https://leetcode.com/problems/to-lower-case/) · Easy · String methods · `lower()`, strings are immutable so keep the returned string
 
 **Concept check** (try each one before opening the answer)
 
@@ -317,7 +319,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
    </details>
 
 
-## Stage 6: Lists, tuples, dictionaries and sets (13)
+## Stage 6: Lists, tuples, dictionaries and sets (14)
 
 **What to learn in this stage:** Practise creating and changing lists, list comprehensions, nested lists, tuples and `hash()`, dictionaries for lookups and averages, and set operations.
 
@@ -334,6 +336,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **HackerRank** · [Symmetric Difference](https://www.hackerrank.com/challenges/symmetric-difference/problem) · Easy · Sets · `symmetric_difference()`, sorting output
 - [ ] **HackerRank** · [Check Subset](https://www.hackerrank.com/challenges/py-check-subset/problem) · Easy · Sets · `issubset()`, `<=`
 - [ ] **LeetCode 349** · [Intersection of Two Arrays](https://leetcode.com/problems/intersection-of-two-arrays/) · Easy · Arrays, sets · `set()`, intersection with `&`, `list()`
+- [ ] **LeetCode 1929** · [Concatenation of Array](https://leetcode.com/problems/concatenation-of-array/) · Easy · Lists · list concatenation `nums + nums`, or `extend()`
 
 **Concept check** (try each one before opening the answer)
 
@@ -440,7 +443,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
    </details>
 
 
-## Stage 8: Basic hashing and frequency counting (5)
+## Stage 8: Basic hashing and frequency counting (7)
 
 **What to learn in this stage:** Use dictionaries, `collections.Counter` and `collections.defaultdict` to count occurrences and look values up quickly.
 
@@ -449,6 +452,8 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Highest Occurring Element in an Array](https://takeuforward.org/practice/dsa/highest-occurring-element-in-an-array) · Core · Frequency counting · frequency dict or `Counter`, tie-breaking
 - [ ] **Striver** · [Second Highest Occurring Element](https://takeuforward.org/practice/dsa/second-highest-occurring-element) · Core · Frequency counting · frequency dict, sorting by frequency
 - [ ] **Striver** · [Sum of Highest and Lowest Frequency](https://takeuforward.org/practice/dsa/sum-of-highest-and-lowest-frequency) · Core · Frequency counting · frequency dict, `max()` and `min()` of counts
+- [ ] **LeetCode 387** · [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) · Easy · Strings, frequency counting · `Counter`, second pass for the first count of 1
+- [ ] **LeetCode 1512** · [Number of Good Pairs](https://leetcode.com/problems/number-of-good-pairs/) · Easy · Frequency counting · `Counter`, `c * (c - 1) // 2` pairs per value
 
 **Concept check** (try each one before opening the answer)
 
@@ -493,7 +498,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
    </details>
 
 
-## Stage 9: Basic arrays and lists (10)
+## Stage 9: Basic arrays and lists (11)
 
 **What to learn in this stage:** Practise looping over lists, keeping running totals, maximums and counters, and simple in-place changes.
 
@@ -507,6 +512,7 @@ Levels are the ones shown by each source (checked 24 Dec 2026): Easy for HackerR
 - [ ] **Striver** · [Left Rotate Array by One](https://takeuforward.org/practice/dsa/left-rotate-array-by-one) · Basic · Arrays · shifting elements, slicing
 - [ ] **LeetCode 1480** · [Running Sum of 1d Array](https://leetcode.com/problems/running-sum-of-1d-array/) · Easy · Arrays · running total
 - [ ] **LeetCode 1672** · [Richest Customer Wealth](https://leetcode.com/problems/richest-customer-wealth/) · Easy · 2D lists · `sum()` on each row, `max()`
+- [ ] **LeetCode 1920** · [Build Array from Permutation](https://leetcode.com/problems/build-array-from-permutation/) · Easy · Arrays · indexing with `nums[nums[i]]`, list comprehension
 
 **Concept check** (try each one before opening the answer)
 
