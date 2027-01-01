@@ -1,10 +1,19 @@
 import base64
 import json
+import os
+from dotenv import load_dotenv
 from google import genai
 from openai import OpenAI
 
+load_dotenv()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+if not OPENAI_API_KEY:
+    raise RuntimeError(
+        "OPENAI_API_KEY is not set. Set the OPENAI_API_KEY environment variable or add it to a .env file."
+    )
+
 client = OpenAI(
-    api_key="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"
+    api_key=OPENAI_API_KEY
 )
 
 

@@ -1,3 +1,6 @@
+import os
+
+from dotenv import load_dotenv
 from fastapi import APIRouter
 from langchain_openai import OpenAIEmbeddings
 from langchain_qdrant import QdrantVectorStore
@@ -8,12 +11,19 @@ router = APIRouter(
     tags=["query"],
 )
 
-openai_client = OpenAI(api_key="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")
+load_dotenv()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+if not OPENAI_API_KEY:
+    raise RuntimeError(
+        "OPENAI_API_KEY is not set. Set the OPENAI_API_KEY environment variable or add it to a .env file."
+    )
+
+openai_client = OpenAI(api_key=OPENAI_API_KEY)
 
 # Embedding the chunks using OpenAI Embeddings
 embedding_model = OpenAIEmbeddings(
     model="text-embedding-3-large",
-    api_key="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"
+    api_key=OPENAI_API_KEY
 )
 
 vector_db = QdrantVectorStore.from_existing_collection(

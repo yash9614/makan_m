@@ -1,3 +1,5 @@
+import os
+
 from dotenv import load_dotenv
 
 from pathlib import Path
@@ -23,10 +25,16 @@ text_splitter = RecursiveCharacterTextSplitter(
 )
 chunks = text_splitter.split_documents(documents=docs)
 
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+if not OPENAI_API_KEY:
+    raise RuntimeError(
+        "OPENAI_API_KEY is not set. Set the OPENAI_API_KEY environment variable or add it to a .env file."
+    )
+
 # Embedding the chunks using OpenAI Embeddings
 embedding_model = OpenAIEmbeddings(
     model="text-embedding-3-large",
-    api_key="sss"
+    api_key=OPENAI_API_KEY
 )
 
 # Create a Qdrant Vector Store

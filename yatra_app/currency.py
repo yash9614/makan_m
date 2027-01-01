@@ -1,6 +1,11 @@
+import os
+
 from datetime import datetime, timedelta
 import httpx
+from dotenv import load_dotenv
 from services.cache import get_cache, set_cache
+
+load_dotenv()
 
 async def fetch_currency_rates(base_currency: str) -> dict[str, float]:
     """Fetch currency exchange rates from an external API."""
@@ -10,9 +15,15 @@ async def fetch_currency_rates(base_currency: str) -> dict[str, float]:
     if cached_data:
         return cached_data
 
+    EXCHANGERATE_API_KEY = os.getenv("EXCHANGERATE_API_KEY")
+    if not EXCHANGERATE_API_KEY:
+        raise RuntimeError(
+            "EXCHANGERATE_API_KEY is not set. Set the EXCHANGERATE_API_KEY environment variable or add it to a .env file."
+        )
+
     async with httpx.AsyncClient() as client:
         response = await client.get(
-            f"https://v6.exchangerate-api.com/v6/6c382afb11c24e1d41e898a1/latest/{base_currency}"
+            f"https://v6.exchangerate-api.com/v6/{EXCHANGERATE_API_KEY}/latest/{base_currency}"
         )
         response.raise_for_status()
         data = response.json()
